@@ -1,0 +1,1142 @@
+{
+  "appliances": {
+    "agg": {
+      "defaultVlan": "lan",
+      "lan": {
+        "clientId": "00:61:67:67",
+        "ip": "192.168.88.245",
+        "vlan": "lan"
+      },
+      "location": "main rack",
+      "managementPort": "ether1",
+      "model": "CRS326-24S+2Q+RM",
+      "ports": {
+        "ether1": {
+          "cable": null,
+          "carries": {
+            "tagged": [],
+            "untagged": "lan"
+          },
+          "label": "core ether3",
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        },
+        "qsfpplus1-1": {
+          "cable": null,
+          "carries": {
+            "tagged": [],
+            "untagged": "lan"
+          },
+          "label": null,
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        },
+        "qsfpplus1-2": {
+          "cable": null,
+          "carries": {
+            "tagged": [],
+            "untagged": "lan"
+          },
+          "label": null,
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        },
+        "qsfpplus1-3": {
+          "cable": null,
+          "carries": {
+            "tagged": [],
+            "untagged": "lan"
+          },
+          "label": null,
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        },
+        "qsfpplus1-4": {
+          "cable": null,
+          "carries": {
+            "tagged": [],
+            "untagged": "lan"
+          },
+          "label": null,
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        },
+        "qsfpplus2-1": {
+          "cable": null,
+          "carries": {
+            "tagged": [],
+            "untagged": "lan"
+          },
+          "label": null,
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        },
+        "qsfpplus2-2": {
+          "cable": null,
+          "carries": {
+            "tagged": [],
+            "untagged": "lan"
+          },
+          "label": null,
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        },
+        "qsfpplus2-3": {
+          "cable": null,
+          "carries": {
+            "tagged": [],
+            "untagged": "lan"
+          },
+          "label": null,
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        },
+        "qsfpplus2-4": {
+          "cable": null,
+          "carries": {
+            "tagged": [],
+            "untagged": "lan"
+          },
+          "label": null,
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        },
+        "sfp-sfpplus1": {
+          "cable": null,
+          "carries": {
+            "tagged": [],
+            "untagged": "lan"
+          },
+          "label": "core sfp-sfpplus2",
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        },
+        "sfp-sfpplus10": {
+          "cable": "hv1:enp4s0f1",
+          "carries": {
+            "tagged": [],
+            "untagged": "lan"
+          },
+          "label": "hv1 enp4s0f1",
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        },
+        "sfp-sfpplus11": {
+          "cable": null,
+          "carries": {
+            "tagged": [],
+            "untagged": "lan"
+          },
+          "label": null,
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        },
+        "sfp-sfpplus12": {
+          "cable": null,
+          "carries": {
+            "tagged": [],
+            "untagged": "lan"
+          },
+          "label": null,
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        },
+        "sfp-sfpplus13": {
+          "cable": null,
+          "carries": {
+            "tagged": [],
+            "untagged": "lan"
+          },
+          "label": null,
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        },
+        "sfp-sfpplus14": {
+          "cable": null,
+          "carries": {
+            "tagged": [],
+            "untagged": "lan"
+          },
+          "label": null,
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        },
+        "sfp-sfpplus15": {
+          "cable": null,
+          "carries": {
+            "tagged": [],
+            "untagged": "lan"
+          },
+          "label": null,
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        },
+        "sfp-sfpplus16": {
+          "cable": null,
+          "carries": {
+            "tagged": [],
+            "untagged": "lan"
+          },
+          "label": null,
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        },
+        "sfp-sfpplus17": {
+          "cable": null,
+          "carries": {
+            "tagged": [],
+            "untagged": "lan"
+          },
+          "label": null,
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        },
+        "sfp-sfpplus18": {
+          "cable": null,
+          "carries": {
+            "tagged": [],
+            "untagged": "lan"
+          },
+          "label": null,
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        },
+        "sfp-sfpplus19": {
+          "cable": "hv2:eno5np0",
+          "carries": {
+            "tagged": [],
+            "untagged": "lan"
+          },
+          "label": "hv2 eno5np0",
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        },
+        "sfp-sfpplus2": {
+          "cable": "node3",
+          "carries": {
+            "tagged": [],
+            "untagged": "lan"
+          },
+          "label": "node3",
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        },
+        "sfp-sfpplus20": {
+          "cable": "hv2:eno6np1",
+          "carries": {
+            "tagged": [],
+            "untagged": "lan"
+          },
+          "label": "hv2 eno6np1",
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        },
+        "sfp-sfpplus21": {
+          "cable": null,
+          "carries": {
+            "tagged": [],
+            "untagged": "lan"
+          },
+          "label": null,
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        },
+        "sfp-sfpplus22": {
+          "cable": null,
+          "carries": {
+            "tagged": [],
+            "untagged": "lan"
+          },
+          "label": null,
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        },
+        "sfp-sfpplus23": {
+          "cable": null,
+          "carries": {
+            "tagged": [],
+            "untagged": "lan"
+          },
+          "label": null,
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        },
+        "sfp-sfpplus24": {
+          "cable": null,
+          "carries": {
+            "tagged": [],
+            "untagged": "lan"
+          },
+          "label": null,
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        },
+        "sfp-sfpplus3": {
+          "cable": "node4",
+          "carries": {
+            "tagged": [],
+            "untagged": "lan"
+          },
+          "label": "node4",
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        },
+        "sfp-sfpplus4": {
+          "cable": null,
+          "carries": {
+            "tagged": [],
+            "untagged": "lan"
+          },
+          "label": null,
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        },
+        "sfp-sfpplus5": {
+          "cable": null,
+          "carries": {
+            "tagged": [],
+            "untagged": "lan"
+          },
+          "label": null,
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        },
+        "sfp-sfpplus6": {
+          "cable": null,
+          "carries": {
+            "tagged": [],
+            "untagged": "lan"
+          },
+          "label": null,
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        },
+        "sfp-sfpplus7": {
+          "cable": null,
+          "carries": {
+            "tagged": [],
+            "untagged": "lan"
+          },
+          "label": null,
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        },
+        "sfp-sfpplus8": {
+          "cable": null,
+          "carries": {
+            "tagged": [],
+            "untagged": "lan"
+          },
+          "label": null,
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        },
+        "sfp-sfpplus9": {
+          "cable": "hv1:enp4s0f0",
+          "carries": {
+            "tagged": [],
+            "untagged": "lan"
+          },
+          "label": "hv1 enp4s0f0",
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        }
+      },
+      "vlans": [
+        "lan"
+      ],
+      "wifi": null
+    },
+    "core": {
+      "defaultVlan": "lan",
+      "lan": {
+        "clientId": "00:63:6f:72:65",
+        "ip": "192.168.88.1",
+        "vlan": "lan"
+      },
+      "location": "main rack",
+      "managementPort": null,
+      "model": "CCR2004-16G-2S+",
+      "ports": {
+        "ether1": {
+          "cable": null,
+          "carries": {
+            "tagged": [],
+            "untagged": null
+          },
+          "label": null,
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        },
+        "ether10": {
+          "cable": "pdu2",
+          "carries": {
+            "tagged": [],
+            "untagged": "lan"
+          },
+          "label": "pdu2",
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        },
+        "ether11": {
+          "cable": null,
+          "carries": {
+            "tagged": [],
+            "untagged": "lan"
+          },
+          "label": null,
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        },
+        "ether12": {
+          "cable": null,
+          "carries": {
+            "tagged": [],
+            "untagged": "lan"
+          },
+          "label": null,
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        },
+        "ether13": {
+          "cable": null,
+          "carries": {
+            "tagged": [],
+            "untagged": "lan"
+          },
+          "label": null,
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        },
+        "ether14": {
+          "cable": null,
+          "carries": {
+            "tagged": [],
+            "untagged": "lan"
+          },
+          "label": null,
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        },
+        "ether15": {
+          "cable": null,
+          "carries": {
+            "tagged": [],
+            "untagged": "lan"
+          },
+          "label": null,
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        },
+        "ether16": {
+          "cable": null,
+          "carries": {
+            "tagged": [],
+            "untagged": "lan"
+          },
+          "label": null,
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        },
+        "ether2": {
+          "cable": null,
+          "carries": {
+            "tagged": [],
+            "untagged": null
+          },
+          "label": null,
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        },
+        "ether3": {
+          "cable": "agg:ether1",
+          "carries": {
+            "tagged": [],
+            "untagged": "lan"
+          },
+          "label": "agg ether1",
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        },
+        "ether4": {
+          "cable": "hv1:eno1",
+          "carries": {
+            "tagged": [],
+            "untagged": "lan"
+          },
+          "label": "hv1 eno1",
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        },
+        "ether5": {
+          "cable": "hv1-bmc",
+          "carries": {
+            "tagged": [],
+            "untagged": "lan"
+          },
+          "label": "hv1-bmc",
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        },
+        "ether6": {
+          "cable": "hv2:eno1",
+          "carries": {
+            "tagged": [],
+            "untagged": "lan"
+          },
+          "label": "hv2 eno1",
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        },
+        "ether7": {
+          "cable": "hv2-bmc",
+          "carries": {
+            "tagged": [],
+            "untagged": "lan"
+          },
+          "label": "hv2-bmc",
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        },
+        "ether8": {
+          "cable": "node3-bmc",
+          "carries": {
+            "tagged": [],
+            "untagged": "lan"
+          },
+          "label": "node3-bmc",
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        },
+        "ether9": {
+          "cable": "pdu1",
+          "carries": {
+            "tagged": [],
+            "untagged": "lan"
+          },
+          "label": "pdu1",
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        },
+        "sfp-sfpplus1": {
+          "cable": null,
+          "carries": {
+            "tagged": [],
+            "untagged": null
+          },
+          "label": null,
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        },
+        "sfp-sfpplus2": {
+          "cable": "agg:sfp-sfpplus1",
+          "carries": {
+            "tagged": [],
+            "untagged": "lan"
+          },
+          "label": "agg sfp-sfpplus1",
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "lan"
+        }
+      },
+      "vlans": [
+        "lan"
+      ],
+      "wifi": null
+    }
+  },
+  "devices": {
+    "pdu1": {
+      "lan": {
+        "ip": "192.168.88.246",
+        "mac": null,
+        "publishDns": true,
+        "vlan": "lan"
+      }
+    },
+    "pdu2": {
+      "lan": {
+        "ip": "192.168.88.247",
+        "mac": null,
+        "publishDns": true,
+        "vlan": "lan"
+      }
+    }
+  },
+  "lan": {
+    "cables": [
+      {
+        "appliance": "agg",
+        "port": "sfp-sfpplus10",
+        "to": "hv1",
+        "toPort": "enp4s0f1"
+      },
+      {
+        "appliance": "agg",
+        "port": "sfp-sfpplus19",
+        "to": "hv2",
+        "toPort": "eno5np0"
+      },
+      {
+        "appliance": "agg",
+        "port": "sfp-sfpplus2",
+        "to": "node3",
+        "toPort": null
+      },
+      {
+        "appliance": "agg",
+        "port": "sfp-sfpplus20",
+        "to": "hv2",
+        "toPort": "eno6np1"
+      },
+      {
+        "appliance": "agg",
+        "port": "sfp-sfpplus3",
+        "to": "node4",
+        "toPort": null
+      },
+      {
+        "appliance": "agg",
+        "port": "sfp-sfpplus9",
+        "to": "hv1",
+        "toPort": "enp4s0f0"
+      },
+      {
+        "appliance": "core",
+        "port": "ether10",
+        "to": "pdu2",
+        "toPort": null
+      },
+      {
+        "appliance": "core",
+        "port": "ether3",
+        "to": "agg",
+        "toPort": "ether1"
+      },
+      {
+        "appliance": "core",
+        "port": "ether4",
+        "to": "hv1",
+        "toPort": "eno1"
+      },
+      {
+        "appliance": "core",
+        "port": "ether5",
+        "to": "hv1-bmc",
+        "toPort": null
+      },
+      {
+        "appliance": "core",
+        "port": "ether6",
+        "to": "hv2",
+        "toPort": "eno1"
+      },
+      {
+        "appliance": "core",
+        "port": "ether7",
+        "to": "hv2-bmc",
+        "toPort": null
+      },
+      {
+        "appliance": "core",
+        "port": "ether8",
+        "to": "node3-bmc",
+        "toPort": null
+      },
+      {
+        "appliance": "core",
+        "port": "ether9",
+        "to": "pdu1",
+        "toPort": null
+      },
+      {
+        "appliance": "core",
+        "port": "sfp-sfpplus2",
+        "to": "agg",
+        "toPort": "sfp-sfpplus1"
+      }
+    ],
+    "dns": {},
+    "domain": "lan",
+    "hosts": {
+      "agg": {
+        "clientId": "00:61:67:67",
+        "ip": "192.168.88.245",
+        "mac": null,
+        "publishDns": true,
+        "vlan": "lan"
+      },
+      "core": {
+        "clientId": "00:63:6f:72:65",
+        "ip": "192.168.88.1",
+        "mac": null,
+        "publishDns": true,
+        "vlan": "lan"
+      },
+      "hv1": {
+        "clientId": null,
+        "ip": "192.168.88.242",
+        "mac": "52:54:00:10:00:01",
+        "publishDns": true,
+        "vlan": "lan"
+      },
+      "hv1-aux": {
+        "clientId": null,
+        "ip": "192.168.88.142",
+        "mac": "52:54:00:10:00:02",
+        "publishDns": true,
+        "vlan": "lan"
+      },
+      "hv1-bmc": {
+        "clientId": null,
+        "ip": "192.168.88.248",
+        "mac": "52:54:00:10:00:03",
+        "publishDns": true,
+        "vlan": "lan"
+      },
+      "hv2": {
+        "clientId": null,
+        "ip": "192.168.88.227",
+        "mac": "52:54:00:10:00:04",
+        "publishDns": true,
+        "vlan": "lan"
+      },
+      "hv2-aux": {
+        "clientId": null,
+        "ip": "192.168.88.230",
+        "mac": "52:54:00:10:00:05",
+        "publishDns": true,
+        "vlan": "lan"
+      },
+      "hv2-bmc": {
+        "clientId": null,
+        "ip": "192.168.88.244",
+        "mac": "52:54:00:10:00:06",
+        "publishDns": true,
+        "vlan": "lan"
+      },
+      "node3": {
+        "clientId": null,
+        "ip": "192.168.88.82",
+        "mac": "52:54:00:10:00:07",
+        "publishDns": true,
+        "vlan": "lan"
+      },
+      "node3-bmc": {
+        "clientId": null,
+        "ip": "192.168.88.182",
+        "mac": "52:54:00:10:00:08",
+        "publishDns": true,
+        "vlan": "lan"
+      },
+      "node4": {
+        "clientId": null,
+        "ip": "192.168.88.81",
+        "mac": "52:54:00:10:00:09",
+        "publishDns": true,
+        "vlan": "lan"
+      },
+      "pdu1": {
+        "clientId": null,
+        "ip": "192.168.88.246",
+        "mac": null,
+        "publishDns": true,
+        "vlan": "lan"
+      },
+      "pdu2": {
+        "clientId": null,
+        "ip": "192.168.88.247",
+        "mac": null,
+        "publishDns": true,
+        "vlan": "lan"
+      }
+    },
+    "vlans": {
+      "lan": {
+        "admin": true,
+        "cidr": "192.168.88.0/24",
+        "dhcpPool": {
+          "allowReserved": true,
+          "end": "192.168.88.254",
+          "start": "192.168.88.2"
+        },
+        "gateway": "192.168.88.1",
+        "id": null,
+        "interface": "bridge1",
+        "ownDevices": true,
+        "reaches": {
+          "everythingBut": null,
+          "hosts": {},
+          "wan": true
+        },
+        "tailnet": false
+      },
+      "mgmt": {
+        "admin": true,
+        "cidr": "192.168.89.0/24",
+        "dhcpPool": {
+          "allowReserved": false,
+          "end": "192.168.89.250",
+          "start": "192.168.89.100"
+        },
+        "gateway": "192.168.89.1",
+        "id": null,
+        "interface": "br-mgmt",
+        "ownDevices": true,
+        "reaches": {
+          "everythingBut": null,
+          "hosts": {},
+          "wan": false
+        },
+        "tailnet": false
+      }
+    }
+  },
+  "machines": {
+    "edge1": {
+      "lan": null,
+      "tailnet": "100.64.100.49"
+    },
+    "hv1": {
+      "lan": {
+        "clientId": null,
+        "extra": {
+          "aux": {
+            "ip": "192.168.88.142",
+            "mac": "52:54:00:10:00:02",
+            "vlan": "lan"
+          },
+          "bmc": {
+            "ip": "192.168.88.248",
+            "mac": "52:54:00:10:00:03",
+            "vlan": "lan"
+          }
+        },
+        "ip": "192.168.88.242",
+        "mac": "52:54:00:10:00:01",
+        "vlan": "lan"
+      },
+      "tailnet": "100.64.100.47"
+    },
+    "hv2": {
+      "lan": {
+        "clientId": null,
+        "extra": {
+          "aux": {
+            "ip": "192.168.88.230",
+            "mac": "52:54:00:10:00:05",
+            "vlan": "lan"
+          },
+          "bmc": {
+            "ip": "192.168.88.244",
+            "mac": "52:54:00:10:00:06",
+            "vlan": "lan"
+          }
+        },
+        "ip": "192.168.88.227",
+        "mac": "52:54:00:10:00:04",
+        "vlan": "lan"
+      },
+      "tailnet": "100.64.100.46"
+    },
+    "laptop": {
+      "lan": null,
+      "tailnet": null
+    },
+    "node3": {
+      "lan": {
+        "clientId": null,
+        "extra": {
+          "bmc": {
+            "ip": "192.168.88.182",
+            "mac": "52:54:00:10:00:08",
+            "vlan": "lan"
+          }
+        },
+        "ip": "192.168.88.82",
+        "mac": "52:54:00:10:00:07",
+        "vlan": "lan"
+      },
+      "tailnet": null
+    },
+    "node4": {
+      "lan": {
+        "clientId": null,
+        "extra": {},
+        "ip": "192.168.88.81",
+        "mac": "52:54:00:10:00:09",
+        "vlan": "lan"
+      },
+      "tailnet": null
+    }
+  },
+  "models": {
+    "CCR2004-16G-2S+": {
+      "arch": "arm64",
+      "ports": [
+        "ether1",
+        "ether2",
+        "ether3",
+        "ether4",
+        "ether5",
+        "ether6",
+        "ether7",
+        "ether8",
+        "ether9",
+        "ether10",
+        "ether11",
+        "ether12",
+        "ether13",
+        "ether14",
+        "ether15",
+        "ether16",
+        "sfp-sfpplus1",
+        "sfp-sfpplus2"
+      ]
+    },
+    "CRS305-1G-4S+IN": {
+      "arch": "arm",
+      "ports": [
+        "ether1",
+        "sfp-sfpplus1",
+        "sfp-sfpplus2",
+        "sfp-sfpplus3",
+        "sfp-sfpplus4"
+      ]
+    },
+    "CRS310-8G+2S+IN": {
+      "arch": "arm",
+      "ports": [
+        "ether1",
+        "ether2",
+        "ether3",
+        "ether4",
+        "ether5",
+        "ether6",
+        "ether7",
+        "ether8",
+        "sfp-sfpplus1",
+        "sfp-sfpplus2"
+      ]
+    },
+    "CRS326-24S+2Q+RM": {
+      "arch": "arm",
+      "ports": [
+        "ether1",
+        "sfp-sfpplus1",
+        "sfp-sfpplus2",
+        "sfp-sfpplus3",
+        "sfp-sfpplus4",
+        "sfp-sfpplus5",
+        "sfp-sfpplus6",
+        "sfp-sfpplus7",
+        "sfp-sfpplus8",
+        "sfp-sfpplus9",
+        "sfp-sfpplus10",
+        "sfp-sfpplus11",
+        "sfp-sfpplus12",
+        "sfp-sfpplus13",
+        "sfp-sfpplus14",
+        "sfp-sfpplus15",
+        "sfp-sfpplus16",
+        "sfp-sfpplus17",
+        "sfp-sfpplus18",
+        "sfp-sfpplus19",
+        "sfp-sfpplus20",
+        "sfp-sfpplus21",
+        "sfp-sfpplus22",
+        "sfp-sfpplus23",
+        "sfp-sfpplus24",
+        "qsfpplus1-1",
+        "qsfpplus1-2",
+        "qsfpplus1-3",
+        "qsfpplus1-4",
+        "qsfpplus2-1",
+        "qsfpplus2-2",
+        "qsfpplus2-3",
+        "qsfpplus2-4"
+      ]
+    },
+    "CRS328-24P-4S+RM": {
+      "arch": "arm",
+      "ports": [
+        "ether1",
+        "ether2",
+        "ether3",
+        "ether4",
+        "ether5",
+        "ether6",
+        "ether7",
+        "ether8",
+        "ether9",
+        "ether10",
+        "ether11",
+        "ether12",
+        "ether13",
+        "ether14",
+        "ether15",
+        "ether16",
+        "ether17",
+        "ether18",
+        "ether19",
+        "ether20",
+        "ether21",
+        "ether22",
+        "ether23",
+        "ether24",
+        "sfp-sfpplus1",
+        "sfp-sfpplus2",
+        "sfp-sfpplus3",
+        "sfp-sfpplus4"
+      ]
+    },
+    "cAP-ax": {
+      "arch": "arm64",
+      "extraPackages": [
+        "wifi-qcom"
+      ],
+      "ports": [
+        "ether1",
+        "ether2"
+      ],
+      "radios": [
+        "wifi1",
+        "wifi2"
+      ]
+    }
+  },
+  "router": {
+    "appliance": "core",
+    "machine": null,
+    "name": "core",
+    "ports": {},
+    "uplinks": {
+      "backup": {
+        "port": "ether2",
+        "priority": 3
+      },
+      "copper": {
+        "port": "ether1",
+        "priority": 2
+      },
+      "fibre": {
+        "port": "sfp-sfpplus1",
+        "priority": 1
+      }
+    }
+  },
+  "tailnet": {
+    "addresses": {
+      "edge1": "100.64.100.49",
+      "hv1": "100.64.100.47",
+      "hv2": "100.64.100.46"
+    },
+    "cidr": "100.64.0.0/10",
+    "domain": "tailnet.example.org"
+  },
+  "vms": {},
+  "wifi": {},
+  "wifiBlocked": []
+}

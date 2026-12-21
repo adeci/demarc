@@ -1,0 +1,594 @@
+[
+  {
+    "id": "rule-vlan-id-twice",
+    "description": "Gave iot the VLAN id trusted already has.",
+    "path": "lan.vlans.iot.id",
+    "op": "set",
+    "value": 10,
+    "expectLocation": "lan.vlans.iot.id",
+    "expectWords": [
+      "10",
+      "trusted"
+    ]
+  },
+  {
+    "id": "rule-host-name-twice",
+    "description": "Added sequoia's second NIC as a device named sequoia, the name the machine already reserves.",
+    "path": "devices.sequoia",
+    "op": "set",
+    "value": {
+      "lan": {
+        "mac": "52:54:00:00:00:0b",
+        "ip": "10.10.0.11",
+        "vlan": "trusted"
+      }
+    },
+    "expectLocation": "devices.sequoia",
+    "expectWords": [
+      "sequoia",
+      "machines.sequoia"
+    ]
+  },
+  {
+    "id": "rule-address-outside-vlan",
+    "description": "Left a trusted address on lachesis, which is on vault.",
+    "path": "machines.lachesis.lan.ip",
+    "op": "set",
+    "value": "10.10.0.62",
+    "expectLocation": "machines.lachesis.lan.ip",
+    "expectWords": [
+      "10.10.0.62",
+      "vault",
+      "10.40.0.0/24"
+    ]
+  },
+  {
+    "id": "rule-address-inside-pool",
+    "description": "Reserved an address for aero inside trusted's DHCP pool.",
+    "path": "devices.aero.lan.ip",
+    "op": "set",
+    "value": "10.10.0.140",
+    "expectLocation": "devices.aero.lan.ip",
+    "expectWords": [
+      "10.10.0.140",
+      "pool"
+    ]
+  },
+  {
+    "id": "rule-address-twice",
+    "description": "Gave kat-laptop the address sequoia holds.",
+    "path": "devices.kat-laptop.lan.ip",
+    "op": "set",
+    "value": "10.10.0.10",
+    "expectLocation": "devices.kat-laptop.lan.ip",
+    "expectWords": [
+      "10.10.0.10",
+      "sequoia"
+    ]
+  },
+  {
+    "id": "rule-mac-twice",
+    "description": "Copied scylla's entry for charybdis and kept its MAC.",
+    "path": "vms.charybdis.lan.mac",
+    "op": "set",
+    "value": "02:00:00:32:00:0a",
+    "expectLocation": "vms.charybdis.lan.mac",
+    "expectWords": [
+      "02:00:00:32:00:0a",
+      "scylla"
+    ]
+  },
+  {
+    "id": "rule-mac-blocked-and-reserved",
+    "description": "Blocked the printer's own MAC from the Wi-Fi, pasted in upper case.",
+    "path": "wifiBlocked",
+    "op": "set",
+    "value": [
+      "52:54:00:00:00:0a",
+      "52:54:00:00:00:09"
+    ],
+    "expectLocation": "wifiBlocked",
+    "expectWords": [
+      "52:54:00:00:00:09",
+      "printer"
+    ]
+  },
+  {
+    "id": "rule-client-id-twice",
+    "description": "Copied atropos's DHCP client id onto clotho.",
+    "path": "machines.clotho.lan.clientId",
+    "op": "set",
+    "value": "ff:00:00:00:00:00:02:00:00:ab:11:00:00:00:00:00:00:00:01",
+    "expectLocation": "machines.clotho.lan.clientId",
+    "expectWords": [
+      "ff:00:00:00:00:00:02:00:00:ab:11:00:00:00:00:00:00:00:01",
+      "atropos"
+    ]
+  },
+  {
+    "id": "rule-tailnet-address-twice",
+    "description": "Gave bramble the tailnet address atropos has.",
+    "path": "machines.bramble.tailnet",
+    "op": "set",
+    "value": "100.64.0.2",
+    "expectLocation": "machines.bramble.tailnet",
+    "expectWords": [
+      "100.64.0.2",
+      "atropos"
+    ]
+  },
+  {
+    "id": "rule-dns-points-nowhere",
+    "description": "Deleted the only target of the paperless DNS name.",
+    "path": "lan.dns.paperless.lan",
+    "op": "remove",
+    "value": null,
+    "expectLocation": "lan.dns.paperless",
+    "expectWords": [
+      "lan",
+      "tailnet"
+    ]
+  },
+  {
+    "id": "rule-dns-name-twice",
+    "description": "Copied the atlas record for underclass and kept its full name.",
+    "path": "lan.dns.underclass.host",
+    "op": "set",
+    "value": "atlas.example.org",
+    "expectLocation": "lan.dns.underclass.host",
+    "expectWords": [
+      "atlas.example.org",
+      "lan.dns.atlas"
+    ]
+  },
+  {
+    "id": "rule-dns-tailnet-without-address",
+    "description": "Pointed a tailnet DNS name at chrysalis, which has no tailnet address.",
+    "path": "lan.dns.atlas.tailnet",
+    "op": "set",
+    "value": "chrysalis",
+    "expectLocation": "lan.dns.atlas.tailnet",
+    "expectWords": [
+      "chrysalis",
+      "address"
+    ]
+  },
+  {
+    "id": "rule-port-not-on-model",
+    "description": "Configured ether9 on axon, a switch with eight copper ports.",
+    "path": "appliances.axon.ports.ether9.vlan",
+    "op": "set",
+    "value": "iot",
+    "expectLocation": "appliances.axon.ports.ether9",
+    "expectWords": [
+      "ether9",
+      "CRS310-8G+2S+IN"
+    ]
+  },
+  {
+    "id": "rule-cable-to-missing-appliance-port",
+    "description": "Cabled nexus to a third SFP+ port on axon, which has two.",
+    "path": "appliances.nexus.ports.sfp-sfpplus2.cable",
+    "op": "set",
+    "value": "axon:sfp-sfpplus3",
+    "expectLocation": "appliances.nexus.ports.sfp-sfpplus2.cable",
+    "expectWords": [
+      "axon",
+      "sfp-sfpplus3",
+      "CRS310-8G+2S+IN"
+    ]
+  },
+  {
+    "id": "rule-cable-to-missing-router-port",
+    "description": "Cabled nexus to a router port label that is not on the router's case.",
+    "path": "appliances.nexus.ports.ether1.cable",
+    "op": "set",
+    "value": "janus:eth9",
+    "expectLocation": "appliances.nexus.ports.ether1.cable",
+    "expectWords": [
+      "janus",
+      "eth9",
+      "router.ports"
+    ]
+  },
+  {
+    "id": "rule-port-plugged-twice",
+    "description": "Recorded a second cable into axon's sfp-sfpplus1, which nexus sfp-sfpplus2 already uses.",
+    "path": "appliances.nexus.ports.ether5.cable",
+    "op": "set",
+    "value": "axon:sfp-sfpplus1",
+    "expectLocation": "appliances.nexus.ports.ether5.cable",
+    "expectWords": [
+      "axon:sfp-sfpplus1",
+      "appliances.nexus.ports.sfp-sfpplus2"
+    ]
+  },
+  {
+    "id": "rule-host-cabled-twice-without-nic",
+    "description": "Recorded a second cable to sequoia without naming either NIC.",
+    "path": "appliances.axon.ports.ether6.cable",
+    "op": "set",
+    "value": "sequoia",
+    "expectLocation": "appliances.axon.ports.ether6.cable",
+    "expectWords": [
+      "sequoia",
+      "appliances.nexus.ports.ether6"
+    ]
+  },
+  {
+    "id": "rule-router-role-uncabled",
+    "description": "Deleted the cable from nexus to the router's mgmt port.",
+    "path": "appliances.nexus.ports.ether1.cable",
+    "op": "remove",
+    "value": null,
+    "expectLocation": "router.ports.eth5",
+    "expectWords": [
+      "janus:eth5",
+      "cable"
+    ]
+  },
+  {
+    "id": "rule-cable-vlan-mismatch",
+    "description": "Put lachesis's switch port on trusted while lachesis is reserved on vault.",
+    "path": "appliances.axon.ports.ether1.vlan",
+    "op": "set",
+    "value": "trusted",
+    "expectLocation": "appliances.axon.ports.ether1",
+    "expectWords": [
+      "trusted",
+      "vault",
+      "lachesis"
+    ]
+  },
+  {
+    "id": "rule-switch-stops-bridging-vlan",
+    "description": "Dropped vault from the VLANs axon bridges while its uplink and lachesis's port still carry it.",
+    "path": "appliances.axon.vlans",
+    "op": "set",
+    "value": [
+      "trusted",
+      "iot",
+      "guest",
+      "mgmt"
+    ],
+    "expectLocation": "appliances.axon.vlans",
+    "expectWords": [
+      "vault",
+      "lachesis"
+    ]
+  },
+  {
+    "id": "rule-host-moved-port-left",
+    "description": "Moved the printer to iot and left its switch port on trusted.",
+    "path": "devices.printer.lan",
+    "op": "set",
+    "value": {
+      "mac": "52:54:00:00:00:09",
+      "ip": "10.20.0.50",
+      "vlan": "iot",
+      "publishDns": false
+    },
+    "expectLocation": "appliances.nexus.ports.ether9",
+    "expectWords": [
+      "printer",
+      "iot",
+      "trusted"
+    ]
+  },
+  {
+    "id": "type-address-octet",
+    "description": "Typed an extra digit in the printer's address.",
+    "path": "devices.printer.lan.ip",
+    "op": "set",
+    "value": "10.10.0.500",
+    "expectLocation": "devices.printer.lan.ip",
+    "expectWords": [
+      "10.10.0.500",
+      "IPv4"
+    ]
+  },
+  {
+    "id": "type-mac-short",
+    "description": "Dropped the last byte of sequoia's MAC.",
+    "path": "machines.sequoia.lan.mac",
+    "op": "set",
+    "value": "52:54:00:00:00",
+    "expectLocation": "machines.sequoia.lan.mac",
+    "expectWords": [
+      "52:54:00:00:00",
+      "MAC address"
+    ]
+  },
+  {
+    "id": "type-client-id-odd",
+    "description": "Dropped the last hex digit of atropos's DHCP client id.",
+    "path": "machines.atropos.lan.clientId",
+    "op": "set",
+    "value": "ff:00:00:00:00:00:02:00:00:ab:11:00:00:00:00:00:00:00:0",
+    "expectLocation": "machines.atropos.lan.clientId",
+    "expectWords": [
+      "ff:00:00:00:00:00:02:00:00:ab:11:00:00:00:00:00:00:00:0",
+      "hex"
+    ]
+  },
+  {
+    "id": "type-vlan-id-range",
+    "description": "Gave tenant a VLAN id beyond 802.1Q's range.",
+    "path": "lan.vlans.tenant.id",
+    "op": "set",
+    "value": 5000,
+    "expectLocation": "lan.vlans.tenant.id",
+    "expectWords": [
+      "5000",
+      "4094"
+    ]
+  },
+  {
+    "id": "type-vlan-name",
+    "description": "Misspelt the printer's VLAN.",
+    "path": "devices.printer.lan.vlan",
+    "op": "set",
+    "value": "trustd",
+    "expectLocation": "devices.printer.lan.vlan",
+    "expectWords": [
+      "trustd",
+      "trusted"
+    ]
+  },
+  {
+    "id": "type-vlan-name-in-list",
+    "description": "Misspelt one of the tagged VLANs on an access point's switch port.",
+    "path": "appliances.nexus.ports.ether2.tagged",
+    "op": "set",
+    "value": [
+      "trusted",
+      "iot",
+      "gest"
+    ],
+    "expectLocation": "appliances.nexus.ports.ether2.tagged",
+    "expectWords": [
+      "gest",
+      "guest"
+    ]
+  },
+  {
+    "id": "type-host-name",
+    "description": "Misspelt the LAN host a DNS name points at.",
+    "path": "lan.dns.paperless.lan",
+    "op": "set",
+    "value": "sequia",
+    "expectLocation": "lan.dns.paperless.lan",
+    "expectWords": [
+      "sequia",
+      "sequoia"
+    ]
+  },
+  {
+    "id": "type-machine-name",
+    "description": "Misspelt the machine that routes.",
+    "path": "router.machine",
+    "op": "set",
+    "value": "janis",
+    "expectLocation": "router.machine",
+    "expectWords": [
+      "janis",
+      "janus"
+    ]
+  },
+  {
+    "id": "type-router-port-label",
+    "description": "Gave the lan role a port label the router's case does not have.",
+    "path": "router.uplinks.wan.port",
+    "op": "set",
+    "value": "sfpPlus5",
+    "expectLocation": "router.uplinks.wan.port",
+    "expectWords": [
+      "sfpPlus5",
+      "sfpPlus4"
+    ]
+  },
+  {
+    "id": "type-cable-end-name",
+    "description": "Misspelt the host a cable leads to.",
+    "path": "appliances.nexus.ports.ether6.cable",
+    "op": "set",
+    "value": "sequia",
+    "expectLocation": "appliances.nexus.ports.ether6.cable",
+    "expectWords": [
+      "sequia",
+      "sequoia"
+    ]
+  },
+  {
+    "id": "type-cable-end-separator",
+    "description": "Wrote a cable end with a slash between name and port instead of a colon.",
+    "path": "appliances.nexus.ports.ether1.cable",
+    "op": "set",
+    "value": "janus/eth5",
+    "expectLocation": "appliances.nexus.ports.ether1.cable",
+    "expectWords": [
+      "janus/eth5",
+      "cable"
+    ]
+  },
+  {
+    "id": "type-model-name",
+    "description": "Mistyped axon's model, a minus for a plus.",
+    "path": "appliances.axon.model",
+    "op": "set",
+    "value": "CRS310-8G-2S+IN",
+    "expectLocation": "appliances.axon.model",
+    "expectWords": [
+      "CRS310-8G-2S+IN",
+      "CRS310-8G+2S+IN"
+    ]
+  },
+  {
+    "id": "type-enum-poe",
+    "description": "Wrote a PoE mode RouterOS does not have.",
+    "path": "appliances.nexus.ports.ether2.poe",
+    "op": "set",
+    "value": "auto",
+    "expectLocation": "appliances.nexus.ports.ether2.poe",
+    "expectWords": [
+      "auto-on",
+      "forced-on",
+      "off"
+    ]
+  },
+  {
+    "id": "type-enum-class",
+    "description": "Called a Mac's class macos rather than darwin.",
+    "path": "machines.daedalus.class",
+    "op": "set",
+    "value": "macos",
+    "expectLocation": "machines.daedalus.class",
+    "expectWords": [
+      "macos",
+      "darwin",
+      "nixos"
+    ]
+  },
+  {
+    "id": "field-typo-depth-1",
+    "description": "Misspelt a top-level field: wifiBlocklist for wifiBlocked.",
+    "path": "wifiBlocklist",
+    "op": "set",
+    "value": [
+      "52:54:00:00:00:0a"
+    ],
+    "expectLocation": "wifiBlocklist",
+    "expectWords": [
+      "wifiBlocklist",
+      "wifiBlocked"
+    ]
+  },
+  {
+    "id": "field-typo-depth-3",
+    "description": "Misspelt a machine's field: tailnt for tailnet.",
+    "path": "machines.chrysalis.tailnt",
+    "op": "set",
+    "value": "100.101.102.103",
+    "expectLocation": "machines.chrysalis.tailnt",
+    "expectWords": [
+      "tailnt",
+      "tailnet"
+    ]
+  },
+  {
+    "id": "field-typo-depth-5",
+    "description": "Misspelt a switch port's field: cabel for cable.",
+    "path": "appliances.nexus.ports.ether10.cabel",
+    "op": "set",
+    "value": "leviathan-idrac",
+    "expectLocation": "appliances.nexus.ports.ether10.cabel",
+    "expectWords": [
+      "cabel",
+      "cable"
+    ]
+  },
+  {
+    "id": "field-typo-policy",
+    "description": "Misspelt a policy field: reaches.host for reaches.hosts.",
+    "path": "lan.vlans.iot.reaches.host",
+    "op": "set",
+    "value": {
+      "printer": {
+        "tcp": [
+          631
+        ]
+      }
+    },
+    "expectLocation": "lan.vlans.iot.reaches.host",
+    "expectWords": [
+      "host",
+      "hosts"
+    ]
+  },
+  {
+    "id": "missing-required-mac",
+    "description": "Left the MAC out of a device's reservation.",
+    "path": "devices.aero.lan.mac",
+    "op": "remove",
+    "value": null,
+    "expectLocation": "devices.aero.lan.mac",
+    "expectWords": [
+      "aero",
+      "mac"
+    ]
+  },
+  {
+    "id": "missing-router-port-still-used",
+    "description": "Deleted a router port label that the mgmt role still names.",
+    "path": "router.ports.eth5",
+    "op": "remove",
+    "value": null,
+    "expectLocation": "appliances.nexus.ports.ether1.cable",
+    "expectWords": [
+      "eth5",
+      "router.ports"
+    ]
+  },
+  {
+    "id": "policy-everything-but-unknown-vlan",
+    "description": "Named a VLAN that does not exist in reaches.everythingBut.",
+    "path": "lan.vlans.trusted.reaches.everythingBut",
+    "op": "set",
+    "value": [
+      "management"
+    ],
+    "expectLocation": "lan.vlans.trusted.reaches.everythingBut",
+    "expectWords": [
+      "management",
+      "mgmt"
+    ]
+  },
+  {
+    "id": "policy-hosts-unknown-host",
+    "description": "Misspelt the host a pinhole in reaches.hosts leads to.",
+    "path": "lan.vlans.guest.reaches.hosts",
+    "op": "set",
+    "value": {
+      "printr": {
+        "tcp": [
+          515,
+          631,
+          9100
+        ]
+      }
+    },
+    "expectLocation": "lan.vlans.guest.reaches.hosts.printr",
+    "expectWords": [
+      "printr",
+      "printer"
+    ]
+  },
+  {
+    "id": "policy-port-out-of-range",
+    "description": "Typed an extra digit in a pinhole's TCP port.",
+    "path": "lan.vlans.guest.reaches.hosts.printer.tcp",
+    "op": "set",
+    "value": [
+      515,
+      631,
+      91000
+    ],
+    "expectLocation": "lan.vlans.guest.reaches.hosts.printer.tcp",
+    "expectWords": [
+      "91000",
+      "65535"
+    ]
+  },
+  {
+    "id": "unruled-router-interface-twice",
+    "description": "Gave two router port labels the same Linux interface name.",
+    "path": "router.ports.eth3.interface",
+    "op": "set",
+    "value": "enp6s0",
+    "expectLocation": "router.ports.eth3.interface",
+    "expectWords": [
+      "enp6s0",
+      "eth1"
+    ]
+  }
+]

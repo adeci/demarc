@@ -1,0 +1,28 @@
+{
+  description = "One description of a home network: a NixOS router, its switches and access points, and the tests that prove them";
+
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+
+  outputs =
+    { self, nixpkgs }:
+    let
+      inherit (nixpkgs) lib;
+      forSystems = lib.genAttrs [
+        "x86_64-linux"
+        "aarch64-linux"
+      ];
+    in
+    {
+      lib = import ./lib { inherit lib; };
+
+      checks = forSystems (
+        system:
+        import ./tests {
+          pkgs = nixpkgs.legacyPackages.${system};
+          demarc = self.lib;
+        }
+      );
+
+      formatter = forSystems (system: nixpkgs.legacyPackages.${system}.nixfmt-tree);
+    };
+}
