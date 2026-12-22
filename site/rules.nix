@@ -81,6 +81,11 @@ let
 
   pairs =
     list: lib.concatLists (lib.imap0 (i: a: map (b: { inherit a b; }) (lib.drop (i + 1) list)) list);
+
+  # What a NixOS router does not do yet.
+  onMachine = ok: router.machine == null || ok;
+  taggedOn =
+    name: lib.attrNames (lib.filterAttrs (_: port: lib.elem name port.carries.tagged) router.ports);
 in
 {
   rules = lib.concatLists [
@@ -88,6 +93,9 @@ in
       (rule "router" (
         (router.machine == null) != (router.appliance == null)
       ) "needs a machine or an appliance, and not both")
+      (rule "router.uplinks" (onMachine (
+        lib.length (lib.attrNames router.uplinks) == 1
+      )) "a machine router takes exactly one uplink for now")
     ]
 
     (usedOnce "VLAN id" (
@@ -112,9 +120,15 @@ in
           (rule "lan.vlans.${name}.dhcpPool" (
             inside pool.start && inside pool.end && net.toNumber pool.start <= net.toNumber pool.end
           ) "${pool.start}-${pool.end} is not a range inside ${name}'s ${vlan.cidr}")
-          (rule "lan.vlans.${name}.interface" (
-            router.machine == null || lib.stringLength vlan.interface <= 15
-          ) "${vlan.interface} is longer than the 15 characters an interface name may have")
+          (rule "lan.vlans.${name}.interface" (onMachine (
+            lib.stringLength vlan.interface <= 15
+          )) "${vlan.interface} is longer than the 15 characters an interface name may have")
+          (rule "lan.vlans.${name}" (onMachine (
+            taggedOn name != [ ] || lib.any (port: port.carries.untagged == name) (lib.attrValues router.ports)
+          )) "no router port carries ${name}, so ${toString router.machine} cannot serve it")
+          (rule (map (label: "router.ports.${label}") (taggedOn name)) (onMachine (
+            lib.length (taggedOn name) <= 1
+          )) "${name} is tagged on more than one router port; a machine router takes its tag on one for now")
         ]
       ) vlans
     ))

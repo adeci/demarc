@@ -1,0 +1,12 @@
+[Match]
+Name=enp8s0
+
+[Link]
+RequiredForOnline=no
+
+[Network]
+Bridge=br-mgmt
+IPv6AcceptRA=false
+LinkLocalAddressing=no
+
+

@@ -910,6 +910,7 @@
         "gateway": "10.30.0.1",
         "id": 30,
         "interface": "vlan30",
+        "ntp": false,
         "ownDevices": false,
         "reaches": {
           "everythingBut": null,
@@ -937,6 +938,7 @@
         "gateway": "10.20.0.1",
         "id": 20,
         "interface": "vlan20",
+        "ntp": false,
         "ownDevices": true,
         "reaches": {
           "everythingBut": null,
@@ -956,6 +958,7 @@
         "gateway": "10.99.0.1",
         "id": 99,
         "interface": "br-mgmt",
+        "ntp": true,
         "ownDevices": true,
         "reaches": {
           "everythingBut": null,
@@ -975,6 +978,7 @@
         "gateway": "10.50.0.1",
         "id": 50,
         "interface": "vlan50",
+        "ntp": false,
         "ownDevices": false,
         "reaches": {
           "everythingBut": null,
@@ -994,6 +998,7 @@
         "gateway": "10.10.0.1",
         "id": 10,
         "interface": "vlan10",
+        "ntp": false,
         "ownDevices": true,
         "reaches": {
           "everythingBut": [
@@ -1015,6 +1020,7 @@
         "gateway": "10.40.0.1",
         "id": 40,
         "interface": "vlan40",
+        "ntp": false,
         "ownDevices": true,
         "reaches": {
           "everythingBut": null,
@@ -1442,6 +1448,7 @@
     },
     "uplinks": {
       "wan": {
+        "interface": "enp5s0",
         "port": "eth4",
         "priority": 1
       }

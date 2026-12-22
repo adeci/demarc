@@ -865,6 +865,7 @@
         "gateway": "192.168.88.1",
         "id": null,
         "interface": "bridge1",
+        "ntp": true,
         "ownDevices": true,
         "reaches": {
           "everythingBut": null,
@@ -884,6 +885,7 @@
         "gateway": "192.168.89.1",
         "id": null,
         "interface": "br-mgmt",
+        "ntp": false,
         "ownDevices": true,
         "reaches": {
           "everythingBut": null,
@@ -1114,14 +1116,17 @@
     "ports": {},
     "uplinks": {
       "backup": {
+        "interface": "ether2",
         "port": "ether2",
         "priority": 3
       },
       "copper": {
+        "interface": "ether1",
         "port": "ether1",
         "priority": 2
       },
       "fibre": {
+        "interface": "sfp-sfpplus1",
         "port": "sfp-sfpplus1",
         "priority": 1
       }

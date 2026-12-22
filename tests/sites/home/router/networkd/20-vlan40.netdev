@@ -1,0 +1,8 @@
+[NetDev]
+Kind=vlan
+Name=vlan40
+
+[VLAN]
+Id=40
+
+

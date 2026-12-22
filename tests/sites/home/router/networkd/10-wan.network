@@ -1,0 +1,12 @@
+[Match]
+Name=enp5s0
+
+[Network]
+DHCP=ipv4
+IPv6AcceptRA=false
+LinkLocalAddressing=no
+
+[DHCPv4]
+UseDNS=false
+
+

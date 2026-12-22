@@ -1,0 +1,12 @@
+[Match]
+Name=br-mgmt
+
+[Link]
+RequiredForOnline=no
+
+[Network]
+IPv6AcceptRA=false
+LinkLocalAddressing=no
+Address=10.99.0.1/24
+
+

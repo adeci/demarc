@@ -66,12 +66,18 @@ in
 
     uplinks = lib.mkOption {
       type = types.attrsOf (
-        types.record {
-          options = {
-            port = field routerPort "The router port cabled to the provider.";
-            priority = fieldOr 1 (types.between 1 255) "Its rank among the uplinks; 1 is preferred.";
-          };
-        }
+        types.record (
+          { config, ... }:
+          {
+            options = {
+              port = field routerPort "The router port cabled to the provider.";
+              priority = fieldOr 1 (types.between 1 255) "Its rank among the uplinks; 1 is preferred.";
+              interface = derived (
+                if router.machine != null then router.ports.${config.port}.interface else config.port
+              ) "The interface the port is on the router.";
+            };
+          }
+        )
       );
       default = { };
       description = "The router's ways out to the internet, by name.";

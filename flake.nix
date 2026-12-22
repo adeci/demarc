@@ -15,6 +15,8 @@
     {
       lib = import ./lib { inherit lib; };
 
+      nixosModules.default = ./nixos;
+
       checks = forSystems (
         system:
         import ./tests {

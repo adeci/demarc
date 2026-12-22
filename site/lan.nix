@@ -55,6 +55,10 @@ in
                 fieldOr true types.flag
                   "Whether its devices are the household's own. Off for guests and tenants: the router publishes none of the names they ask for.";
               admin = fieldOr false types.flag "Whether its clients may ssh into the router.";
+              ntp =
+                fieldOr (lib.any (appliance: appliance.lan.vlan == name) (lib.attrValues site.appliances))
+                  types.flag
+                  "Whether the router serves time to it; on where appliances sit, which take theirs from the router.";
               reaches = {
                 everythingBut =
                   fieldOr null (types.nullOr (types.listOf names.vlan))

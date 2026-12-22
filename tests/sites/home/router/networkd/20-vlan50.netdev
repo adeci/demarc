@@ -1,0 +1,8 @@
+[NetDev]
+Kind=vlan
+Name=vlan50
+
+[VLAN]
+Id=50
+
+

@@ -1,0 +1,11 @@
+[Match]
+Name=eno4
+
+[Link]
+RequiredForOnline=no
+
+[Network]
+IPv6AcceptRA=false
+LinkLocalAddressing=no
+
+

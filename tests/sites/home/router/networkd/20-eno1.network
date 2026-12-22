@@ -1,0 +1,17 @@
+[Match]
+Name=eno1
+
+[Link]
+RequiredForOnline=carrier
+
+[Network]
+IPv6AcceptRA=false
+LinkLocalAddressing=no
+VLAN=vlan30
+VLAN=vlan20
+VLAN=vlan99
+VLAN=vlan50
+VLAN=vlan10
+VLAN=vlan40
+
+

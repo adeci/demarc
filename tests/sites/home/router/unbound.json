@@ -1,0 +1,121 @@
+{
+  "forward-zone": [
+    {
+      "forward-addr": [
+        "100.100.100.100"
+      ],
+      "name": "ts.net."
+    }
+  ],
+  "remote-control": {
+    "control-cert-file": "/var/lib/unbound/unbound_control.pem",
+    "control-enable": false,
+    "control-interface": [
+      "127.0.0.1",
+      "::1"
+    ],
+    "control-key-file": "/var/lib/unbound/unbound_control.key",
+    "server-cert-file": "/var/lib/unbound/unbound_server.pem",
+    "server-key-file": "/var/lib/unbound/unbound_server.key"
+  },
+  "server": {
+    "access-control": [
+      "127.0.0.0/8 allow",
+      "100.64.0.0/10 allow",
+      "10.30.0.0/24 allow",
+      "10.20.0.0/24 allow",
+      "10.99.0.0/24 allow",
+      "10.50.0.0/24 allow",
+      "10.10.0.0/24 allow",
+      "10.40.0.0/24 allow"
+    ],
+    "access-control-view": [
+      "100.64.0.0/10 tailnet"
+    ],
+    "auto-trust-anchor-file": "/var/lib/unbound/root.key",
+    "chroot": "\"\"",
+    "define-tag": "",
+    "directory": "/var/lib/unbound",
+    "do-daemonize": false,
+    "do-ip6": false,
+    "domain-insecure": [
+      "lan",
+      "atlas.example.org",
+      "mandate.example.org",
+      "paperless.example.org",
+      "raidho.example.org",
+      "underclass.example.org"
+    ],
+    "interface": [
+      "127.0.0.1",
+      "10.30.0.1",
+      "10.20.0.1",
+      "10.99.0.1",
+      "10.50.0.1",
+      "10.10.0.1",
+      "10.40.0.1"
+    ],
+    "ip-freebind": true,
+    "local-data": [
+      "\"aero.lan. A 10.10.0.40\"",
+      "\"atropos.lan. A 10.10.0.60\"",
+      "\"axon.lan. A 10.99.0.3\"",
+      "\"charybdis.lan. A 10.50.0.11\"",
+      "\"clotho.lan. A 10.10.0.61\"",
+      "\"kat-laptop.lan. A 10.10.0.41\"",
+      "\"lachesis.lan. A 10.40.0.62\"",
+      "\"leviathan.lan. A 10.10.0.20\"",
+      "\"leviathan-idrac.lan. A 10.10.0.21\"",
+      "\"nexus.lan. A 10.99.0.2\"",
+      "\"nimbus.lan. A 10.99.0.6\"",
+      "\"scylla.lan. A 10.50.0.10\"",
+      "\"sequoia.lan. A 10.10.0.10\"",
+      "\"zephyr.lan. A 10.99.0.5\"",
+      "\"atlas.example.org. A 100.64.0.15\"",
+      "\"mandate.example.org. A 100.64.0.10\"",
+      "\"paperless.example.org. A 10.10.0.10\"",
+      "\"raidho.example.org. A 10.10.0.10\"",
+      "\"underclass.example.org. A 100.64.0.15\""
+    ],
+    "local-data-ptr": [
+      "\"10.10.0.40 aero.lan\"",
+      "\"10.10.0.60 atropos.lan\"",
+      "\"10.99.0.3 axon.lan\"",
+      "\"10.50.0.11 charybdis.lan\"",
+      "\"10.10.0.61 clotho.lan\"",
+      "\"10.10.0.41 kat-laptop.lan\"",
+      "\"10.40.0.62 lachesis.lan\"",
+      "\"10.10.0.20 leviathan.lan\"",
+      "\"10.10.0.21 leviathan-idrac.lan\"",
+      "\"10.99.0.2 nexus.lan\"",
+      "\"10.99.0.6 nimbus.lan\"",
+      "\"10.50.0.10 scylla.lan\"",
+      "\"10.10.0.10 sequoia.lan\"",
+      "\"10.99.0.5 zephyr.lan\""
+    ],
+    "local-zone": [
+      "\"lan.\" static",
+      "\"atlas.example.org.\" transparent",
+      "\"mandate.example.org.\" transparent",
+      "\"paperless.example.org.\" transparent",
+      "\"raidho.example.org.\" transparent",
+      "\"underclass.example.org.\" transparent"
+    ],
+    "pidfile": "\"\"",
+    "prefer-ip6": false,
+    "tls-cert-bundle": "/nix/store/gvajm90w27x2p4d43lb56gas8i33zrjb-nss-cacert-3.131.1/etc/ssl/certs/ca-bundle.crt",
+    "username": "\"\""
+  },
+  "view": [
+    {
+      "local-data": [
+        "\"raidho.example.org. A 100.64.0.15\""
+      ],
+      "local-zone": [
+        "\"raidho.example.org.\" transparent"
+      ],
+      "name": "tailnet",
+      "view-first": true
+    }
+  ]
+}

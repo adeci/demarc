@@ -1,0 +1,12 @@
+[Match]
+Name=vlan99
+
+[Link]
+RequiredForOnline=no
+
+[Network]
+Bridge=br-mgmt
+IPv6AcceptRA=false
+LinkLocalAddressing=no
+
+

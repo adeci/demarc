@@ -1,0 +1,12 @@
+[Match]
+Name=vlan40
+
+[Link]
+RequiredForOnline=no
+
+[Network]
+IPv6AcceptRA=false
+LinkLocalAddressing=no
+Address=10.40.0.1/24
+
+

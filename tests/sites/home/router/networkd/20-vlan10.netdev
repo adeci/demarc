@@ -1,0 +1,8 @@
+[NetDev]
+Kind=vlan
+Name=vlan10
+
+[VLAN]
+Id=10
+
+

@@ -1,0 +1,248 @@
+{
+  "interfaces-config": {
+    "interfaces": [
+      "vlan30",
+      "vlan20",
+      "br-mgmt",
+      "vlan50",
+      "vlan10",
+      "vlan40"
+    ]
+  },
+  "lease-database": {
+    "name": "/var/lib/kea/kea-leases4.csv",
+    "persist": true,
+    "type": "memfile"
+  },
+  "subnet4": [
+    {
+      "id": 30,
+      "interface": "vlan30",
+      "option-data": [
+        {
+          "data": "10.30.0.1",
+          "name": "routers"
+        },
+        {
+          "data": "10.30.0.1",
+          "name": "domain-name-servers"
+        },
+        {
+          "data": "lan",
+          "name": "domain-name"
+        }
+      ],
+      "pools": [
+        {
+          "pool": "10.30.0.100 - 10.30.0.250"
+        }
+      ],
+      "reservations": [],
+      "subnet": "10.30.0.0/24"
+    },
+    {
+      "id": 20,
+      "interface": "vlan20",
+      "option-data": [
+        {
+          "data": "10.20.0.1",
+          "name": "routers"
+        },
+        {
+          "data": "10.20.0.1",
+          "name": "domain-name-servers"
+        },
+        {
+          "data": "lan",
+          "name": "domain-name"
+        }
+      ],
+      "pools": [
+        {
+          "pool": "10.20.0.100 - 10.20.0.250"
+        }
+      ],
+      "reservations": [],
+      "subnet": "10.20.0.0/24"
+    },
+    {
+      "id": 99,
+      "interface": "br-mgmt",
+      "option-data": [
+        {
+          "data": "10.99.0.1",
+          "name": "routers"
+        },
+        {
+          "data": "10.99.0.1",
+          "name": "domain-name-servers"
+        },
+        {
+          "data": "lan",
+          "name": "domain-name"
+        }
+      ],
+      "pools": [
+        {
+          "pool": "10.99.0.100 - 10.99.0.250"
+        }
+      ],
+      "reservations": [
+        {
+          "client-id": "00:61:78:6f:6e",
+          "hostname": "axon",
+          "ip-address": "10.99.0.3"
+        },
+        {
+          "client-id": "00:6e:65:78:75:73",
+          "hostname": "nexus",
+          "ip-address": "10.99.0.2"
+        },
+        {
+          "client-id": "00:6e:69:6d:62:75:73",
+          "hostname": "nimbus",
+          "ip-address": "10.99.0.6"
+        },
+        {
+          "client-id": "00:7a:65:70:68:79:72",
+          "hostname": "zephyr",
+          "ip-address": "10.99.0.5"
+        }
+      ],
+      "subnet": "10.99.0.0/24"
+    },
+    {
+      "id": 50,
+      "interface": "vlan50",
+      "option-data": [
+        {
+          "data": "10.50.0.1",
+          "name": "routers"
+        },
+        {
+          "data": "10.50.0.1",
+          "name": "domain-name-servers"
+        },
+        {
+          "data": "lan",
+          "name": "domain-name"
+        }
+      ],
+      "pools": [
+        {
+          "pool": "10.50.0.100 - 10.50.0.250"
+        }
+      ],
+      "reservations": [
+        {
+          "hostname": "charybdis",
+          "hw-address": "02:00:00:32:00:0b",
+          "ip-address": "10.50.0.11"
+        },
+        {
+          "hostname": "scylla",
+          "hw-address": "02:00:00:32:00:0a",
+          "ip-address": "10.50.0.10"
+        }
+      ],
+      "subnet": "10.50.0.0/24"
+    },
+    {
+      "id": 10,
+      "interface": "vlan10",
+      "option-data": [
+        {
+          "data": "10.10.0.1",
+          "name": "routers"
+        },
+        {
+          "data": "10.10.0.1",
+          "name": "domain-name-servers"
+        },
+        {
+          "data": "lan",
+          "name": "domain-name"
+        }
+      ],
+      "pools": [
+        {
+          "pool": "10.10.0.100 - 10.10.0.250"
+        }
+      ],
+      "reservations": [
+        {
+          "hostname": "aero",
+          "hw-address": "52:54:00:00:00:07",
+          "ip-address": "10.10.0.40"
+        },
+        {
+          "client-id": "ff:00:00:00:00:00:02:00:00:ab:11:00:00:00:00:00:00:00:01",
+          "hostname": "atropos",
+          "ip-address": "10.10.0.60"
+        },
+        {
+          "client-id": "ff:00:00:00:00:00:02:00:00:ab:11:00:00:00:00:00:00:00:02",
+          "hostname": "clotho",
+          "ip-address": "10.10.0.61"
+        },
+        {
+          "hostname": "kat-laptop",
+          "hw-address": "52:54:00:00:00:08",
+          "ip-address": "10.10.0.41"
+        },
+        {
+          "hostname": "leviathan",
+          "hw-address": "52:54:00:00:00:04",
+          "ip-address": "10.10.0.20"
+        },
+        {
+          "hostname": "leviathan-idrac",
+          "hw-address": "52:54:00:00:00:05",
+          "ip-address": "10.10.0.21"
+        },
+        {
+          "hostname": "printer",
+          "hw-address": "52:54:00:00:00:09",
+          "ip-address": "10.10.0.50"
+        },
+        {
+          "hostname": "sequoia",
+          "hw-address": "52:54:00:00:00:06",
+          "ip-address": "10.10.0.10"
+        }
+      ],
+      "subnet": "10.10.0.0/24"
+    },
+    {
+      "id": 40,
+      "interface": "vlan40",
+      "option-data": [
+        {
+          "data": "10.40.0.1",
+          "name": "routers"
+        },
+        {
+          "data": "10.40.0.1",
+          "name": "domain-name-servers"
+        },
+        {
+          "data": "lan",
+          "name": "domain-name"
+        }
+      ],
+      "pools": [
+        {
+          "pool": "10.40.0.100 - 10.40.0.250"
+        }
+      ],
+      "reservations": [
+        {
+          "client-id": "ff:00:00:00:00:00:02:00:00:ab:11:00:00:00:00:00:00:00:03",
+          "hostname": "lachesis",
+          "ip-address": "10.40.0.62"
+        }
+      ],
+      "subnet": "10.40.0.0/24"
+    }
+  ]
+}

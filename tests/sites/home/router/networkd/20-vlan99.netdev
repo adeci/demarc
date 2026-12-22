@@ -1,0 +1,8 @@
+[NetDev]
+Kind=vlan
+Name=vlan99
+
+[VLAN]
+Id=99
+
+

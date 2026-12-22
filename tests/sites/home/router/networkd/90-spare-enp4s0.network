@@ -1,0 +1,11 @@
+[Match]
+Name=enp4s0
+
+[Link]
+RequiredForOnline=no
+
+[Network]
+IPv6AcceptRA=false
+LinkLocalAddressing=no
+
+

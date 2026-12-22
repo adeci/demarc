@@ -1,0 +1,12 @@
+[Match]
+Name=vlan50
+
+[Link]
+RequiredForOnline=no
+
+[Network]
+IPv6AcceptRA=false
+LinkLocalAddressing=no
+Address=10.50.0.1/24
+
+

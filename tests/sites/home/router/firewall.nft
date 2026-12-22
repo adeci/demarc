@@ -1,0 +1,116 @@
+counter forward_accept_established_related {
+  packets 0 bytes 0
+}
+counter forward_drop_invalid {
+  packets 0 bytes 0
+}
+counter forward_accept_tailscale_to_local {
+  packets 0 bytes 0
+}
+counter forward_drop_default {
+  packets 0 bytes 0
+}
+counter forward_accept_guest_to_wan {
+  packets 0 bytes 0
+}
+counter forward_accept_guest_to_printer {
+  packets 0 bytes 0
+}
+counter forward_accept_iot_to_wan {
+  packets 0 bytes 0
+}
+counter forward_accept_tenant_to_wan {
+  packets 0 bytes 0
+}
+counter forward_accept_trusted {
+  packets 0 bytes 0
+}
+counter forward_accept_vault_to_wan {
+  packets 0 bytes 0
+}
+counter input_accept_established_related {
+  packets 0 bytes 0
+}
+counter input_drop_invalid {
+  packets 0 bytes 0
+}
+counter input_accept_loopback {
+  packets 0 bytes 0
+}
+counter input_accept_icmp {
+  packets 0 bytes 0
+}
+counter input_accept_dhcp_dns {
+  packets 0 bytes 0
+}
+counter input_accept_ntp {
+  packets 0 bytes 0
+}
+counter input_accept_tailscale_direct_udp {
+  packets 0 bytes 0
+}
+counter input_accept_tailnet_admin {
+  packets 0 bytes 0
+}
+counter input_accept_ssh_admin {
+  packets 0 bytes 0
+}
+counter input_drop_default {
+  packets 0 bytes 0
+}
+chain forward {
+  type filter hook forward priority filter; policy drop;
+  ct state established,related counter name forward_accept_established_related accept
+  ct state invalid counter name forward_drop_invalid drop
+  iifname "tailscale0" oifname "vlan10" counter name forward_accept_tailscale_to_local accept
+  iifname "vlan30" jump from-guest
+  iifname "vlan20" jump from-iot
+  iifname "br-mgmt" jump from-mgmt
+  iifname "vlan50" jump from-tenant
+  iifname "vlan10" jump from-trusted
+  iifname "vlan40" jump from-vault
+  fib daddr type { broadcast, multicast } counter name forward_drop_default drop
+  udp dport { 1900, 5351, 5678, 15252, 21027, 27036 } counter name forward_drop_default drop
+  limit rate 6/minute burst 12 packets log prefix "janus-fw forward-drop " level info
+  counter name forward_drop_default drop
+}
+chain from-guest {
+  oifname "enp5s0" counter name forward_accept_guest_to_wan accept
+  oifname "vlan10" ip daddr 10.10.0.50 tcp dport { 515, 631, 9100 } counter name forward_accept_guest_to_printer accept
+}
+chain from-iot {
+  oifname "enp5s0" counter name forward_accept_iot_to_wan accept
+}
+chain from-mgmt {
+}
+chain from-tenant {
+  oifname "enp5s0" counter name forward_accept_tenant_to_wan accept
+}
+chain from-trusted {
+  oifname != "br-mgmt" counter name forward_accept_trusted accept
+}
+chain from-vault {
+  oifname "enp5s0" counter name forward_accept_vault_to_wan accept
+}
+chain input {
+  type filter hook input priority filter; policy drop;
+  ct state established,related counter name input_accept_established_related accept
+  ct state invalid counter name input_drop_invalid drop
+  iif lo counter name input_accept_loopback accept
+  ip protocol icmp counter name input_accept_icmp accept
+  iifname { "vlan30", "vlan20", "br-mgmt", "vlan50", "vlan10", "vlan40" } udp dport { 53, 67 } counter name input_accept_dhcp_dns accept
+  iifname { "vlan30", "vlan20", "br-mgmt", "vlan50", "vlan10", "vlan40" } tcp dport 53 counter name input_accept_dhcp_dns accept
+  iifname "br-mgmt" udp dport 123 counter name input_accept_ntp accept
+  iifname "enp5s0" udp dport 41641 counter name input_accept_tailscale_direct_udp accept
+  iifname "tailscale0" counter name input_accept_tailnet_admin accept
+  iifname { "br-mgmt", "vlan10" } tcp dport 22 counter name input_accept_ssh_admin accept
+  fib daddr type { broadcast, multicast } counter name input_drop_default drop
+  udp dport { 1900, 5351, 5678, 15252, 21027, 27036 } counter name input_drop_default drop
+  limit rate 6/minute burst 12 packets log prefix "janus-fw input-drop " level info
+  counter name input_drop_default drop
+}
+chain postrouting {
+  type nat hook postrouting priority srcnat;
+  oifname "enp5s0" masquerade
+}
+
