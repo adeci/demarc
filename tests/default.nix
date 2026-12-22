@@ -68,6 +68,10 @@ let
         done
       '';
 
+  firewall = lib.findSingle (
+    check: check.name == "demarc-firewall-janus"
+  ) null null router.system.checks;
+
   source = lib.fileset.toSource {
     root = ../.;
     fileset = lib.fileset.unions [
@@ -84,6 +88,11 @@ lib.mapAttrs' (name: modules: lib.nameValuePair "site-${name}" (site name module
     diff -r ${./sites/home/router} ${rendered}
     touch $out
   '';
+
+  firewall-home = firewall;
+
+  # The same check, made to catch a firewall that breaks a promise.
+  firewall-mutations = firewall.override { mutations = ./firewall-mutations.json; };
 
   mistakes =
     pkgs.runCommand "demarc-mistakes"

@@ -1,4 +1,9 @@
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   inherit (config.demarc) site;
   inherit (site.lan) vlans hosts;
@@ -125,6 +130,12 @@ in
     description = "The named counters the router's firewall keeps, each as `{ family, table, name, chain, action }`, for an exporter to read.";
   };
 
+  options.demarc.router.checkFirewall = lib.mkOption {
+    type = lib.types.bool;
+    default = true;
+    description = "Whether building the system sends packets through the firewall in network namespaces and fails unless each fares as the site says. Takes a builder that lets a build create user namespaces; no KVM.";
+  };
+
   config = lib.mkIf config.demarc.router.enable {
     networking.firewall.enable = false;
     networking.nftables.enable = true;
@@ -139,5 +150,22 @@ in
           ) chains
         );
     };
+
+    system.checks = lib.optional config.demarc.router.checkFirewall (
+      pkgs.buildPackages.callPackage ./firewall-check.nix {
+        inherit site;
+        inherit (config.networking) hostName;
+        table = config.networking.nftables.tables.demarc.content;
+        ssh = lib.optionals openssh.enable openssh.ports;
+        tailscale =
+          if tailscale.enable then
+            {
+              inherit (tailscale) port;
+              interface = tailscale.interfaceName;
+            }
+          else
+            null;
+      }
+    );
   };
 }

@@ -1,0 +1,77 @@
+[
+  {
+    "id": "forward-policy-accept",
+    "find": "\n  counter name forward_drop_default drop\n",
+    "replace": "\n  counter name forward_drop_default accept\n"
+  },
+  {
+    "id": "input-policy-accept",
+    "find": "\n  counter name input_drop_default drop\n",
+    "replace": "\n  counter name input_drop_default accept\n"
+  },
+  {
+    "id": "trusted-reaches-mgmt",
+    "find": "oifname != \"br-mgmt\" counter name forward_accept_trusted accept",
+    "replace": "counter name forward_accept_trusted accept"
+  },
+  {
+    "id": "printer-pinhole-any-address",
+    "find": "oifname \"vlan10\" ip daddr 10.10.0.50 tcp dport",
+    "replace": "oifname \"vlan10\" tcp dport"
+  },
+  {
+    "id": "printer-pinhole-gains-port",
+    "find": "tcp dport { 515, 631, 9100 }",
+    "replace": "tcp dport { 515, 631, 9100, 9101 }"
+  },
+  {
+    "id": "printer-pinhole-loses-port",
+    "find": "tcp dport { 515, 631, 9100 }",
+    "replace": "tcp dport { 515, 631 }"
+  },
+  {
+    "id": "no-masquerade",
+    "find": "  oifname \"enp5s0\" masquerade\n",
+    "replace": ""
+  },
+  {
+    "id": "ntp-every-vlan",
+    "find": "iifname \"br-mgmt\" udp dport 123",
+    "replace": "udp dport 123"
+  },
+  {
+    "id": "ssh-every-vlan",
+    "find": "iifname { \"br-mgmt\", \"vlan10\" } tcp dport 22",
+    "replace": "tcp dport 22"
+  },
+  {
+    "id": "ssh-guest",
+    "find": "iifname { \"br-mgmt\", \"vlan10\" } tcp dport 22",
+    "replace": "iifname { \"br-mgmt\", \"vlan10\", \"vlan30\" } tcp dport 22"
+  },
+  {
+    "id": "tailnet-reaches-vault",
+    "find": "iifname \"tailscale0\" oifname \"vlan10\"",
+    "replace": "iifname \"tailscale0\" oifname { \"vlan10\", \"vlan40\" }"
+  },
+  {
+    "id": "mgmt-reaches-internet",
+    "find": "chain from-mgmt {\n}",
+    "replace": "chain from-mgmt {\n  oifname \"enp5s0\" accept\n}"
+  },
+  {
+    "id": "vault-reaches-everything",
+    "find": "oifname \"enp5s0\" counter name forward_accept_vault_to_wan accept",
+    "replace": "counter name forward_accept_vault_to_wan accept"
+  },
+  {
+    "id": "iot-loses-internet",
+    "find": "  oifname \"enp5s0\" counter name forward_accept_iot_to_wan accept\n",
+    "replace": ""
+  },
+  {
+    "id": "dns-udp-closed",
+    "find": "udp dport { 53, 67 }",
+    "replace": "udp dport 67"
+  }
+]
