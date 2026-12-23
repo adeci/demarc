@@ -193,3 +193,5 @@ site = demarc.lib.evalSite [ ./network.nix ./fleet.nix ];
 ## Working on it
 
 `nix flake check` runs everything; the simulations need KVM. `tests/regenerate.sh` rewrites the recorded results after a change that is meant to alter them.
+
+MIT licensed.
