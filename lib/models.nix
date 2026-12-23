@@ -31,6 +31,17 @@ in
     ports = ether 16 ++ sfpPlus 2;
   };
 
+  # hAP ax².
+  C52iG-5HaxD2HaxD = {
+    arch = "arm64";
+    extraPackages = [ "wifi-qcom" ];
+    ports = ether 5;
+    radios = [
+      "wifi1"
+      "wifi2"
+    ];
+  };
+
   cAP-ax = {
     arch = "arm64";
     extraPackages = [ "wifi-qcom" ];

@@ -10,3 +10,4 @@ draw() {
 draw home "./tests/sites/home/lan.nix ./tests/sites/home/machines.nix ./tests/sites/home/fleet.nix"
 draw flat "./tests/sites/flat/site.nix"
 draw small "./tests/sites/small/site.nix"
+draw tagged "./tests/sites/tagged/site.nix"

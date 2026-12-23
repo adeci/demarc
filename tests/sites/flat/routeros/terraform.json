@@ -18,6 +18,13 @@
         "insecure": true,
         "password": "${sensitive(data.external.routeros-admin.result.secret)}",
         "username": "admin"
+      },
+      {
+        "alias": "core",
+        "hosturl": "api://192.168.88.1:8728",
+        "insecure": true,
+        "password": "${sensitive(data.external.routeros-admin.result.secret)}",
+        "username": "admin"
       }
     ]
   },
@@ -27,6 +34,14 @@
         "name": "bridge",
         "provider": "routeros.agg",
         "vlan_filtering": true
+      },
+      "core_lan": {
+        "name": "bridge1",
+        "provider": "routeros.core"
+      },
+      "core_mgmt": {
+        "name": "br-mgmt",
+        "provider": "routeros.core"
       }
     },
     "routeros_interface_bridge_port": {
@@ -260,12 +275,569 @@
         "ingress_filtering": true,
         "interface": "sfp-sfpplus9",
         "provider": "routeros.agg"
+      },
+      "core_ether10": {
+        "bridge": "${routeros_interface_bridge.core_lan.name}",
+        "comment": "pdu2",
+        "interface": "ether10",
+        "provider": "routeros.core"
+      },
+      "core_ether11": {
+        "bridge": "${routeros_interface_bridge.core_lan.name}",
+        "interface": "ether11",
+        "provider": "routeros.core"
+      },
+      "core_ether12": {
+        "bridge": "${routeros_interface_bridge.core_lan.name}",
+        "interface": "ether12",
+        "provider": "routeros.core"
+      },
+      "core_ether13": {
+        "bridge": "${routeros_interface_bridge.core_lan.name}",
+        "interface": "ether13",
+        "provider": "routeros.core"
+      },
+      "core_ether14": {
+        "bridge": "${routeros_interface_bridge.core_lan.name}",
+        "interface": "ether14",
+        "provider": "routeros.core"
+      },
+      "core_ether15": {
+        "bridge": "${routeros_interface_bridge.core_lan.name}",
+        "interface": "ether15",
+        "provider": "routeros.core"
+      },
+      "core_ether16": {
+        "bridge": "${routeros_interface_bridge.core_lan.name}",
+        "interface": "ether16",
+        "provider": "routeros.core"
+      },
+      "core_ether3": {
+        "bridge": "${routeros_interface_bridge.core_lan.name}",
+        "comment": "agg ether1",
+        "interface": "ether3",
+        "provider": "routeros.core"
+      },
+      "core_ether4": {
+        "bridge": "${routeros_interface_bridge.core_lan.name}",
+        "comment": "hv1 eno1",
+        "interface": "ether4",
+        "provider": "routeros.core"
+      },
+      "core_ether5": {
+        "bridge": "${routeros_interface_bridge.core_lan.name}",
+        "comment": "hv1-bmc",
+        "interface": "ether5",
+        "provider": "routeros.core"
+      },
+      "core_ether6": {
+        "bridge": "${routeros_interface_bridge.core_lan.name}",
+        "comment": "hv2 eno1",
+        "interface": "ether6",
+        "provider": "routeros.core"
+      },
+      "core_ether7": {
+        "bridge": "${routeros_interface_bridge.core_lan.name}",
+        "comment": "hv2-bmc",
+        "interface": "ether7",
+        "provider": "routeros.core"
+      },
+      "core_ether8": {
+        "bridge": "${routeros_interface_bridge.core_lan.name}",
+        "comment": "node3-bmc",
+        "interface": "ether8",
+        "provider": "routeros.core"
+      },
+      "core_ether9": {
+        "bridge": "${routeros_interface_bridge.core_lan.name}",
+        "comment": "pdu1",
+        "interface": "ether9",
+        "provider": "routeros.core"
+      },
+      "core_sfp_sfpplus2": {
+        "bridge": "${routeros_interface_bridge.core_lan.name}",
+        "comment": "agg sfp-sfpplus1",
+        "interface": "sfp-sfpplus2",
+        "provider": "routeros.core"
+      }
+    },
+    "routeros_interface_list": {
+      "core_admin": {
+        "name": "admin",
+        "provider": "routeros.core"
+      },
+      "core_lan": {
+        "name": "lan",
+        "provider": "routeros.core"
+      },
+      "core_time": {
+        "name": "time",
+        "provider": "routeros.core"
+      },
+      "core_wan": {
+        "name": "wan",
+        "provider": "routeros.core"
+      }
+    },
+    "routeros_interface_list_member": {
+      "core_admin_lan": {
+        "interface": "${routeros_interface_bridge.core_lan.name}",
+        "list": "${routeros_interface_list.core_admin.name}",
+        "provider": "routeros.core"
+      },
+      "core_admin_mgmt": {
+        "interface": "${routeros_interface_bridge.core_mgmt.name}",
+        "list": "${routeros_interface_list.core_admin.name}",
+        "provider": "routeros.core"
+      },
+      "core_lan_lan": {
+        "interface": "${routeros_interface_bridge.core_lan.name}",
+        "list": "${routeros_interface_list.core_lan.name}",
+        "provider": "routeros.core"
+      },
+      "core_lan_mgmt": {
+        "interface": "${routeros_interface_bridge.core_mgmt.name}",
+        "list": "${routeros_interface_list.core_lan.name}",
+        "provider": "routeros.core"
+      },
+      "core_time_lan": {
+        "interface": "${routeros_interface_bridge.core_lan.name}",
+        "list": "${routeros_interface_list.core_time.name}",
+        "provider": "routeros.core"
+      },
+      "core_wan_backup": {
+        "interface": "ether2",
+        "list": "${routeros_interface_list.core_wan.name}",
+        "provider": "routeros.core"
+      },
+      "core_wan_copper": {
+        "interface": "ether1",
+        "list": "${routeros_interface_list.core_wan.name}",
+        "provider": "routeros.core"
+      },
+      "core_wan_fibre": {
+        "interface": "sfp-sfpplus1",
+        "list": "${routeros_interface_list.core_wan.name}",
+        "provider": "routeros.core"
+      }
+    },
+    "routeros_ip_address": {
+      "core_lan": {
+        "address": "192.168.88.1/24",
+        "interface": "${routeros_interface_bridge.core_lan.name}",
+        "provider": "routeros.core"
+      },
+      "core_mgmt": {
+        "address": "192.168.89.1/24",
+        "interface": "${routeros_interface_bridge.core_mgmt.name}",
+        "provider": "routeros.core"
+      }
+    },
+    "routeros_ip_dhcp_client": {
+      "core_backup": {
+        "check_gateway": "ping",
+        "comment": "backup",
+        "default_route_distance": 3,
+        "disabled": false,
+        "interface": "ether2",
+        "provider": "routeros.core"
+      },
+      "core_copper": {
+        "check_gateway": "ping",
+        "comment": "copper",
+        "default_route_distance": 2,
+        "disabled": false,
+        "interface": "ether1",
+        "provider": "routeros.core"
+      },
+      "core_fibre": {
+        "check_gateway": "ping",
+        "comment": "fibre",
+        "default_route_distance": 1,
+        "disabled": false,
+        "interface": "sfp-sfpplus1",
+        "provider": "routeros.core"
+      }
+    },
+    "routeros_ip_dhcp_server": {
+      "core_lan": {
+        "address_pool": "${routeros_ip_pool.core_lan.name}",
+        "interface": "${routeros_interface_bridge.core_lan.name}",
+        "name": "lan",
+        "provider": "routeros.core"
+      },
+      "core_mgmt": {
+        "address_pool": "${routeros_ip_pool.core_mgmt.name}",
+        "interface": "${routeros_interface_bridge.core_mgmt.name}",
+        "name": "mgmt",
+        "provider": "routeros.core"
+      }
+    },
+    "routeros_ip_dhcp_server_lease": {
+      "core_agg": {
+        "address": "192.168.88.245",
+        "client_id": "00:61:67:67",
+        "comment": "agg",
+        "mac_address": "00:00:00:00:00:00",
+        "provider": "routeros.core",
+        "server": "${routeros_ip_dhcp_server.core_lan.name}"
+      },
+      "core_hv1": {
+        "address": "192.168.88.242",
+        "comment": "hv1",
+        "mac_address": "52:54:00:10:00:01",
+        "provider": "routeros.core",
+        "server": "${routeros_ip_dhcp_server.core_lan.name}"
+      },
+      "core_hv1_aux": {
+        "address": "192.168.88.142",
+        "comment": "hv1-aux",
+        "mac_address": "52:54:00:10:00:02",
+        "provider": "routeros.core",
+        "server": "${routeros_ip_dhcp_server.core_lan.name}"
+      },
+      "core_hv1_bmc": {
+        "address": "192.168.88.248",
+        "comment": "hv1-bmc",
+        "mac_address": "52:54:00:10:00:03",
+        "provider": "routeros.core",
+        "server": "${routeros_ip_dhcp_server.core_lan.name}"
+      },
+      "core_hv2": {
+        "address": "192.168.88.227",
+        "comment": "hv2",
+        "mac_address": "52:54:00:10:00:04",
+        "provider": "routeros.core",
+        "server": "${routeros_ip_dhcp_server.core_lan.name}"
+      },
+      "core_hv2_aux": {
+        "address": "192.168.88.230",
+        "comment": "hv2-aux",
+        "mac_address": "52:54:00:10:00:05",
+        "provider": "routeros.core",
+        "server": "${routeros_ip_dhcp_server.core_lan.name}"
+      },
+      "core_hv2_bmc": {
+        "address": "192.168.88.244",
+        "comment": "hv2-bmc",
+        "mac_address": "52:54:00:10:00:06",
+        "provider": "routeros.core",
+        "server": "${routeros_ip_dhcp_server.core_lan.name}"
+      },
+      "core_node3": {
+        "address": "192.168.88.82",
+        "comment": "node3",
+        "mac_address": "52:54:00:10:00:07",
+        "provider": "routeros.core",
+        "server": "${routeros_ip_dhcp_server.core_lan.name}"
+      },
+      "core_node3_bmc": {
+        "address": "192.168.88.182",
+        "comment": "node3-bmc",
+        "mac_address": "52:54:00:10:00:08",
+        "provider": "routeros.core",
+        "server": "${routeros_ip_dhcp_server.core_lan.name}"
+      },
+      "core_node4": {
+        "address": "192.168.88.81",
+        "comment": "node4",
+        "mac_address": "52:54:00:10:00:09",
+        "provider": "routeros.core",
+        "server": "${routeros_ip_dhcp_server.core_lan.name}"
+      }
+    },
+    "routeros_ip_dhcp_server_network": {
+      "core_lan": {
+        "address": "192.168.88.0/24",
+        "dns_server": [
+          "192.168.88.1"
+        ],
+        "domain": "lan",
+        "gateway": "192.168.88.1",
+        "provider": "routeros.core"
+      },
+      "core_mgmt": {
+        "address": "192.168.89.0/24",
+        "dns_server": [
+          "192.168.89.1"
+        ],
+        "domain": "lan",
+        "gateway": "192.168.89.1",
+        "provider": "routeros.core"
+      }
+    },
+    "routeros_ip_dns": {
+      "core": {
+        "allow_remote_requests": true,
+        "provider": "routeros.core"
+      }
+    },
+    "routeros_ip_dns_record": {
+      "core_agg_lan": {
+        "address": "192.168.88.245",
+        "name": "agg.lan",
+        "provider": "routeros.core",
+        "type": "A"
+      },
+      "core_core_lan": {
+        "address": "192.168.88.1",
+        "name": "core.lan",
+        "provider": "routeros.core",
+        "type": "A"
+      },
+      "core_hv1_aux_lan": {
+        "address": "192.168.88.142",
+        "name": "hv1-aux.lan",
+        "provider": "routeros.core",
+        "type": "A"
+      },
+      "core_hv1_bmc_lan": {
+        "address": "192.168.88.248",
+        "name": "hv1-bmc.lan",
+        "provider": "routeros.core",
+        "type": "A"
+      },
+      "core_hv1_lan": {
+        "address": "192.168.88.242",
+        "name": "hv1.lan",
+        "provider": "routeros.core",
+        "type": "A"
+      },
+      "core_hv2_aux_lan": {
+        "address": "192.168.88.230",
+        "name": "hv2-aux.lan",
+        "provider": "routeros.core",
+        "type": "A"
+      },
+      "core_hv2_bmc_lan": {
+        "address": "192.168.88.244",
+        "name": "hv2-bmc.lan",
+        "provider": "routeros.core",
+        "type": "A"
+      },
+      "core_hv2_lan": {
+        "address": "192.168.88.227",
+        "name": "hv2.lan",
+        "provider": "routeros.core",
+        "type": "A"
+      },
+      "core_node3_bmc_lan": {
+        "address": "192.168.88.182",
+        "name": "node3-bmc.lan",
+        "provider": "routeros.core",
+        "type": "A"
+      },
+      "core_node3_lan": {
+        "address": "192.168.88.82",
+        "name": "node3.lan",
+        "provider": "routeros.core",
+        "type": "A"
+      },
+      "core_node4_lan": {
+        "address": "192.168.88.81",
+        "name": "node4.lan",
+        "provider": "routeros.core",
+        "type": "A"
+      },
+      "core_pdu1_lan": {
+        "address": "192.168.88.246",
+        "name": "pdu1.lan",
+        "provider": "routeros.core",
+        "type": "A"
+      },
+      "core_pdu2_lan": {
+        "address": "192.168.88.247",
+        "name": "pdu2.lan",
+        "provider": "routeros.core",
+        "type": "A"
+      }
+    },
+    "routeros_ip_firewall_filter": {
+      "core_forward_accept_established_related": {
+        "action": "accept",
+        "chain": "forward",
+        "comment": "forward_accept_established_related",
+        "connection_state": "established,related",
+        "provider": "routeros.core"
+      },
+      "core_forward_accept_lan_to_wan": {
+        "action": "accept",
+        "chain": "from-lan",
+        "comment": "forward_accept_lan_to_wan",
+        "out_interface_list": "${routeros_interface_list.core_wan.name}",
+        "provider": "routeros.core"
+      },
+      "core_forward_drop_broadcast": {
+        "action": "drop",
+        "chain": "forward",
+        "comment": "forward_drop_broadcast",
+        "dst_address_type": "broadcast,multicast",
+        "provider": "routeros.core"
+      },
+      "core_forward_drop_chatter": {
+        "action": "drop",
+        "chain": "forward",
+        "comment": "forward_drop_chatter",
+        "dst_port": "1900,5351,5678,15252,21027,27036",
+        "protocol": "udp",
+        "provider": "routeros.core"
+      },
+      "core_forward_drop_default": {
+        "action": "drop",
+        "chain": "forward",
+        "comment": "forward_drop_default",
+        "provider": "routeros.core"
+      },
+      "core_forward_drop_invalid": {
+        "action": "drop",
+        "chain": "forward",
+        "comment": "forward_drop_invalid",
+        "connection_state": "invalid",
+        "provider": "routeros.core"
+      },
+      "core_forward_jump_lan": {
+        "action": "jump",
+        "chain": "forward",
+        "comment": "forward_jump_lan",
+        "in_interface": "${routeros_interface_bridge.core_lan.name}",
+        "jump_target": "from-lan",
+        "provider": "routeros.core"
+      },
+      "core_forward_log": {
+        "action": "log",
+        "chain": "forward",
+        "comment": "forward_log",
+        "limit": "6/1m,12:packet",
+        "log_prefix": "core-fw forward-drop",
+        "provider": "routeros.core"
+      },
+      "core_input_accept_admin": {
+        "action": "accept",
+        "chain": "input",
+        "comment": "input_accept_admin",
+        "dst_port": "22,8728",
+        "in_interface_list": "${routeros_interface_list.core_admin.name}",
+        "protocol": "tcp",
+        "provider": "routeros.core"
+      },
+      "core_input_accept_dhcp_dns": {
+        "action": "accept",
+        "chain": "input",
+        "comment": "input_accept_dhcp_dns",
+        "dst_port": "53,67",
+        "in_interface_list": "${routeros_interface_list.core_lan.name}",
+        "protocol": "udp",
+        "provider": "routeros.core"
+      },
+      "core_input_accept_dns_tcp": {
+        "action": "accept",
+        "chain": "input",
+        "comment": "input_accept_dns_tcp",
+        "dst_port": "53",
+        "in_interface_list": "${routeros_interface_list.core_lan.name}",
+        "protocol": "tcp",
+        "provider": "routeros.core"
+      },
+      "core_input_accept_established_related": {
+        "action": "accept",
+        "chain": "input",
+        "comment": "input_accept_established_related",
+        "connection_state": "established,related",
+        "provider": "routeros.core"
+      },
+      "core_input_accept_icmp": {
+        "action": "accept",
+        "chain": "input",
+        "comment": "input_accept_icmp",
+        "protocol": "icmp",
+        "provider": "routeros.core"
+      },
+      "core_input_accept_loopback": {
+        "action": "accept",
+        "chain": "input",
+        "comment": "input_accept_loopback",
+        "in_interface": "lo",
+        "provider": "routeros.core"
+      },
+      "core_input_accept_ntp": {
+        "action": "accept",
+        "chain": "input",
+        "comment": "input_accept_ntp",
+        "dst_port": "123",
+        "in_interface_list": "${routeros_interface_list.core_time.name}",
+        "protocol": "udp",
+        "provider": "routeros.core"
+      },
+      "core_input_drop_broadcast": {
+        "action": "drop",
+        "chain": "input",
+        "comment": "input_drop_broadcast",
+        "dst_address_type": "broadcast,multicast",
+        "provider": "routeros.core"
+      },
+      "core_input_drop_chatter": {
+        "action": "drop",
+        "chain": "input",
+        "comment": "input_drop_chatter",
+        "dst_port": "1900,5351,5678,15252,21027,27036",
+        "protocol": "udp",
+        "provider": "routeros.core"
+      },
+      "core_input_drop_default": {
+        "action": "drop",
+        "chain": "input",
+        "comment": "input_drop_default",
+        "provider": "routeros.core"
+      },
+      "core_input_drop_invalid": {
+        "action": "drop",
+        "chain": "input",
+        "comment": "input_drop_invalid",
+        "connection_state": "invalid",
+        "provider": "routeros.core"
+      },
+      "core_input_log": {
+        "action": "log",
+        "chain": "input",
+        "comment": "input_log",
+        "limit": "6/1m,12:packet",
+        "log_prefix": "core-fw input-drop",
+        "provider": "routeros.core"
+      }
+    },
+    "routeros_ip_firewall_nat": {
+      "core_masquerade": {
+        "action": "masquerade",
+        "chain": "srcnat",
+        "comment": "postrouting_masquerade",
+        "out_interface_list": "${routeros_interface_list.core_wan.name}",
+        "provider": "routeros.core"
       }
     },
     "routeros_ip_neighbor_discovery_settings": {
       "agg": {
         "discover_interface_list": "none",
         "provider": "routeros.agg"
+      },
+      "core": {
+        "discover_interface_list": "none",
+        "provider": "routeros.core"
+      }
+    },
+    "routeros_ip_pool": {
+      "core_lan": {
+        "name": "lan",
+        "provider": "routeros.core",
+        "ranges": [
+          "192.168.88.2-192.168.88.254"
+        ]
+      },
+      "core_mgmt": {
+        "name": "mgmt",
+        "provider": "routeros.core",
+        "ranges": [
+          "192.168.89.100-192.168.89.250"
+        ]
       }
     },
     "routeros_ip_service": {
@@ -310,17 +882,95 @@
         "numbers": "ssh",
         "port": 22,
         "provider": "routeros.agg"
+      },
+      "core_api": {
+        "address": "192.168.88.0/24,192.168.89.0/24",
+        "numbers": "api",
+        "port": 8728,
+        "provider": "routeros.core"
+      },
+      "core_disable_api_ssl": {
+        "disabled": true,
+        "numbers": "api-ssl",
+        "port": 8729,
+        "provider": "routeros.core"
+      },
+      "core_disable_ftp": {
+        "disabled": true,
+        "numbers": "ftp",
+        "port": 21,
+        "provider": "routeros.core"
+      },
+      "core_disable_telnet": {
+        "disabled": true,
+        "numbers": "telnet",
+        "port": 23,
+        "provider": "routeros.core"
+      },
+      "core_disable_winbox": {
+        "disabled": true,
+        "numbers": "winbox",
+        "port": 8291,
+        "provider": "routeros.core"
+      },
+      "core_disable_www": {
+        "disabled": true,
+        "numbers": "www",
+        "port": 80,
+        "provider": "routeros.core"
+      },
+      "core_ssh": {
+        "address": "192.168.88.0/24,192.168.89.0/24",
+        "numbers": "ssh",
+        "port": 22,
+        "provider": "routeros.core"
       }
     },
     "routeros_ipv6_settings": {
       "agg": {
         "disable_ipv6": true,
         "provider": "routeros.agg"
+      },
+      "core": {
+        "disable_ipv6": true,
+        "provider": "routeros.core"
+      }
+    },
+    "routeros_move_items": {
+      "core": {
+        "provider": "routeros.core",
+        "resource_path": "/ip/firewall/filter",
+        "sequence": [
+          "${routeros_ip_firewall_filter.core_input_accept_established_related.id}",
+          "${routeros_ip_firewall_filter.core_input_drop_invalid.id}",
+          "${routeros_ip_firewall_filter.core_input_accept_loopback.id}",
+          "${routeros_ip_firewall_filter.core_input_accept_icmp.id}",
+          "${routeros_ip_firewall_filter.core_input_accept_dhcp_dns.id}",
+          "${routeros_ip_firewall_filter.core_input_accept_dns_tcp.id}",
+          "${routeros_ip_firewall_filter.core_input_accept_ntp.id}",
+          "${routeros_ip_firewall_filter.core_input_accept_admin.id}",
+          "${routeros_ip_firewall_filter.core_input_drop_broadcast.id}",
+          "${routeros_ip_firewall_filter.core_input_drop_chatter.id}",
+          "${routeros_ip_firewall_filter.core_input_log.id}",
+          "${routeros_ip_firewall_filter.core_input_drop_default.id}",
+          "${routeros_ip_firewall_filter.core_forward_accept_established_related.id}",
+          "${routeros_ip_firewall_filter.core_forward_drop_invalid.id}",
+          "${routeros_ip_firewall_filter.core_forward_jump_lan.id}",
+          "${routeros_ip_firewall_filter.core_forward_drop_broadcast.id}",
+          "${routeros_ip_firewall_filter.core_forward_drop_chatter.id}",
+          "${routeros_ip_firewall_filter.core_forward_log.id}",
+          "${routeros_ip_firewall_filter.core_forward_drop_default.id}",
+          "${routeros_ip_firewall_filter.core_forward_accept_lan_to_wan.id}"
+        ]
       }
     },
     "routeros_system_clock": {
       "agg": {
         "provider": "routeros.agg",
+        "time_zone_autodetect": false
+      },
+      "core": {
+        "provider": "routeros.core",
         "time_zone_autodetect": false
       }
     },
@@ -328,6 +978,10 @@
       "agg": {
         "name": "agg",
         "provider": "routeros.agg"
+      },
+      "core": {
+        "name": "core",
+        "provider": "routeros.core"
       }
     },
     "routeros_system_ntp_client": {
@@ -337,30 +991,59 @@
         "servers": [
           "192.168.88.1"
         ]
+      },
+      "core": {
+        "enabled": true,
+        "provider": "routeros.core",
+        "servers": [
+          "pool.ntp.org"
+        ]
+      }
+    },
+    "routeros_system_ntp_server": {
+      "core": {
+        "enabled": true,
+        "provider": "routeros.core"
       }
     },
     "routeros_tool_bandwidth_server": {
       "agg": {
         "enabled": false,
         "provider": "routeros.agg"
+      },
+      "core": {
+        "enabled": false,
+        "provider": "routeros.core"
       }
     },
     "routeros_tool_mac_server": {
       "agg": {
         "allowed_interface_list": "none",
         "provider": "routeros.agg"
+      },
+      "core": {
+        "allowed_interface_list": "none",
+        "provider": "routeros.core"
       }
     },
     "routeros_tool_mac_server_ping": {
       "agg": {
         "enabled": false,
         "provider": "routeros.agg"
+      },
+      "core": {
+        "enabled": false,
+        "provider": "routeros.core"
       }
     },
     "routeros_tool_mac_server_winbox": {
       "agg": {
         "allowed_interface_list": "none",
         "provider": "routeros.agg"
+      },
+      "core": {
+        "allowed_interface_list": "none",
+        "provider": "routeros.core"
       }
     }
   }

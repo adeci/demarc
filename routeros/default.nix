@@ -1,5 +1,5 @@
-# The site's MikroTik switches and access points, as RouterOS scripts for blank devices and as Terraform JSON for
-# terraform-provider-routeros, both from one model of each device's configuration: its menu entries, in order.
+# The site's MikroTik router, switches and access points, as RouterOS scripts for blank devices and as Terraform JSON
+# for terraform-provider-routeros, both from one model of each device's configuration: its menu entries, in order.
 { lib }:
 {
   # The site, as demarc.lib.evalSite returns it.
@@ -22,11 +22,7 @@
 }:
 let
   inherit (site.lan) vlans;
-
-  # Every appliance but one that routes the site.
-  appliances = removeAttrs site.appliances (
-    lib.optional (site.router.appliance != null) site.router.appliance
-  );
+  inherit (site) appliances;
 
   safeName = builtins.replaceStrings [ "." "-" ":" ] [ "_" "_" "_" ];
   id = vlan: if vlan == null then null else vlans.${vlan}.id;
@@ -38,6 +34,7 @@ let
       "/user" = "routeros_system_user";
       "/user group" = "routeros_system_user_group";
       "/tool mac-server mac-winbox" = "routeros_tool_mac_server_winbox";
+      "/ip dns static" = "routeros_ip_dns_record";
     }
     .${menu}
       or "routeros_${lib.replaceStrings [ "/interface wifi" "/" " " "-" ] [ "wifi" "" "_" "_" ] menu}";
@@ -60,10 +57,36 @@ let
   # wpa2-wpa3 is [ "wpa2-psk" "wpa3-psk" ].
   authentication = security: map (version: "${version}-psk") (lib.splitString "-" security);
 
+  # The bridge that filters VLANs; on the router, a network with an id has its gateway on a VLAN interface of it, and
+  # one without a bridge of its own.
+  filteringBridge =
+    name:
+    add "/interface bridge" name {
+      name = "bridge";
+      vlan_filtering = true;
+    };
+  gateway =
+    name: vlan:
+    if id vlan == null then
+      add "/interface bridge" "${name}_${vlan}" { name = vlans.${vlan}.interface; }
+    else
+      add "/interface vlan" "${name}_${vlan}" {
+        name = vlans.${vlan}.interface;
+        interface = reference (filteringBridge name);
+        vlan_id = id vlan;
+      };
+
   device =
     name: appliance:
     let
+      routes = name == site.router.appliance;
       management = vlans.${appliance.lan.vlan};
+      # The router is managed from the admin networks, any other appliance from its management VLAN.
+      from =
+        if routes then
+          lib.concatMapStringsSep "," (vlan: vlan.cidr) (lib.filter (vlan: vlan.admin) (lib.attrValues vlans))
+        else
+          management.cidr;
       option = add "/ip dhcp-client option" null {
         name = "clientid_name";
         code = 61;
@@ -87,7 +110,7 @@ let
           // attrs
         );
     in
-    lib.throwIf (appliance.managementPort == null)
+    lib.throwIf (!routes && appliance.managementPort == null)
       "demarc.lib.routeros: ${name} has no managementPort; an appliance managed through its bridge is not supported yet"
       (
         [
@@ -97,6 +120,8 @@ let
             name = admin.user;
             password = secret admin.secret;
           })
+        ]
+        ++ lib.optionals (!routes) [
           option
           (add "/ip dhcp-client" null {
             interface = appliance.managementPort;
@@ -106,13 +131,15 @@ let
             ];
             disabled = false;
           })
-          (service "ssh" "ssh" 22 { address = management.cidr; })
-          (service "api" "api" 8728 { address = management.cidr; })
+        ]
+        ++ [
+          (service "ssh" "ssh" 22 { address = from; })
+          (service "api" "api" 8728 { address = from; })
           # Autodetection asks MikroTik's cloud, which a management VLAN need not reach.
           (set null "/system clock" name { time_zone_autodetect = false; })
           (set null "/system ntp client" name {
             enabled = true;
-            servers = [ management.gateway ];
+            servers = if routes then [ "pool.ntp.org" ] else [ management.gateway ];
           })
           # The device passes its clients' IPv6 without needing its own.
           (set null "/ipv6 settings" name { disable_ipv6 = true; })
@@ -126,7 +153,7 @@ let
               inherit (exporter) secret;
               terraform = "\${random_password.routeros_exporter.result}";
             };
-            address = "${management.gateway}/32";
+            address = if routes then from else "${management.gateway}/32";
             disabled = false;
             comment = "Prometheus read-only API — Managed by Terraform";
           })
@@ -153,20 +180,26 @@ let
             poe_out = settings.poe;
           }
         ) (lib.filterAttrs (_: settings: settings.poe != null) appliance.ports)
-        ++ (if appliance.wifi == null then switch else accessPoint) name appliance
+        ++ (
+          if routes then
+            router name appliance ++ lib.optionals (appliance.wifi != null) (accessPoint name appliance)
+          else if appliance.wifi == null then
+            switch name appliance (lib.remove appliance.managementPort site.models.${appliance.model}.ports)
+          else
+            accessPoint name appliance
+        )
       );
 
+  # A bridge that filters VLANs, with members as its ports.
   switch =
-    name: appliance:
+    name: appliance: members:
     let
       inherit (appliance) managementPort ports;
-      members = lib.remove managementPort site.models.${appliance.model}.ports;
       # The VLANs the management port carries tagged join the bridge through sub-interfaces of it.
-      uplinks = lib.filter (vlan: id vlan != null) ports.${managementPort}.carries.tagged;
-      bridge = add "/interface bridge" name {
-        name = "bridge";
-        vlan_filtering = true;
-      };
+      uplinks = lib.optionals (managementPort != null) (
+        lib.filter (vlan: id vlan != null) ports.${managementPort}.carries.tagged
+      );
+      bridge = filteringBridge name;
       uplink = lib.genAttrs uplinks (
         vlan:
         add "/interface vlan" "${name}_uplink_${vlan}" {
@@ -222,15 +255,241 @@ let
       }
     ) (lib.filter (vlan: id vlan != null) appliance.vlans);
 
+  # The router, as nixos/router configures one, but for what README.md says RouterOS cannot do.
+  router =
+    name: appliance:
+    let
+      inherit (appliance) ports;
+      inherit (site.lan) domain hosts;
+      networks = lib.attrNames vlans;
+      tagged = lib.filter (vlan: id vlan != null) networks;
+      used = lib.filter (
+        port: ports.${port}.carries.untagged != null || ports.${port}.carries.tagged != [ ]
+      ) site.models.${appliance.model}.ports;
+      # A port that carries only a network without an id is a port of that network's own bridge.
+      own = port: ports.${port}.carries.tagged == [ ] && id ports.${port}.carries.untagged == null;
+      pool = lib.genAttrs networks (
+        vlan:
+        add "/ip pool" "${name}_${vlan}" {
+          name = vlan;
+          ranges = [ "${vlans.${vlan}.dhcpPool.start}-${vlans.${vlan}.dhcpPool.end}" ];
+        }
+      );
+      server = lib.genAttrs networks (
+        vlan:
+        add "/ip dhcp-server" "${name}_${vlan}" {
+          name = vlan;
+          interface = reference (gateway name vlan);
+          address_pool = reference pool.${vlan};
+        }
+      );
+      list = lib.mapAttrs (key: _: add "/interface list" "${name}_${key}" { name = key; }) members;
+      members = {
+        wan = lib.mapAttrs (_: uplink: uplink.port) site.router.uplinks;
+        lan = gateways (_: true);
+        admin = gateways (vlan: vlan.admin);
+        time = gateways (vlan: vlan.ntp);
+      };
+      gateways =
+        picked: lib.mapAttrs (vlan: _: reference (gateway name vlan)) (lib.filterAttrs (_: picked) vlans);
+      # Comments name each rule as nixos/router names its counter.
+      filter =
+        chain: counter: action: attrs:
+        add "/ip firewall filter" "${name}_${counter}" (
+          {
+            inherit chain action;
+            comment = counter;
+          }
+          // attrs
+        );
+      accept =
+        what: interfaces: protocol: port:
+        lib.optional (members.${interfaces} != { }) (
+          filter "input" "input_accept_${what}" "accept" {
+            in_interface_list = reference list.${interfaces};
+            inherit protocol;
+            dst_port = port;
+          }
+        );
+      common = chain: [
+        (filter chain "${chain}_accept_established_related" "accept" {
+          connection_state = "established,related";
+        })
+        (filter chain "${chain}_drop_invalid" "drop" { connection_state = "invalid"; })
+      ];
+      # Dropped without a log line: SSDP, NAT-PMP/PCP, MikroTik MNDP and IP Cloud, Syncthing, Steam.
+      dropRest = chain: [
+        (filter chain "${chain}_drop_broadcast" "drop" { dst_address_type = "broadcast,multicast"; })
+        (filter chain "${chain}_drop_chatter" "drop" {
+          protocol = "udp";
+          dst_port = "1900,5351,5678,15252,21027,27036";
+        })
+        (filter chain "${chain}_log" "log" {
+          log_prefix = "${name}-fw ${chain}-drop";
+          limit = "6/1m,12:packet";
+        })
+        (filter chain "${chain}_drop_default" "drop" { })
+      ];
+      zone =
+        vlan:
+        let
+          inherit (vlans.${vlan}) reaches;
+          to = what: "forward_accept_${vlan}_to_${what}";
+        in
+        lib.mapAttrsToList (
+          host: allowed:
+          filter "from-${vlan}" (to host) "accept" {
+            out_interface = reference (gateway name hosts.${host}.vlan);
+            dst_address = hosts.${host}.ip;
+            protocol = "tcp";
+            dst_port = lib.concatMapStringsSep "," toString allowed.tcp;
+          }
+        ) reaches.hosts
+        ++ lib.optional reaches.wan (
+          filter "from-${vlan}" (to "wan") "accept" { out_interface_list = reference list.wan; }
+        )
+        ++ lib.optionals (reaches.everythingBut != null) (
+          map (
+            other:
+            filter "from-${vlan}" "forward_return_${vlan}_to_${other}" "return" {
+              out_interface = reference (gateway name other);
+            }
+          ) reaches.everythingBut
+          ++ [ (filter "from-${vlan}" "forward_accept_${vlan}" "accept" { }) ]
+        );
+      reserved = lib.filterAttrs (
+        host: settings: host != name && (settings.mac != null || settings.clientId != null)
+      ) hosts;
+      names = lib.mapAttrs' (
+        _: record:
+        lib.nameValuePair record.host (
+          if record.lan != null then hosts.${record.lan}.ip else site.machines.${record.tailnet}.tailnet
+        )
+      ) site.lan.dns;
+    in
+    map (gateway name) (lib.filter (vlan: id vlan == null) networks)
+    ++ map (
+      port:
+      add "/interface bridge port" "${name}_${safeName port}" {
+        bridge = reference (gateway name ports.${port}.carries.untagged);
+        interface = port;
+        comment = ports.${port}.label;
+      }
+    ) (lib.filter own used)
+    ++ lib.optionals (tagged != [ ]) (switch name appliance (lib.filter (port: !own port) used))
+    ++ map (gateway name) tagged
+    ++ lib.mapAttrsToList (
+      vlan: settings:
+      add "/ip address" "${name}_${vlan}" {
+        address = "${settings.gateway}/${lib.last (lib.splitString "/" settings.cidr)}";
+        interface = reference (gateway name vlan);
+      }
+    ) vlans
+    ++ lib.concatMap (vlan: [
+      pool.${vlan}
+      server.${vlan}
+      (add "/ip dhcp-server network" "${name}_${vlan}" {
+        address = vlans.${vlan}.cidr;
+        inherit (vlans.${vlan}) gateway;
+        dns_server = [ vlans.${vlan}.gateway ];
+        inherit domain;
+      })
+    ]) networks
+    # A reservation by client id matches whatever MAC asks; the provider wants one all the same.
+    ++ lib.mapAttrsToList (
+      host: settings:
+      add "/ip dhcp-server lease" "${name}_${safeName host}" {
+        address = settings.ip;
+        mac_address = if settings.mac == null then "00:00:00:00:00:00" else lib.toUpper settings.mac;
+        client_id = settings.clientId;
+        server = reference server.${settings.vlan};
+        comment = host;
+      }
+    ) reserved
+    ++ [ (set null "/ip dns" name { allow_remote_requests = true; }) ]
+    # Static NXDOMAIN entries overrule every other entry of their domain, so the unpublished hosts are refused one by
+    # one and other names in the domain go upstream.
+    ++ lib.mapAttrsToList (
+      host: settings:
+      add "/ip dns static" "${name}_${safeName host}_${safeName domain}" {
+        name = "${host}.${domain}";
+        type = if settings.publishDns then "A" else "NXDOMAIN";
+        address = if settings.publishDns then settings.ip else null;
+      }
+    ) hosts
+    # By a pattern, which unlike a name answers no reverse lookups.
+    ++ lib.mapAttrsToList (
+      host: address:
+      add "/ip dns static" "${name}_${safeName host}" {
+        regexp = "^${lib.escapeRegex host}$";
+        type = "A";
+        inherit address;
+      }
+    ) names
+    ++ lib.optional (members.time != { }) (set null "/system ntp server" name { enabled = true; })
+    ++ lib.concatLists (
+      lib.mapAttrsToList (
+        key: interfaces:
+        lib.optional (interfaces != { }) list.${key}
+        ++ lib.mapAttrsToList (
+          member: interface:
+          add "/interface list member" "${name}_${key}_${safeName member}" {
+            list = reference list.${key};
+            inherit interface;
+          }
+        ) interfaces
+      ) members
+    )
+    ++ common "input"
+    ++ [
+      (filter "input" "input_accept_loopback" "accept" { in_interface = "lo"; })
+      (filter "input" "input_accept_icmp" "accept" { protocol = "icmp"; })
+    ]
+    ++ accept "dhcp_dns" "lan" "udp" "53,67"
+    ++ accept "dns_tcp" "lan" "tcp" "53"
+    ++ accept "ntp" "time" "udp" "123"
+    ++ accept "admin" "admin" "tcp" "22,8728"
+    ++ dropRest "input"
+    ++ common "forward"
+    ++ map (
+      vlan:
+      filter "forward" "forward_jump_${vlan}" "jump" {
+        in_interface = reference (gateway name vlan);
+        jump_target = "from-${vlan}";
+      }
+    ) (lib.filter (vlan: zone vlan != [ ]) networks)
+    ++ dropRest "forward"
+    ++ lib.concatMap zone networks
+    ++ [
+      (add "/ip firewall nat" "${name}_masquerade" {
+        chain = "srcnat";
+        action = "masquerade";
+        out_interface_list = reference list.wan;
+        comment = "postrouting_masquerade";
+      })
+    ]
+    # Each uplink's default route weighs its priority and lapses while its gateway stops answering pings.
+    ++ lib.mapAttrsToList (
+      uplink: settings:
+      add "/ip dhcp-client" "${name}_${uplink}" {
+        interface = settings.port;
+        default_route_distance = settings.priority;
+        check_gateway = "ping";
+        disabled = false;
+        comment = uplink;
+      }
+    ) site.router.uplinks;
+
   accessPoint =
     name: appliance:
     let
+      routes = name == site.router.appliance;
       networks = appliance.wifi;
       primary = lib.head networks;
       wifi = network: site.wifi.${network};
       radios = site.models.${appliance.model}.radios or [ ];
-      # Each Wi-Fi VLAN is tagged on the management port and has a bridge of its own.
-      tagged = lib.unique (map (network: (wifi network).vlan) networks);
+      # On an access point each Wi-Fi VLAN is tagged on the management port and has a bridge of its own.
+      tagged = lib.optionals (!routes) (lib.unique (map (network: (wifi network).vlan) networks));
       bridge = lib.genAttrs tagged (
         vlan: add "/interface bridge" "${name}_${vlan}" { name = "bridge-${vlan}"; }
       );
@@ -251,9 +510,22 @@ let
         authentication_types = authentication (wifi network).security;
         passphrase = secret (wifi network).secret;
       });
-      datapath = profile "/interface wifi datapath" (network: {
-        bridge = reference bridge.${(wifi network).vlan};
-      });
+      # On the router the radios join the bridge holding each network's gateway, tagging what it takes tagged.
+      datapath = profile "/interface wifi datapath" (
+        network:
+        let
+          inherit (wifi network) vlan;
+        in
+        if !routes then
+          { bridge = reference bridge.${vlan}; }
+        else if id vlan == null then
+          { bridge = reference (gateway name vlan); }
+        else
+          {
+            bridge = reference (filteringBridge name);
+            vlan_id = id vlan;
+          }
+      );
       configuration = profile "/interface wifi configuration" (network: {
         inherit (wifi network) ssid;
         inherit country;
@@ -477,6 +749,16 @@ in
 
     resource =
       lib.mapAttrs (_: lib.listToAttrs) (lib.groupBy (item: resource item.entry.menu) managed)
+      // lib.optionalAttrs (site.router.appliance != null) {
+        # Terraform adds rules in no particular order; this puts the router's firewall in the script's.
+        routeros_move_items.${site.router.appliance} = {
+          provider = "routeros.${site.router.appliance}";
+          resource_path = "/ip/firewall/filter";
+          sequence = map (entry: "\${routeros_ip_firewall_filter.${entry.name}.id}") (
+            lib.filter (entry: entry.menu == "/ip firewall filter") entries.${site.router.appliance}
+          );
+        };
+      }
       // lib.optionalAttrs (exporter != null) {
         random_password.routeros_exporter = {
           length = 32;

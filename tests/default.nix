@@ -14,6 +14,7 @@ let
     ];
     flat = [ ./sites/flat/site.nix ];
     small = [ ./sites/small/site.nix ];
+    tagged = [ ./sites/tagged/site.nix ];
   };
   home = demarc.evalSite sites.home;
 

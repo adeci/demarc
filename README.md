@@ -1,10 +1,10 @@
 # demarc
 
-One description of a home network, in Nix. From it a NixOS machine becomes the router, every other machine can read the network's facts, and the whole network is booted in VMs and held to what you wrote.
+One description of a home network, in Nix. From it a NixOS machine or a MikroTik becomes the router, the switches and access points get their configuration, every machine can read the network's facts, and the whole network is booted in VMs and held to what you wrote.
 
 ![A site drawn by demarc: a router, two switches, two access points and their cables](tests/sites/home/diagram.svg)
 
-Status: new. It reproduces one real home network's router configuration and passes its own simulations; nobody runs it in production yet.
+Status: new. It reproduces one real home network's router configuration and passes its own simulations, on NixOS and on RouterOS in VMs; nobody runs it in production yet, and nothing has run on a real MikroTik.
 
 ## A site
 
@@ -130,28 +130,31 @@ Two things check the router against the site, and both work out what should happ
 
 **At build time.** Building the router's system sends real packets through its firewall table in network namespaces, one probe for each thing the site says may or may not happen, and fails unless every one fares as the site says. It needs no KVM and takes a fraction of a second. `demarc.router.checkFirewall = false` turns it off on a builder that cannot create user namespaces.
 
-**In VMs.** `demarc.lib.simulate { pkgs, site, modules }` is a NixOS test of three machines: the router, booted with your modules beside demarc's; an internet with a signed DNS root, a time server and a DHCP server for the uplink; and one machine holding a network namespace for every host in the site and a newcomer on each network. It checks that
+**In VMs.** `demarc.lib.simulate { pkgs, site, modules }` is a NixOS test of three machines: the router, booted with your modules beside demarc's; an internet with a signed DNS root, a time server and a DHCP server for each uplink; and one machine holding a network namespace for every host in the site and a newcomer on each network. A router that is a MikroTik is RouterOS CHR instead, MikroTik's build for VMs, running its script from blank; MikroTik's licence does not allow redistributing CHR, so you pass its disk image as `chr`. It checks that
 
 - each host is leased its reserved address, and a newcomer one from the pool, with the right gateway, name server and domain;
 - each network resolves every published name, no unpublished one, the `lan.dns` names and a signed name from the internet, and each address resolves back to its name;
 - each network reaches exactly the networks, hosts and ports the site says, and the internet from the router's address;
 - the networks with `ntp` get the time from the router and the others do not;
-- nothing gets in from the internet.
+- nothing gets in from the internet;
+- with several uplinks, the internet is reached from the next one while the preferred one's gateway is silent, and from the preferred one again once it answers.
 
 demarc's own tests run the simulation for three sites, and then against fifteen routers that each fail their site in one way, such as a moved reservation or a widened pinhole; it must notice every one.
 
 The tailnet in a simulation is a wire with Tailscale's interface name on it, not Tailscale.
 
-## Switches and access points
+## MikroTiks
 
-A site also names its MikroTik switches and access points: each one's model, its ports with what they carry and where their cables lead, and the Wi-Fi networks. demarc checks both ends of every cable agree, and `demarc.lib.routeros { site; }` renders each appliance's whole configuration from one model of it, two ways:
+A site also names its MikroTik switches and access points, and the router when it is one: each one's model, its ports with what they carry and where their cables lead, and the Wi-Fi networks. demarc checks both ends of every cable agree, and `demarc.lib.routeros { site; }` renders each appliance's whole configuration from one model of it, two ways:
 
-- `scripts.<appliance>`: a RouterOS script for a blank device. It brings management back first and turns VLAN filtering on last.
+- `scripts.<appliance>`: a RouterOS script for a blank device. It brings management back first and turns VLAN filtering on last; a router's lets nothing in from its uplinks before its firewall is whole.
 - `terraform`: JSON for terraform-provider-routeros, for devices kept under Terraform.
 
 No secret enters the Nix store. A script takes its secrets as RouterOS variables, named in `secrets.<appliance>`, and stops before changing anything if one is missing; Terraform reads them through a command you name.
 
-demarc's tests hold the scripts to the rules a blank device needs and validate the Terraform against the provider's schema. On request, `nix build -f tests/routeros/chr` boots the scripts on RouterOS CHR, MikroTik's build for VMs, cabled to the simulated router as the site says, and checks every port hands a client the address the site gives it. MikroTik's licence does not allow redistributing CHR, so that is not a flake check.
+A MikroTik router does what the NixOS router does, with the differences under Limits.
+
+demarc's tests hold the scripts to the rules a blank device needs and validate the Terraform against the provider's schema. On request, `nix build -f tests/routeros/chr appliances` boots the home site's scripts on CHR cabled to its simulated router as the site says, and checks every port hands a client the address the site gives it; `flat` and `tagged` simulate those sites with CHR as the router, and `drops-a-reservation`, `widens-a-pinhole` and `forgets-nat` are routers their simulation must notice. None of them is a flake check, since each needs CHR.
 
 ## The picture
 
@@ -186,8 +189,8 @@ site = demarc.lib.evalSite [ ./network.nix ./fleet.nix ];
 
 - IPv4 only.
 - A NixOS router has one uplink.
-- A site whose router is an appliance evaluates and is checked, but nothing configures or simulates that router yet.
-- An appliance is configured only when it has a management port of its own, and an access point only for networks tagged on that port.
+- A MikroTik router does not validate DNSSEC, gives the tailnet no answers of its own and routes no tailnet. It refuses the names of the site's unpublished hosts, but asks upstream for any other name in the domain.
+- A switch or access point is configured only when it has a management port of its own, and an access point only for networks tagged on that port.
 - RouterOS is the only appliance firmware.
 
 ## Working on it

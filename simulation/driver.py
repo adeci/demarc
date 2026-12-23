@@ -6,6 +6,8 @@ import shlex
 site = facts["site"]
 lan, fleet = site["lan"], site["machines"]
 networks, hosts, domain = lan["vlans"], lan["hosts"], lan["domain"]
+# The router is a host of the LAN when it is an appliance, but not one to plug in.
+guests = {name: host for name, host in hosts.items() if name != site["router"]["name"]}
 links: dict[str, list[str]] = facts["links"]
 INTERNET, NAME = facts["internet"], "demarc.example"
 
@@ -61,6 +63,10 @@ def reaches(source: str, other: str) -> bool:
     return but is not None and other not in but
 
 
+def online(source: str) -> bool:
+    return networks[source]["reaches"]["everythingBut"] is not None or networks[source]["reaches"]["wan"]
+
+
 def may(allowed: bool) -> Answer:
     return [] if allowed else None
 
@@ -79,34 +85,33 @@ def time_from(address: str) -> str:
     return f"printf '{request}' | socat - UDP:{address}:123 | od -An -tu1 -N2 | grep ."
 
 
+tailnet = ipaddress.ip_network(site["tailnet"]["cidr"])
+peer = "tailnet.peer" if facts["tailscale"] else None
+here = site["tailnet"]["addresses"].get(site["router"]["machine"], str(tailnet[1]))
+there = next(str(address) for address in tailnet.hosts() if str(address) != here)
+
 start_all()
 internet.wait_for_unit("bind.service")
 internet.wait_for_unit("chronyd.service")
-router.wait_for_unit("multi-user.target")
-router.wait_until_succeeds(f"ip route show default | grep -q 'via {facts['provider']} '")
-wan = json.loads(router.succeed(f"ip -j -4 address show dev {facts['uplink']}"))[0]["addr_info"][0]["local"]
-# The router takes its time from the internet a while after boot. Whether it then serves it is checked below.
-if any(vlan["ntp"] for vlan in networks.values()):
-    router.execute("chronyc waitsync 60 0 0 1")
+wans = start_router()
+wan = wans[0]
 
 # A newcomer on each of a VLAN's links, beside the hosts the site names, which are all on its first.
-newcomers = {name: [f"{name}.new{n or ''}" for n in range(len(group))] for name, group in links.items()}
-reserved = {name: host for name, host in hosts.items() if host["mac"] or host["clientId"]}
-tailnet = ipaddress.ip_network(site["tailnet"]["cidr"])
-peer = "tailnet.peer" if facts["tailscale"] else None
+newcomers = {name: [f"{name}.new{n or ''}" for n in range(len(group))] for name, group in links.items() if group}
+reserved = {name: host for name, host in guests.items() if host["mac"] or host["clientId"]}
 
 commands = [
     f"ip link set {nic} up" for nic in sorted({link.split(".")[0] for group in links.values() for link in group})
 ]
-for name, group in links.items():
-    for link, space in zip(group, newcomers[name]):
+for name, spaces in newcomers.items():
+    for link, space in zip(links[name], spaces):
         if "." in link:
             commands += [
                 f"ip link add link {link.split('.')[0]} name {link} type vlan id {networks[name]['id']}",
                 f"ip link set {link} up",
             ]
         commands += plug(space, link)
-for name, host in hosts.items():
+for name, host in guests.items():
     vlan = networks[host["vlan"]]
     commands += plug(name, links[host["vlan"]][0], host["mac"])
     if name not in reserved:
@@ -116,11 +121,6 @@ for name, host in hosts.items():
             f"ip -n {name} route add default via {vlan['gateway']}",
         ]
 if peer:
-    here = site["tailnet"]["addresses"].get(site["router"]["machine"], str(tailnet[1]))
-    there = next(str(address) for address in tailnet.hosts() if str(address) != here)
-    router.succeed(
-        f"ip address add {here}/{tailnet.prefixlen} dev {facts['tailscale']}", f"ip link set {facts['tailscale']} up"
-    )
     commands += ["ip link set tailnet up", *plug(peer, "tailnet")]
     commands += [
         f"ip -n {peer} address add {there}/{tailnet.prefixlen} dev eth0",
@@ -161,7 +161,7 @@ with subtest("the router answers for the LAN's names and validates the internet'
             probes[f"{name} asks for {asked}"] = (inside(space, f"{dig} {server} {asked}"), answer)
         probes[f"{name} asks for {NAME} over TCP"] = (inside(space, f"{dig} +tcp {server} {NAME}"), [INTERNET])
         signed = f"dig +time=2 +tries=1 {server} {NAME} | grep '^;; flags' | grep -ow ad"
-        probes[f"{name} is told {NAME} is signed"] = (inside(space, signed), ["ad"])
+        probes[f"{name} is told {NAME} is signed"] = (inside(space, signed), ["ad"] if facts["validates"] else None)
     for name, host in hosts.items():
         answer = [f"{name}.{domain}."] if host["publishDns"] else []
         probes[f"{host['vlan']} asks whose {host['ip']} is"] = (
@@ -181,7 +181,6 @@ with subtest("each network reaches what the site says and nothing else"):
     listeners: set[tuple[str, int]] = set()
     for name, (space, *others) in newcomers.items():
         vlan, reach = networks[name], networks[name]["reaches"]
-        online = reach["everythingBut"] is not None or reach["wan"]
         for other, (far, *_) in newcomers.items():
             if other != name:
                 probes[f"{name} reaches {other}"] = (inside(space, ping(address[far])), may(reaches(name, other)))
@@ -193,7 +192,7 @@ with subtest("each network reaches what the site says and nothing else"):
         whoami = f"socat -u TCP:{INTERNET}:7,connect-timeout=1 -"
         probes[f"{name} reaches the internet from the router's address"] = (
             inside(space, whoami),
-            [wan] if online else None,
+            [wan] if online(name) else None,
         )
         for host, allowed in reach["hosts"].items():
             target, ports = hosts[host], allowed["tcp"]
@@ -211,8 +210,8 @@ with subtest("each network reaches what the site says and nothing else"):
                 inside(space, knock(address[beside], ports[0])),
                 may(through),
             )
-        for port in facts["ssh"]:
-            probes[f"{name} reaches the router's ssh on {port}"] = (
+        for port in facts["admin"]:
+            probes[f"{name} reaches the router's admin port {port}"] = (
                 inside(space, knock(vlan["gateway"], port)),
                 may(vlan["admin"]),
             )
@@ -237,8 +236,26 @@ with subtest("nothing gets in from the internet"):
         f"dig +short +time=1 +tries=1 @{wan} {NAME}",
         None,
     )
-    probes |= {f"the internet reaches the router's ssh on {port}": (knock(wan, port), None) for port in facts["ssh"]}
+    probes |= {
+        f"the internet reaches the router's admin port {port}": (knock(wan, port), None) for port in facts["admin"]
+    }
     check(internet, probes)
+
+if len(wans) > 1:
+    with subtest("the router moves to the next uplink while the preferred one's gateway is silent, and back"):
+        space = next(newcomers[name][0] for name in newcomers if online(name))
+        whoami = inside(space, f"socat -u TCP:{INTERNET}:7,connect-timeout=1 -")
+
+        def turns(label: str, address: str) -> None:
+            until = f'until [ "$({whoami})" = {address} ]; do sleep 2; done'
+            clients.execute(f"timeout 90 sh -c {shlex.quote(until)}")
+            expect(label, clients.execute(whoami)[1].split(), [address])
+
+        chain = "{ type filter hook ingress device wan priority 0; policy drop; }"
+        internet.succeed("nft add table netdev silence", f"nft add chain netdev silence wan '{chain}'")
+        turns(f"{space} reaches the internet from {wans[1]} while {wan}'s gateway is silent", wans[1])
+        internet.succeed("nft delete table netdev silence")
+        turns(f"{space} reaches the internet from {wan} again once its gateway answers", wan)
 
 if facts["broken"]:
     assert problems, "the router does not do what the site says, and nothing here noticed"

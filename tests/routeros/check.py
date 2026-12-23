@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks RouterOS scripts for what leaves a blank device unreachable, half configured or holding a secret.
+"""Checks RouterOS scripts for what leaves a blank device unreachable, half configured, open or holding a secret.
 
 With --mutations it also breaks the scripts in each way MUTATIONS lists, and passes only if every broken script is
 rejected for that reason.
@@ -17,7 +17,7 @@ COMMAND = re.compile(rf"(/[a-z0-9 -]+?) (add|set)(?: \[find ([a-z-]+)=({QUOTED})
 ARGUMENT = re.compile(rf" ([a-z0-9.-]+)=({VALUE})")
 GUARD = re.compile(rf":if \(\[:len \$({QUOTED})\] = 0\) do=\{{ :error {QUOTED} \}}$")
 WAIT = re.compile(r"\{ :local waited 0; :while ")
-VARIABLE = re.compile(rf"\$({QUOTED})")
+VARIABLE = re.compile(rf"(?<!\\)\$({QUOTED})")
 # The menus whose entries a setting of the same name refers to; every other reference is to an interface.
 PROFILES = {
     "/interface wifi security": "security",
@@ -25,8 +25,11 @@ PROFILES = {
     "/interface wifi configuration": "configuration",
     "/user group": "group",
     "/ip dhcp-client option": "dhcp-options",
+    "/interface list": "list",
+    "/ip pool": "address-pool",
+    "/ip dhcp-server": "server",
 }
-INTERFACES = {"bridge", "interface", "master-interface", "tagged", "untagged"}
+INTERFACES = {"bridge", "interface", "master-interface", "tagged", "untagged", "in-interface", "out-interface"}
 MANAGEMENT = {"/system identity", "/user", "/ip dhcp-client option"}
 
 
@@ -78,12 +81,7 @@ def problems(script: str) -> list[str]:
                 if made.get((kind, name), 0) > number:
                     found.append(f"line {number}: uses {name} before line {made[kind, name]} makes it")
 
-    clients = [i for i, (_, menu, verb, _) in enumerate(commands) if (menu, verb) == ("/ip dhcp-client", "add")]
-    if not clients:
-        found.append("adds no DHCP client, so the router never reaches it")
-    for number, menu, _, _ in commands[: clients[0] if clients else 0]:
-        if menu not in MANAGEMENT:
-            found.append(f"line {number}: {menu} comes before the DHCP client that brings management back")
+    found += routing(commands) if any(menu == "/ip address" for _, menu, _, _ in commands) else managed(commands)
 
     filtering = [i for i, (*_, arguments) in enumerate(commands) if arguments.get("vlan-filtering") == "yes"]
     for i in filtering:
@@ -91,6 +89,41 @@ def problems(script: str) -> list[str]:
             found.append(f"line {commands[i][0]}: makes a bridge that filters VLANs before its ports and VLANs exist")
     if filtering and filtering != list(range(filtering[0], len(commands))):
         found.append(f"line {commands[filtering[0]][0]}: turns VLAN filtering on before the last command")
+    return found
+
+
+def managed(commands: list) -> list[str]:
+    """What keeps the router from managing an appliance while its script runs."""
+    clients = [i for i, (_, menu, verb, _) in enumerate(commands) if (menu, verb) == ("/ip dhcp-client", "add")]
+    if not clients:
+        return ["adds no DHCP client, so the router never reaches it"]
+    return [
+        f"line {number}: {menu} comes before the DHCP client that brings management back"
+        for number, menu, _, _ in commands[: clients[0]]
+        if menu not in MANAGEMENT
+    ]
+
+
+def routing(commands: list) -> list[str]:
+    """What has a router serve a network before it is on it, shut its admin networks out, or let the internet in."""
+    found, addressed, closed, ssh = [], set(), {}, False
+    for number, menu, verb, arguments in commands:
+        if menu == "/ip address":
+            addressed.add(text(arguments["interface"]))
+        elif menu == "/ip dhcp-server" and text(arguments["interface"]) not in addressed:
+            found.append(f"line {number}: serves DHCP on {text(arguments['interface'])} before it has an address")
+        elif menu == "/ip firewall filter":
+            chain, action = text(arguments["chain"]), text(arguments["action"])
+            if chain in closed:
+                found.append(f"line {number}: adds to {chain} after line {closed[chain]} drops everything")
+            elif action == "drop" and set(arguments) <= {"action", "chain", "comment"}:
+                closed[chain] = number
+            if (chain, action) == ("input", "accept") and "22" in text(arguments.get("dst-port", "")).split(","):
+                ssh = True
+        elif (menu, verb) == ("/ip dhcp-client", "add") and "input" not in closed:
+            found.append(f"line {number}: takes an uplink before the input chain drops what it does not accept")
+    if not ssh:
+        found.append("lets no one ssh in, which locks out its admin networks")
     return found
 
 
@@ -120,13 +153,17 @@ MUTATIONS = {
     "holds a password": ("is in the script", replaced('password=$"', 'password="')),
     "skips a check": ("before checking it is set", lambda script: re.sub(r"(?m)^:if .*\n", "", script, count=1)),
     "does not wait": ("before waiting", lambda script: re.sub(r"(?m)^\{ :local waited.*\n", "", script)),
-    "adds the DHCP client late": ("before the DHCP client", moved(r"^/ip dhcp-client add", r"^/ip neighbor")),
+    "adds the DHCP client late": ("before the DHCP client", moved(r"^/ip dhcp-client add dhcp", r"^/ip neighbor")),
     "filters VLANs early": ("on before the last command", moved("vlan-filtering=yes", r"^/interface bridge port add")),
     "makes a bridge filtering": ("filters VLANs before", replaced("vlan-filtering=no", "vlan-filtering=yes")),
     "bridges a VLAN interface first": ("before line", moved(r'^/interface bridge port .*-v\d+"', r"^/interface vlan")),
     "adds a virtual interface first": ("before line", moved(r"^/interface wifi add", r"^/interface wifi set")),
     "configures before its datapath": ("before line", moved(r"^/interface wifi config", r"^/interface wifi datap")),
     "adds a user before its group": ("before line", moved(r"^/user add", r"^/user group add")),
+    "serves DHCP before its address": ("before it has an address", moved(r"^/ip dhcp-server add", r"^/ip address add")),
+    "drops before it accepts": ("drops everything", moved(r'"input_drop_default"', r'"input_accept_admin"')),
+    "locks out the admin networks": ("locks out", replaced('dst-port="22,8728"', 'dst-port="8728"')),
+    "takes an uplink first": ("takes an uplink before", moved(r"^/ip dhcp-client add check", r"^/ip firewall filter")),
 }
 
 parser = argparse.ArgumentParser()

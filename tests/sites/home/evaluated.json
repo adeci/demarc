@@ -1209,6 +1209,23 @@
     }
   },
   "models": {
+    "C52iG-5HaxD2HaxD": {
+      "arch": "arm64",
+      "extraPackages": [
+        "wifi-qcom"
+      ],
+      "ports": [
+        "ether1",
+        "ether2",
+        "ether3",
+        "ether4",
+        "ether5"
+      ],
+      "radios": [
+        "wifi1",
+        "wifi2"
+      ]
+    },
     "CCR2004-16G-2S+": {
       "arch": "arm64",
       "ports": [

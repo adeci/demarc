@@ -92,11 +92,12 @@ in
   # Every field a site can have, as Markdown.
   reference = import ./reference.nix { inherit lib; } (evaluate [ ]).options;
 
-  # A VM test of { pkgs, site, modules }: the site's router, booted with the modules beside demarc's, an internet,
-  # and every host plugged in; it passes when addresses, names, time and reach are as the site says.
+  # A VM test of { pkgs, site, modules, chr }: the site's router, booted with the modules beside demarc's or, when it is
+  # a MikroTik, as RouterOS CHR from the disk image chr, an internet, and every host plugged in; it passes when
+  # addresses, names, time, reach and failover are as the site says.
   simulate = import ../simulation;
 
-  # RouterOS for the site's switches and access points, from { site, admin, exporter, country, hosturl, fetch }:
+  # RouterOS for the site's MikroTiks, from { site, admin, exporter, country, hosturl, fetch }:
   # { scripts.<appliance>, secrets.<appliance>, terraform }.
   routeros = import ../routeros { inherit lib; };
 

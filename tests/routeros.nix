@@ -6,7 +6,7 @@
 let
   inherit (pkgs) lib;
 
-  # The home site with everything a fleet can add beside it; the flat site's switch with only what Terraform needs.
+  # The home site with everything a fleet can add beside it; the others with only what Terraform needs.
   settings = {
     home = {
       exporter = {
@@ -18,6 +18,7 @@ let
       fetch = [ "read-secret" ];
     };
     flat.fetch = [ "read-secret" ];
+    tagged.fetch = [ "read-secret" ];
   };
   routeros = lib.mapAttrs (
     name: settings: demarc.routeros (settings // { site = demarc.evalSite sites.${name}; })
@@ -62,32 +63,43 @@ lib.mapAttrs' (
   routeros-scripts =
     pkgs.runCommand "demarc-routeros-scripts" { nativeBuildInputs = [ pkgs.python3 ]; }
       ''
-        python3 ${./routeros/check.py} --mutations ${rendered "home"}/*.rsc ${rendered "flat"}/*.rsc
+        python3 ${./routeros/check.py} --mutations ${
+          lib.concatMapStringsSep " " (name: "${rendered name}/*.rsc") (lib.attrNames settings)
+        }
         touch $out
       '';
 
-  # What the provider's own schema says of the home site's Terraform JSON, offline.
+  # What the provider's own schema says of each site's Terraform JSON, offline.
   routeros-tofu =
     pkgs.runCommand "demarc-routeros-tofu"
       {
-        nativeBuildInputs = [ tofu ];
+        nativeBuildInputs = [
+          tofu
+          pkgs.jq
+        ];
         config = builtins.toJSON (
-          routeros.home.terraform
-          // {
-            terraform.required_providers = {
-              routeros.source = "terraform-routeros/routeros";
-              random.source = "hashicorp/random";
-              external.source = "hashicorp/external";
-            };
-          }
+          lib.mapAttrs (
+            _: routeros:
+            routeros.terraform
+            // {
+              terraform.required_providers = {
+                routeros.source = "terraform-routeros/routeros";
+                random.source = "hashicorp/random";
+                external.source = "hashicorp/external";
+              };
+            }
+          ) routeros
         );
         passAsFile = [ "config" ];
       }
       ''
         export HOME=$TMPDIR
-        cp "$configPath" config.tf.json
-        tofu init -backend=false -input=false
-        tofu validate
+        for site in $(jq -r 'keys[]' "$configPath"); do
+          mkdir $site
+          jq ".$site" "$configPath" > $site/config.tf.json
+          tofu -chdir=$site init -backend=false -input=false
+          tofu -chdir=$site validate
+        done
         touch $out
       '';
 }

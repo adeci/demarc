@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Rewrites what the tests compare against from what demarc gives now: each test site as evaluated, the home router's
-# files, the reference of fields, and the appliances' scripts and Terraform.
+# files, the reference of fields, and the MikroTiks' scripts and Terraform.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -11,6 +11,7 @@ evaluate() {
 evaluate "./tests/sites/home/lan.nix ./tests/sites/home/machines.nix ./tests/sites/home/fleet.nix" >tests/sites/home/evaluated.json
 evaluate "./tests/sites/flat/site.nix" >tests/sites/flat/evaluated.json
 evaluate "./tests/sites/small/site.nix" >tests/sites/small/evaluated.json
+evaluate "./tests/sites/tagged/site.nix" >tests/sites/tagged/evaluated.json
 
 mkdir -p docs
 nix eval --raw "path:$PWD#lib.reference" >docs/site.md

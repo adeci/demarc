@@ -1,0 +1,808 @@
+{
+  "data": {
+    "external": {
+      "routeros-admin": {
+        "program": [
+          "read-secret",
+          "routeros-admin"
+        ]
+      },
+      "wifi-guest": {
+        "program": [
+          "read-secret",
+          "wifi-guest"
+        ]
+      },
+      "wifi-home": {
+        "program": [
+          "read-secret",
+          "wifi-home"
+        ]
+      }
+    }
+  },
+  "import": [
+    {
+      "id": "wifi1",
+      "provider": "routeros.gate",
+      "to": "routeros_wifi.gate_wifi1"
+    },
+    {
+      "id": "wifi2",
+      "provider": "routeros.gate",
+      "to": "routeros_wifi.gate_wifi2"
+    }
+  ],
+  "provider": {
+    "routeros": [
+      {
+        "alias": "gate",
+        "hosturl": "api://10.10.0.1:8728",
+        "insecure": true,
+        "password": "${sensitive(data.external.routeros-admin.result.secret)}",
+        "username": "admin"
+      }
+    ]
+  },
+  "resource": {
+    "routeros_interface_bridge": {
+      "gate": {
+        "name": "bridge",
+        "provider": "routeros.gate",
+        "vlan_filtering": true
+      }
+    },
+    "routeros_interface_bridge_port": {
+      "gate_ether2": {
+        "bridge": "${routeros_interface_bridge.gate.name}",
+        "frame_types": "admit-only-vlan-tagged",
+        "ingress_filtering": true,
+        "interface": "ether2",
+        "provider": "routeros.gate"
+      },
+      "gate_ether3": {
+        "bridge": "${routeros_interface_bridge.gate.name}",
+        "comment": "nas",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "ingress_filtering": true,
+        "interface": "ether3",
+        "provider": "routeros.gate",
+        "pvid": 10
+      },
+      "gate_ether4": {
+        "bridge": "${routeros_interface_bridge.gate.name}",
+        "comment": "printer",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "ingress_filtering": true,
+        "interface": "ether4",
+        "provider": "routeros.gate",
+        "pvid": 20
+      },
+      "gate_ether5": {
+        "bridge": "${routeros_interface_bridge.gate.name}",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "ingress_filtering": true,
+        "interface": "ether5",
+        "provider": "routeros.gate",
+        "pvid": 30
+      }
+    },
+    "routeros_interface_bridge_vlan": {
+      "gate_guest": {
+        "bridge": "${routeros_interface_bridge.gate.name}",
+        "provider": "routeros.gate",
+        "tagged": [
+          "bridge",
+          "ether2"
+        ],
+        "untagged": [
+          "ether5"
+        ],
+        "vlan_ids": [
+          30
+        ]
+      },
+      "gate_home": {
+        "bridge": "${routeros_interface_bridge.gate.name}",
+        "provider": "routeros.gate",
+        "tagged": [
+          "bridge",
+          "ether2"
+        ],
+        "untagged": [
+          "ether3"
+        ],
+        "vlan_ids": [
+          10
+        ]
+      },
+      "gate_things": {
+        "bridge": "${routeros_interface_bridge.gate.name}",
+        "provider": "routeros.gate",
+        "tagged": [
+          "bridge",
+          "ether2"
+        ],
+        "untagged": [
+          "ether4"
+        ],
+        "vlan_ids": [
+          20
+        ]
+      }
+    },
+    "routeros_interface_list": {
+      "gate_admin": {
+        "name": "admin",
+        "provider": "routeros.gate"
+      },
+      "gate_lan": {
+        "name": "lan",
+        "provider": "routeros.gate"
+      },
+      "gate_time": {
+        "name": "time",
+        "provider": "routeros.gate"
+      },
+      "gate_wan": {
+        "name": "wan",
+        "provider": "routeros.gate"
+      }
+    },
+    "routeros_interface_list_member": {
+      "gate_admin_home": {
+        "interface": "${routeros_interface_vlan.gate_home.name}",
+        "list": "${routeros_interface_list.gate_admin.name}",
+        "provider": "routeros.gate"
+      },
+      "gate_lan_guest": {
+        "interface": "${routeros_interface_vlan.gate_guest.name}",
+        "list": "${routeros_interface_list.gate_lan.name}",
+        "provider": "routeros.gate"
+      },
+      "gate_lan_home": {
+        "interface": "${routeros_interface_vlan.gate_home.name}",
+        "list": "${routeros_interface_list.gate_lan.name}",
+        "provider": "routeros.gate"
+      },
+      "gate_lan_things": {
+        "interface": "${routeros_interface_vlan.gate_things.name}",
+        "list": "${routeros_interface_list.gate_lan.name}",
+        "provider": "routeros.gate"
+      },
+      "gate_time_home": {
+        "interface": "${routeros_interface_vlan.gate_home.name}",
+        "list": "${routeros_interface_list.gate_time.name}",
+        "provider": "routeros.gate"
+      },
+      "gate_wan_isp": {
+        "interface": "ether1",
+        "list": "${routeros_interface_list.gate_wan.name}",
+        "provider": "routeros.gate"
+      }
+    },
+    "routeros_interface_vlan": {
+      "gate_guest": {
+        "interface": "${routeros_interface_bridge.gate.name}",
+        "name": "vlan30",
+        "provider": "routeros.gate",
+        "vlan_id": 30
+      },
+      "gate_home": {
+        "interface": "${routeros_interface_bridge.gate.name}",
+        "name": "vlan10",
+        "provider": "routeros.gate",
+        "vlan_id": 10
+      },
+      "gate_things": {
+        "interface": "${routeros_interface_bridge.gate.name}",
+        "name": "vlan20",
+        "provider": "routeros.gate",
+        "vlan_id": 20
+      }
+    },
+    "routeros_ip_address": {
+      "gate_guest": {
+        "address": "10.30.0.1/24",
+        "interface": "${routeros_interface_vlan.gate_guest.name}",
+        "provider": "routeros.gate"
+      },
+      "gate_home": {
+        "address": "10.10.0.1/24",
+        "interface": "${routeros_interface_vlan.gate_home.name}",
+        "provider": "routeros.gate"
+      },
+      "gate_things": {
+        "address": "10.20.0.1/24",
+        "interface": "${routeros_interface_vlan.gate_things.name}",
+        "provider": "routeros.gate"
+      }
+    },
+    "routeros_ip_dhcp_client": {
+      "gate_isp": {
+        "check_gateway": "ping",
+        "comment": "isp",
+        "default_route_distance": 1,
+        "disabled": false,
+        "interface": "ether1",
+        "provider": "routeros.gate"
+      }
+    },
+    "routeros_ip_dhcp_server": {
+      "gate_guest": {
+        "address_pool": "${routeros_ip_pool.gate_guest.name}",
+        "interface": "${routeros_interface_vlan.gate_guest.name}",
+        "name": "guest",
+        "provider": "routeros.gate"
+      },
+      "gate_home": {
+        "address_pool": "${routeros_ip_pool.gate_home.name}",
+        "interface": "${routeros_interface_vlan.gate_home.name}",
+        "name": "home",
+        "provider": "routeros.gate"
+      },
+      "gate_things": {
+        "address_pool": "${routeros_ip_pool.gate_things.name}",
+        "interface": "${routeros_interface_vlan.gate_things.name}",
+        "name": "things",
+        "provider": "routeros.gate"
+      }
+    },
+    "routeros_ip_dhcp_server_lease": {
+      "gate_nas": {
+        "address": "10.10.0.10",
+        "client_id": "01:02:03:04:05:06:07",
+        "comment": "nas",
+        "mac_address": "52:54:00:20:00:01",
+        "provider": "routeros.gate",
+        "server": "${routeros_ip_dhcp_server.gate_home.name}"
+      },
+      "gate_printer": {
+        "address": "10.20.0.20",
+        "comment": "printer",
+        "mac_address": "52:54:00:20:00:02",
+        "provider": "routeros.gate",
+        "server": "${routeros_ip_dhcp_server.gate_things.name}"
+      }
+    },
+    "routeros_ip_dhcp_server_network": {
+      "gate_guest": {
+        "address": "10.30.0.0/24",
+        "dns_server": [
+          "10.30.0.1"
+        ],
+        "domain": "home.arpa",
+        "gateway": "10.30.0.1",
+        "provider": "routeros.gate"
+      },
+      "gate_home": {
+        "address": "10.10.0.0/24",
+        "dns_server": [
+          "10.10.0.1"
+        ],
+        "domain": "home.arpa",
+        "gateway": "10.10.0.1",
+        "provider": "routeros.gate"
+      },
+      "gate_things": {
+        "address": "10.20.0.0/24",
+        "dns_server": [
+          "10.20.0.1"
+        ],
+        "domain": "home.arpa",
+        "gateway": "10.20.0.1",
+        "provider": "routeros.gate"
+      }
+    },
+    "routeros_ip_dns": {
+      "gate": {
+        "allow_remote_requests": true,
+        "provider": "routeros.gate"
+      }
+    },
+    "routeros_ip_dns_record": {
+      "gate_gate_home_arpa": {
+        "address": "10.10.0.1",
+        "name": "gate.home.arpa",
+        "provider": "routeros.gate",
+        "type": "A"
+      },
+      "gate_nas_home_arpa": {
+        "address": "10.10.0.10",
+        "name": "nas.home.arpa",
+        "provider": "routeros.gate",
+        "type": "A"
+      },
+      "gate_printer_home_arpa": {
+        "address": "10.20.0.20",
+        "name": "printer.home.arpa",
+        "provider": "routeros.gate",
+        "type": "A"
+      },
+      "gate_wiki_example_org": {
+        "address": "10.10.0.10",
+        "provider": "routeros.gate",
+        "regexp": "^wiki\\.example\\.org$",
+        "type": "A"
+      }
+    },
+    "routeros_ip_firewall_filter": {
+      "gate_forward_accept_established_related": {
+        "action": "accept",
+        "chain": "forward",
+        "comment": "forward_accept_established_related",
+        "connection_state": "established,related",
+        "provider": "routeros.gate"
+      },
+      "gate_forward_accept_guest_to_printer": {
+        "action": "accept",
+        "chain": "from-guest",
+        "comment": "forward_accept_guest_to_printer",
+        "dst_address": "10.20.0.20",
+        "dst_port": "631",
+        "out_interface": "${routeros_interface_vlan.gate_things.name}",
+        "protocol": "tcp",
+        "provider": "routeros.gate"
+      },
+      "gate_forward_accept_guest_to_wan": {
+        "action": "accept",
+        "chain": "from-guest",
+        "comment": "forward_accept_guest_to_wan",
+        "out_interface_list": "${routeros_interface_list.gate_wan.name}",
+        "provider": "routeros.gate"
+      },
+      "gate_forward_accept_home": {
+        "action": "accept",
+        "chain": "from-home",
+        "comment": "forward_accept_home",
+        "provider": "routeros.gate"
+      },
+      "gate_forward_accept_things_to_wan": {
+        "action": "accept",
+        "chain": "from-things",
+        "comment": "forward_accept_things_to_wan",
+        "out_interface_list": "${routeros_interface_list.gate_wan.name}",
+        "provider": "routeros.gate"
+      },
+      "gate_forward_drop_broadcast": {
+        "action": "drop",
+        "chain": "forward",
+        "comment": "forward_drop_broadcast",
+        "dst_address_type": "broadcast,multicast",
+        "provider": "routeros.gate"
+      },
+      "gate_forward_drop_chatter": {
+        "action": "drop",
+        "chain": "forward",
+        "comment": "forward_drop_chatter",
+        "dst_port": "1900,5351,5678,15252,21027,27036",
+        "protocol": "udp",
+        "provider": "routeros.gate"
+      },
+      "gate_forward_drop_default": {
+        "action": "drop",
+        "chain": "forward",
+        "comment": "forward_drop_default",
+        "provider": "routeros.gate"
+      },
+      "gate_forward_drop_invalid": {
+        "action": "drop",
+        "chain": "forward",
+        "comment": "forward_drop_invalid",
+        "connection_state": "invalid",
+        "provider": "routeros.gate"
+      },
+      "gate_forward_jump_guest": {
+        "action": "jump",
+        "chain": "forward",
+        "comment": "forward_jump_guest",
+        "in_interface": "${routeros_interface_vlan.gate_guest.name}",
+        "jump_target": "from-guest",
+        "provider": "routeros.gate"
+      },
+      "gate_forward_jump_home": {
+        "action": "jump",
+        "chain": "forward",
+        "comment": "forward_jump_home",
+        "in_interface": "${routeros_interface_vlan.gate_home.name}",
+        "jump_target": "from-home",
+        "provider": "routeros.gate"
+      },
+      "gate_forward_jump_things": {
+        "action": "jump",
+        "chain": "forward",
+        "comment": "forward_jump_things",
+        "in_interface": "${routeros_interface_vlan.gate_things.name}",
+        "jump_target": "from-things",
+        "provider": "routeros.gate"
+      },
+      "gate_forward_log": {
+        "action": "log",
+        "chain": "forward",
+        "comment": "forward_log",
+        "limit": "6/1m,12:packet",
+        "log_prefix": "gate-fw forward-drop",
+        "provider": "routeros.gate"
+      },
+      "gate_input_accept_admin": {
+        "action": "accept",
+        "chain": "input",
+        "comment": "input_accept_admin",
+        "dst_port": "22,8728",
+        "in_interface_list": "${routeros_interface_list.gate_admin.name}",
+        "protocol": "tcp",
+        "provider": "routeros.gate"
+      },
+      "gate_input_accept_dhcp_dns": {
+        "action": "accept",
+        "chain": "input",
+        "comment": "input_accept_dhcp_dns",
+        "dst_port": "53,67",
+        "in_interface_list": "${routeros_interface_list.gate_lan.name}",
+        "protocol": "udp",
+        "provider": "routeros.gate"
+      },
+      "gate_input_accept_dns_tcp": {
+        "action": "accept",
+        "chain": "input",
+        "comment": "input_accept_dns_tcp",
+        "dst_port": "53",
+        "in_interface_list": "${routeros_interface_list.gate_lan.name}",
+        "protocol": "tcp",
+        "provider": "routeros.gate"
+      },
+      "gate_input_accept_established_related": {
+        "action": "accept",
+        "chain": "input",
+        "comment": "input_accept_established_related",
+        "connection_state": "established,related",
+        "provider": "routeros.gate"
+      },
+      "gate_input_accept_icmp": {
+        "action": "accept",
+        "chain": "input",
+        "comment": "input_accept_icmp",
+        "protocol": "icmp",
+        "provider": "routeros.gate"
+      },
+      "gate_input_accept_loopback": {
+        "action": "accept",
+        "chain": "input",
+        "comment": "input_accept_loopback",
+        "in_interface": "lo",
+        "provider": "routeros.gate"
+      },
+      "gate_input_accept_ntp": {
+        "action": "accept",
+        "chain": "input",
+        "comment": "input_accept_ntp",
+        "dst_port": "123",
+        "in_interface_list": "${routeros_interface_list.gate_time.name}",
+        "protocol": "udp",
+        "provider": "routeros.gate"
+      },
+      "gate_input_drop_broadcast": {
+        "action": "drop",
+        "chain": "input",
+        "comment": "input_drop_broadcast",
+        "dst_address_type": "broadcast,multicast",
+        "provider": "routeros.gate"
+      },
+      "gate_input_drop_chatter": {
+        "action": "drop",
+        "chain": "input",
+        "comment": "input_drop_chatter",
+        "dst_port": "1900,5351,5678,15252,21027,27036",
+        "protocol": "udp",
+        "provider": "routeros.gate"
+      },
+      "gate_input_drop_default": {
+        "action": "drop",
+        "chain": "input",
+        "comment": "input_drop_default",
+        "provider": "routeros.gate"
+      },
+      "gate_input_drop_invalid": {
+        "action": "drop",
+        "chain": "input",
+        "comment": "input_drop_invalid",
+        "connection_state": "invalid",
+        "provider": "routeros.gate"
+      },
+      "gate_input_log": {
+        "action": "log",
+        "chain": "input",
+        "comment": "input_log",
+        "limit": "6/1m,12:packet",
+        "log_prefix": "gate-fw input-drop",
+        "provider": "routeros.gate"
+      }
+    },
+    "routeros_ip_firewall_nat": {
+      "gate_masquerade": {
+        "action": "masquerade",
+        "chain": "srcnat",
+        "comment": "postrouting_masquerade",
+        "out_interface_list": "${routeros_interface_list.gate_wan.name}",
+        "provider": "routeros.gate"
+      }
+    },
+    "routeros_ip_neighbor_discovery_settings": {
+      "gate": {
+        "discover_interface_list": "none",
+        "provider": "routeros.gate"
+      }
+    },
+    "routeros_ip_pool": {
+      "gate_guest": {
+        "name": "guest",
+        "provider": "routeros.gate",
+        "ranges": [
+          "10.30.0.100-10.30.0.250"
+        ]
+      },
+      "gate_home": {
+        "name": "home",
+        "provider": "routeros.gate",
+        "ranges": [
+          "10.10.0.100-10.10.0.250"
+        ]
+      },
+      "gate_things": {
+        "name": "things",
+        "provider": "routeros.gate",
+        "ranges": [
+          "10.20.0.100-10.20.0.250"
+        ]
+      }
+    },
+    "routeros_ip_service": {
+      "gate_api": {
+        "address": "10.10.0.0/24",
+        "numbers": "api",
+        "port": 8728,
+        "provider": "routeros.gate"
+      },
+      "gate_disable_api_ssl": {
+        "disabled": true,
+        "numbers": "api-ssl",
+        "port": 8729,
+        "provider": "routeros.gate"
+      },
+      "gate_disable_ftp": {
+        "disabled": true,
+        "numbers": "ftp",
+        "port": 21,
+        "provider": "routeros.gate"
+      },
+      "gate_disable_telnet": {
+        "disabled": true,
+        "numbers": "telnet",
+        "port": 23,
+        "provider": "routeros.gate"
+      },
+      "gate_disable_winbox": {
+        "disabled": true,
+        "numbers": "winbox",
+        "port": 8291,
+        "provider": "routeros.gate"
+      },
+      "gate_disable_www": {
+        "disabled": true,
+        "numbers": "www",
+        "port": 80,
+        "provider": "routeros.gate"
+      },
+      "gate_ssh": {
+        "address": "10.10.0.0/24",
+        "numbers": "ssh",
+        "port": 22,
+        "provider": "routeros.gate"
+      }
+    },
+    "routeros_ipv6_settings": {
+      "gate": {
+        "disable_ipv6": true,
+        "provider": "routeros.gate"
+      }
+    },
+    "routeros_move_items": {
+      "gate": {
+        "provider": "routeros.gate",
+        "resource_path": "/ip/firewall/filter",
+        "sequence": [
+          "${routeros_ip_firewall_filter.gate_input_accept_established_related.id}",
+          "${routeros_ip_firewall_filter.gate_input_drop_invalid.id}",
+          "${routeros_ip_firewall_filter.gate_input_accept_loopback.id}",
+          "${routeros_ip_firewall_filter.gate_input_accept_icmp.id}",
+          "${routeros_ip_firewall_filter.gate_input_accept_dhcp_dns.id}",
+          "${routeros_ip_firewall_filter.gate_input_accept_dns_tcp.id}",
+          "${routeros_ip_firewall_filter.gate_input_accept_ntp.id}",
+          "${routeros_ip_firewall_filter.gate_input_accept_admin.id}",
+          "${routeros_ip_firewall_filter.gate_input_drop_broadcast.id}",
+          "${routeros_ip_firewall_filter.gate_input_drop_chatter.id}",
+          "${routeros_ip_firewall_filter.gate_input_log.id}",
+          "${routeros_ip_firewall_filter.gate_input_drop_default.id}",
+          "${routeros_ip_firewall_filter.gate_forward_accept_established_related.id}",
+          "${routeros_ip_firewall_filter.gate_forward_drop_invalid.id}",
+          "${routeros_ip_firewall_filter.gate_forward_jump_guest.id}",
+          "${routeros_ip_firewall_filter.gate_forward_jump_home.id}",
+          "${routeros_ip_firewall_filter.gate_forward_jump_things.id}",
+          "${routeros_ip_firewall_filter.gate_forward_drop_broadcast.id}",
+          "${routeros_ip_firewall_filter.gate_forward_drop_chatter.id}",
+          "${routeros_ip_firewall_filter.gate_forward_log.id}",
+          "${routeros_ip_firewall_filter.gate_forward_drop_default.id}",
+          "${routeros_ip_firewall_filter.gate_forward_accept_guest_to_printer.id}",
+          "${routeros_ip_firewall_filter.gate_forward_accept_guest_to_wan.id}",
+          "${routeros_ip_firewall_filter.gate_forward_accept_home.id}",
+          "${routeros_ip_firewall_filter.gate_forward_accept_things_to_wan.id}"
+        ]
+      }
+    },
+    "routeros_system_clock": {
+      "gate": {
+        "provider": "routeros.gate",
+        "time_zone_autodetect": false
+      }
+    },
+    "routeros_system_identity": {
+      "gate": {
+        "name": "gate",
+        "provider": "routeros.gate"
+      }
+    },
+    "routeros_system_ntp_client": {
+      "gate": {
+        "enabled": true,
+        "provider": "routeros.gate",
+        "servers": [
+          "pool.ntp.org"
+        ]
+      }
+    },
+    "routeros_system_ntp_server": {
+      "gate": {
+        "enabled": true,
+        "provider": "routeros.gate"
+      }
+    },
+    "routeros_tool_bandwidth_server": {
+      "gate": {
+        "enabled": false,
+        "provider": "routeros.gate"
+      }
+    },
+    "routeros_tool_mac_server": {
+      "gate": {
+        "allowed_interface_list": "none",
+        "provider": "routeros.gate"
+      }
+    },
+    "routeros_tool_mac_server_ping": {
+      "gate": {
+        "enabled": false,
+        "provider": "routeros.gate"
+      }
+    },
+    "routeros_tool_mac_server_winbox": {
+      "gate": {
+        "allowed_interface_list": "none",
+        "provider": "routeros.gate"
+      }
+    },
+    "routeros_wifi": {
+      "gate_wifi1": {
+        "configuration": {
+          "config": "${routeros_wifi_configuration.gate_home.name}"
+        },
+        "datapath": {
+          "config": "${routeros_wifi_datapath.gate_home.name}"
+        },
+        "disabled": false,
+        "name": "wifi1",
+        "provider": "routeros.gate",
+        "security": {
+          "authentication_types": "wpa2-psk,wpa3-psk",
+          "config": "${routeros_wifi_security.gate_home.name}",
+          "passphrase": "${sensitive(data.external.wifi-home.result.secret)}"
+        }
+      },
+      "gate_wifi1_guest": {
+        "configuration": {
+          "config": "${routeros_wifi_configuration.gate_guest.name}"
+        },
+        "disabled": false,
+        "master_interface": "${routeros_wifi.gate_wifi1.name}",
+        "name": "wifi1-guest",
+        "provider": "routeros.gate"
+      },
+      "gate_wifi2": {
+        "configuration": {
+          "config": "${routeros_wifi_configuration.gate_home.name}"
+        },
+        "datapath": {
+          "config": "${routeros_wifi_datapath.gate_home.name}"
+        },
+        "disabled": false,
+        "name": "wifi2",
+        "provider": "routeros.gate",
+        "security": {
+          "authentication_types": "wpa2-psk,wpa3-psk",
+          "config": "${routeros_wifi_security.gate_home.name}",
+          "passphrase": "${sensitive(data.external.wifi-home.result.secret)}"
+        }
+      },
+      "gate_wifi2_guest": {
+        "configuration": {
+          "config": "${routeros_wifi_configuration.gate_guest.name}"
+        },
+        "disabled": false,
+        "master_interface": "${routeros_wifi.gate_wifi2.name}",
+        "name": "wifi2-guest",
+        "provider": "routeros.gate"
+      }
+    },
+    "routeros_wifi_configuration": {
+      "gate_guest": {
+        "datapath": {
+          "config": "${routeros_wifi_datapath.gate_guest.name}"
+        },
+        "hide_ssid": false,
+        "mode": "ap",
+        "name": "gate-guest",
+        "provider": "routeros.gate",
+        "security": {
+          "config": "${routeros_wifi_security.gate_guest.name}"
+        },
+        "ssid": "Guest"
+      },
+      "gate_home": {
+        "datapath": {
+          "config": "${routeros_wifi_datapath.gate_home.name}"
+        },
+        "hide_ssid": false,
+        "mode": "ap",
+        "name": "gate-home",
+        "provider": "routeros.gate",
+        "security": {
+          "config": "${routeros_wifi_security.gate_home.name}"
+        },
+        "ssid": "Home"
+      }
+    },
+    "routeros_wifi_datapath": {
+      "gate_guest": {
+        "bridge": "${routeros_interface_bridge.gate.name}",
+        "name": "gate-guest",
+        "provider": "routeros.gate",
+        "vlan_id": 30
+      },
+      "gate_home": {
+        "bridge": "${routeros_interface_bridge.gate.name}",
+        "name": "gate-home",
+        "provider": "routeros.gate",
+        "vlan_id": 10
+      }
+    },
+    "routeros_wifi_security": {
+      "gate_guest": {
+        "authentication_types": [
+          "wpa2-psk",
+          "wpa3-psk"
+        ],
+        "name": "gate-guest",
+        "passphrase": "${sensitive(data.external.wifi-guest.result.secret)}",
+        "provider": "routeros.gate"
+      },
+      "gate_home": {
+        "authentication_types": [
+          "wpa2-psk",
+          "wpa3-psk"
+        ],
+        "name": "gate-home",
+        "passphrase": "${sensitive(data.external.wifi-home.result.secret)}",
+        "provider": "routeros.gate"
+      }
+    }
+  }
+}

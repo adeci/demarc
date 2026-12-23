@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
-for site in home flat; do
+for site in home flat tagged; do
   rm -rf "tests/sites/$site/routeros"
   cp -r --no-preserve=mode "$(nix build --no-link --print-out-paths "path:$PWD#checks.x86_64-linux.routeros-$site.rendered")" "tests/sites/$site/routeros"
 done

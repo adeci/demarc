@@ -98,6 +98,47 @@ in
       )) "a machine router takes exactly one uplink for now")
     ]
 
+    (lib.optionals (router.appliance != null && appliances ? ${router.appliance}) (
+      let
+        appliance = appliances.${router.appliance};
+        at = "appliances.${router.appliance}";
+        own = vlans.${appliance.lan.vlan}.gateway;
+      in
+      [
+        (rule "router.uplinks" (router.uplinks != { }) "${router.appliance} needs an uplink")
+        (rule "${at}.lan.ip" (appliance.lan.ip == own)
+          "${appliance.lan.ip} is not ${appliance.lan.vlan}'s gateway ${own}, the router's own address there"
+        )
+        (rule "${at}.managementPort" (appliance.managementPort == null)
+          "${router.appliance} routes the site, so it is managed from the admin networks, not through a port"
+        )
+        (rule "lan.vlans" (lib.any (vlan: vlan.admin) (
+          lib.attrValues vlans
+        )) "${router.appliance} is managed from the admin networks, and none is admin")
+      ]
+      ++ lib.mapAttrsToList (
+        name: vlan:
+        rule "lan.vlans.${name}.tailnet" (
+          !vlan.tailnet
+        ) "${router.appliance} runs RouterOS, which routes no tailnet"
+      ) vlans
+      ++ map (
+        network:
+        rule "${at}.wifi" (lib.elem config.wifi.${network}.vlan appliance.vlans)
+          "${router.appliance} does not bridge ${config.wifi.${network}.vlan}, which ${network} joins; see ${at}.vlans"
+      ) (lib.optionals (appliance.wifi != null) appliance.wifi)
+      ++ lib.mapAttrsToList (
+        port: settings:
+        let
+          inherit (settings) carries;
+        in
+        rule "${at}.ports.${port}" (
+          lib.all (vlan: vlans.${vlan}.id != null) carries.tagged
+          && (carries.tagged == [ ] || carries.untagged == null || vlans.${carries.untagged}.id != null)
+        ) "${port} carries ${describe carries}; a network without an id needs a router port to itself"
+      ) appliance.ports
+    ))
+
     (usedOnce "VLAN id" (
       lib.concatLists (
         lib.mapAttrsToList (
