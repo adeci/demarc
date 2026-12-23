@@ -9,6 +9,56 @@ let
       ./sites/home/fleet.nix
     ];
     flat = [ ./sites/flat/site.nix ];
+    small = [ ./sites/small/site.nix ];
+  };
+  home = demarc.evalSite sites.home;
+
+  # What the home site's machine runs beside the router, which the firewall depends on.
+  services = {
+    services.tailscale.enable = true;
+    services.openssh.enable = true;
+  };
+
+  simulate =
+    arguments:
+    demarc.simulate (
+      {
+        inherit pkgs;
+        site = home;
+        modules = [ services ];
+      }
+      // arguments
+    );
+
+  # A router given something other than the site.
+  given = change: { demarc.site = lib.mkForce (lib.recursiveUpdate home change); };
+
+  # Ways a router can fail the home site, each of which its simulation must notice.
+  failures = {
+    forwards-nothing.boot.kernel.sysctl."net.ipv4.ip_forward" = lib.mkForce 0;
+    hands-out-no-addresses.services.kea.dhcp4.settings.subnet4 = lib.mkForce [ ];
+    answers-only-itself.services.unbound.settings.server.interface = lib.mkForce [ "127.0.0.1" ];
+    moves-a-reservation = given { lan.hosts.sequoia.ip = "10.10.0.11"; };
+    forgets-a-reservation = given { lan.hosts.aero.mac = null; };
+    publishes-a-hidden-host = given { lan.hosts.printer.publishDns = true; };
+    points-a-name-elsewhere = given { lan.dns.paperless.lan = "leviathan"; };
+    answers-the-tailnet-as-the-lan = given { lan.dns.raidho.tailnet = null; };
+    gives-guests-the-time = given { lan.vlans.guest.ntp = true; };
+    gives-appliances-no-time = given { lan.vlans.mgmt.ntp = false; };
+    leaves-a-vlan-off-the-trunk = given {
+      router.ports.sfpPlus2.carries.tagged = lib.remove "guest" home.router.ports.sfpPlus2.carries.tagged;
+    };
+    widens-a-pinhole = given {
+      lan.vlans.guest.reaches.hosts.printer.tcp = [
+        515
+        516
+        631
+        9100
+      ];
+    };
+    routes-the-tailnet-to-the-vault = given { lan.vlans.vault.tailnet = true; };
+    lets-guests-ssh-in = given { lan.vlans.guest.admin = true; };
+    keeps-iot-offline = given { lan.vlans.iot.reaches.wan = false; };
   };
 
   # Each site evaluates to what its evaluated.json records; regenerate.sh rewrites those.
@@ -30,12 +80,11 @@ let
     (pkgs.nixos [
       ../nixos
       {
-        demarc.site = demarc.evalSite sites.home;
+        demarc.site = home;
         networking.hostName = "janus";
-        services.tailscale.enable = true;
-        services.openssh.enable = true;
         system.stateVersion = lib.trivial.release;
       }
+      services
     ]).config;
 
   # What the router module renders for the home site, a file each; regenerate.sh rewrites sites/home/router from it.
@@ -83,7 +132,23 @@ let
   };
 in
 lib.mapAttrs' (name: modules: lib.nameValuePair "site-${name}" (site name modules)) sites
+// lib.mapAttrs' (
+  name: failure:
+  lib.nameValuePair "simulation-notices-a-router-that-${name}" (simulate {
+    name = "demarc-simulation-of-a-router-that-${name}";
+    modules = [
+      services
+      failure
+    ];
+    broken = true;
+  })
+) failures
 // {
+  simulation-home = simulate { };
+  simulation-small = simulate {
+    site = demarc.evalSite sites.small;
+    modules = [ ];
+  };
   router-home = pkgs.runCommand "demarc-router-home-check" { passthru = { inherit rendered; }; } ''
     diff -r ${./sites/home/router} ${rendered}
     touch $out

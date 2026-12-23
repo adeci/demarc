@@ -342,8 +342,10 @@ in
           (rule "router.ports.${label}" (
             !isUplink || (port.vlan == null && port.tagged == [ ] && !port.trunk)
           ) "${plug} is an uplink, so it carries no VLAN")
+          # Cables are written on appliance ports, so a site without appliances has none to write.
           (rule "router.ports.${label}" (
             port.carries == net.carried null [ ]
+            || appliances == { }
             || lib.any (cable: cable.to == router.machine && cable.toPort == label) cables
           ) "${plug} carries ${describe port.carries} but has no cable")
         ]

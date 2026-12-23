@@ -82,4 +82,8 @@ let
 in
 {
   inherit evalSite net;
+
+  # A VM test of { pkgs, site, modules }: the site's router, booted with the modules beside demarc's, an internet,
+  # and every host plugged in; it passes when addresses, names, time and reach are as the site says.
+  simulate = import ../simulation;
 }
