@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+"""Checks RouterOS scripts for what leaves a blank device unreachable, half configured or holding a secret.
+
+With --mutations it also breaks the scripts in each way MUTATIONS lists, and passes only if every broken script is
+rejected for that reason.
+"""
+
+import argparse
+import re
+import sys
+from pathlib import Path
+
+LIMIT = 65536
+QUOTED = r'"(?:[^"\\]|\\.)*"'
+VALUE = rf"\$?{QUOTED}|[^\s\"\]]+"
+COMMAND = re.compile(rf"(/[a-z0-9 -]+?) (add|set)(?: \[find ([a-z-]+)=({QUOTED})\])?((?: [a-z0-9.-]+=(?:{VALUE}))*)$")
+ARGUMENT = re.compile(rf" ([a-z0-9.-]+)=({VALUE})")
+GUARD = re.compile(rf":if \(\[:len \$({QUOTED})\] = 0\) do=\{{ :error {QUOTED} \}}$")
+WAIT = re.compile(r"\{ :local waited 0; :while ")
+VARIABLE = re.compile(rf"\$({QUOTED})")
+# The menus whose entries a setting of the same name refers to; every other reference is to an interface.
+PROFILES = {
+    "/interface wifi security": "security",
+    "/interface wifi datapath": "datapath",
+    "/interface wifi configuration": "configuration",
+    "/user group": "group",
+    "/ip dhcp-client option": "dhcp-options",
+}
+INTERFACES = {"bridge", "interface", "master-interface", "tagged", "untagged"}
+MANAGEMENT = {"/system identity", "/user", "/ip dhcp-client option"}
+
+
+def text(value: str) -> str:
+    return re.sub(r"\\(.)", r"\1", value[1:-1]) if value.startswith('"') else value
+
+
+def problems(script: str) -> list[str]:
+    found = []
+    if len(script.encode()) >= LIMIT:
+        found.append(f"is {len(script.encode())} bytes; RouterOS runs no script of 64 KiB or more")
+    guarded, made, commands, waits = set(), {}, [], False
+    for number, line in enumerate(script.splitlines(), 1):
+        if not line or line.startswith("#"):
+            continue
+        guard = GUARD.match(line)
+        for variable in map(text, VARIABLE.findall(line)):
+            if not guard and variable not in guarded:
+                found.append(f"line {number}: uses the variable {variable} before checking it is set")
+        if line.startswith((":", "{")):
+            if commands:
+                found.append(f"line {number}: a script line after the first command")
+            elif guard:
+                guarded.add(text(guard[1]))
+            elif line.count("{") != line.count("}") or line.replace('\\"', "").count('"') % 2:
+                found.append(f"line {number}: unbalanced")
+            waits = waits or bool(WAIT.match(line))
+            continue
+        if not commands and not waits:
+            found.append(f"line {number}: configures before waiting for the interfaces, which can appear late")
+        match = COMMAND.match(line)
+        if not match:
+            found.append(f"line {number}: not a command: {line}")
+            continue
+        menu, verb, key, row, rest = match.groups()
+        arguments = dict(ARGUMENT.findall(rest))
+        commands.append((number, menu, verb, arguments))
+        name = text(arguments["name"]) if verb == "add" and "name" in arguments else key and text(row)
+        if name and key in (None, "name", "default-name"):
+            made.setdefault((PROFILES.get(menu, "interface" if menu.startswith("/interface") else menu), name), number)
+        for setting in ("password", "passphrase", "security.passphrase"):
+            if not arguments.get(setting, "$").startswith("$"):
+                found.append(f"line {number}: the value of {setting} is in the script")
+
+    for number, menu, verb, arguments in commands:
+        for setting, value in arguments.items():
+            kind = "interface" if setting in INTERFACES else setting
+            for name in text(value).split(","):
+                if made.get((kind, name), 0) > number:
+                    found.append(f"line {number}: uses {name} before line {made[kind, name]} makes it")
+
+    clients = [i for i, (_, menu, verb, _) in enumerate(commands) if (menu, verb) == ("/ip dhcp-client", "add")]
+    if not clients:
+        found.append("adds no DHCP client, so the router never reaches it")
+    for number, menu, _, _ in commands[: clients[0] if clients else 0]:
+        if menu not in MANAGEMENT:
+            found.append(f"line {number}: {menu} comes before the DHCP client that brings management back")
+
+    filtering = [i for i, (*_, arguments) in enumerate(commands) if arguments.get("vlan-filtering") == "yes"]
+    for i in filtering:
+        if commands[i][2] == "add":
+            found.append(f"line {commands[i][0]}: makes a bridge that filters VLANs before its ports and VLANs exist")
+    if filtering and filtering != list(range(filtering[0], len(commands))):
+        found.append(f"line {commands[filtering[0]][0]}: turns VLAN filtering on before the last command")
+    return found
+
+
+def moved(line: str, before: str):
+    """The first line matching line, moved in front of the first matching before."""
+
+    def mutate(script: str) -> str | None:
+        lines = script.splitlines(keepends=True)
+        source = next((i for i, text in enumerate(lines) if re.search(line, text)), None)
+        target = next((i for i, text in enumerate(lines) if re.search(before, text)), None)
+        if source is None or target is None:
+            return None
+        lines.insert(target - (source < target), lines.pop(source))
+        return "".join(lines)
+
+    return mutate
+
+
+def replaced(old: str, new: str):
+    return lambda script: script.replace(old, new, 1) if old in script else None
+
+
+# How a script can break, each with what the check must say about it.
+MUTATIONS = {
+    "grows past 64 KiB": ("64 KiB", lambda script: script + ("#" * 99 + "\n") * 700),
+    "leaves a quote open": ("not a command", replaced('identity set name="', 'identity set name=""')),
+    "holds a password": ("is in the script", replaced('password=$"', 'password="')),
+    "skips a check": ("before checking it is set", lambda script: re.sub(r"(?m)^:if .*\n", "", script, count=1)),
+    "does not wait": ("before waiting", lambda script: re.sub(r"(?m)^\{ :local waited.*\n", "", script)),
+    "adds the DHCP client late": ("before the DHCP client", moved(r"^/ip dhcp-client add", r"^/ip neighbor")),
+    "filters VLANs early": ("on before the last command", moved("vlan-filtering=yes", r"^/interface bridge port add")),
+    "makes a bridge filtering": ("filters VLANs before", replaced("vlan-filtering=no", "vlan-filtering=yes")),
+    "bridges a VLAN interface first": ("before line", moved(r'^/interface bridge port .*-v\d+"', r"^/interface vlan")),
+    "adds a virtual interface first": ("before line", moved(r"^/interface wifi add", r"^/interface wifi set")),
+    "configures before its datapath": ("before line", moved(r"^/interface wifi config", r"^/interface wifi datap")),
+    "adds a user before its group": ("before line", moved(r"^/user add", r"^/user group add")),
+}
+
+parser = argparse.ArgumentParser()
+parser.add_argument("scripts", nargs="+", type=Path)
+parser.add_argument("--mutations", action="store_true", help="also break the scripts, and expect each caught")
+args = parser.parse_args()
+scripts = {path.name: path.read_text() for path in args.scripts}
+failed = [f"{name}: {problem}" for name, script in scripts.items() for problem in problems(script)]
+for way, (expected, mutate) in MUTATIONS.items() if args.mutations else ():
+    broken = {name: mutate(script) for name, script in scripts.items()}
+    if not any(broken.values()):
+        failed.append(f"no script breaks so that it {way}")
+    for name, script in broken.items():
+        if script is not None:
+            caught = [problem for problem in problems(script) if expected in problem]
+            print(f"{name}, which {way}: {caught[0] if caught else 'not caught'}")
+            failed += [] if caught else [f"{name} {way}, and the check did not say so"]
+print("\n".join(failed) or f"{len(scripts)} scripts as they should be")
+sys.exit(bool(failed))

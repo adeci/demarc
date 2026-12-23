@@ -1,0 +1,367 @@
+{
+  "data": {
+    "external": {
+      "routeros-admin": {
+        "program": [
+          "read-secret",
+          "routeros-admin"
+        ]
+      }
+    }
+  },
+  "import": [],
+  "provider": {
+    "routeros": [
+      {
+        "alias": "agg",
+        "hosturl": "api://192.168.88.245:8728",
+        "insecure": true,
+        "password": "${sensitive(data.external.routeros-admin.result.secret)}",
+        "username": "admin"
+      }
+    ]
+  },
+  "resource": {
+    "routeros_interface_bridge": {
+      "agg": {
+        "name": "bridge",
+        "provider": "routeros.agg",
+        "vlan_filtering": true
+      }
+    },
+    "routeros_interface_bridge_port": {
+      "agg_qsfpplus1_1": {
+        "bridge": "${routeros_interface_bridge.agg.name}",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "ingress_filtering": true,
+        "interface": "qsfpplus1-1",
+        "provider": "routeros.agg"
+      },
+      "agg_qsfpplus1_2": {
+        "bridge": "${routeros_interface_bridge.agg.name}",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "ingress_filtering": true,
+        "interface": "qsfpplus1-2",
+        "provider": "routeros.agg"
+      },
+      "agg_qsfpplus1_3": {
+        "bridge": "${routeros_interface_bridge.agg.name}",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "ingress_filtering": true,
+        "interface": "qsfpplus1-3",
+        "provider": "routeros.agg"
+      },
+      "agg_qsfpplus1_4": {
+        "bridge": "${routeros_interface_bridge.agg.name}",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "ingress_filtering": true,
+        "interface": "qsfpplus1-4",
+        "provider": "routeros.agg"
+      },
+      "agg_qsfpplus2_1": {
+        "bridge": "${routeros_interface_bridge.agg.name}",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "ingress_filtering": true,
+        "interface": "qsfpplus2-1",
+        "provider": "routeros.agg"
+      },
+      "agg_qsfpplus2_2": {
+        "bridge": "${routeros_interface_bridge.agg.name}",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "ingress_filtering": true,
+        "interface": "qsfpplus2-2",
+        "provider": "routeros.agg"
+      },
+      "agg_qsfpplus2_3": {
+        "bridge": "${routeros_interface_bridge.agg.name}",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "ingress_filtering": true,
+        "interface": "qsfpplus2-3",
+        "provider": "routeros.agg"
+      },
+      "agg_qsfpplus2_4": {
+        "bridge": "${routeros_interface_bridge.agg.name}",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "ingress_filtering": true,
+        "interface": "qsfpplus2-4",
+        "provider": "routeros.agg"
+      },
+      "agg_sfp_sfpplus1": {
+        "bridge": "${routeros_interface_bridge.agg.name}",
+        "comment": "core sfp-sfpplus2",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "ingress_filtering": true,
+        "interface": "sfp-sfpplus1",
+        "provider": "routeros.agg"
+      },
+      "agg_sfp_sfpplus10": {
+        "bridge": "${routeros_interface_bridge.agg.name}",
+        "comment": "hv1 enp4s0f1",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "ingress_filtering": true,
+        "interface": "sfp-sfpplus10",
+        "provider": "routeros.agg"
+      },
+      "agg_sfp_sfpplus11": {
+        "bridge": "${routeros_interface_bridge.agg.name}",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "ingress_filtering": true,
+        "interface": "sfp-sfpplus11",
+        "provider": "routeros.agg"
+      },
+      "agg_sfp_sfpplus12": {
+        "bridge": "${routeros_interface_bridge.agg.name}",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "ingress_filtering": true,
+        "interface": "sfp-sfpplus12",
+        "provider": "routeros.agg"
+      },
+      "agg_sfp_sfpplus13": {
+        "bridge": "${routeros_interface_bridge.agg.name}",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "ingress_filtering": true,
+        "interface": "sfp-sfpplus13",
+        "provider": "routeros.agg"
+      },
+      "agg_sfp_sfpplus14": {
+        "bridge": "${routeros_interface_bridge.agg.name}",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "ingress_filtering": true,
+        "interface": "sfp-sfpplus14",
+        "provider": "routeros.agg"
+      },
+      "agg_sfp_sfpplus15": {
+        "bridge": "${routeros_interface_bridge.agg.name}",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "ingress_filtering": true,
+        "interface": "sfp-sfpplus15",
+        "provider": "routeros.agg"
+      },
+      "agg_sfp_sfpplus16": {
+        "bridge": "${routeros_interface_bridge.agg.name}",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "ingress_filtering": true,
+        "interface": "sfp-sfpplus16",
+        "provider": "routeros.agg"
+      },
+      "agg_sfp_sfpplus17": {
+        "bridge": "${routeros_interface_bridge.agg.name}",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "ingress_filtering": true,
+        "interface": "sfp-sfpplus17",
+        "provider": "routeros.agg"
+      },
+      "agg_sfp_sfpplus18": {
+        "bridge": "${routeros_interface_bridge.agg.name}",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "ingress_filtering": true,
+        "interface": "sfp-sfpplus18",
+        "provider": "routeros.agg"
+      },
+      "agg_sfp_sfpplus19": {
+        "bridge": "${routeros_interface_bridge.agg.name}",
+        "comment": "hv2 eno5np0",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "ingress_filtering": true,
+        "interface": "sfp-sfpplus19",
+        "provider": "routeros.agg"
+      },
+      "agg_sfp_sfpplus2": {
+        "bridge": "${routeros_interface_bridge.agg.name}",
+        "comment": "node3",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "ingress_filtering": true,
+        "interface": "sfp-sfpplus2",
+        "provider": "routeros.agg"
+      },
+      "agg_sfp_sfpplus20": {
+        "bridge": "${routeros_interface_bridge.agg.name}",
+        "comment": "hv2 eno6np1",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "ingress_filtering": true,
+        "interface": "sfp-sfpplus20",
+        "provider": "routeros.agg"
+      },
+      "agg_sfp_sfpplus21": {
+        "bridge": "${routeros_interface_bridge.agg.name}",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "ingress_filtering": true,
+        "interface": "sfp-sfpplus21",
+        "provider": "routeros.agg"
+      },
+      "agg_sfp_sfpplus22": {
+        "bridge": "${routeros_interface_bridge.agg.name}",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "ingress_filtering": true,
+        "interface": "sfp-sfpplus22",
+        "provider": "routeros.agg"
+      },
+      "agg_sfp_sfpplus23": {
+        "bridge": "${routeros_interface_bridge.agg.name}",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "ingress_filtering": true,
+        "interface": "sfp-sfpplus23",
+        "provider": "routeros.agg"
+      },
+      "agg_sfp_sfpplus24": {
+        "bridge": "${routeros_interface_bridge.agg.name}",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "ingress_filtering": true,
+        "interface": "sfp-sfpplus24",
+        "provider": "routeros.agg"
+      },
+      "agg_sfp_sfpplus3": {
+        "bridge": "${routeros_interface_bridge.agg.name}",
+        "comment": "node4",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "ingress_filtering": true,
+        "interface": "sfp-sfpplus3",
+        "provider": "routeros.agg"
+      },
+      "agg_sfp_sfpplus4": {
+        "bridge": "${routeros_interface_bridge.agg.name}",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "ingress_filtering": true,
+        "interface": "sfp-sfpplus4",
+        "provider": "routeros.agg"
+      },
+      "agg_sfp_sfpplus5": {
+        "bridge": "${routeros_interface_bridge.agg.name}",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "ingress_filtering": true,
+        "interface": "sfp-sfpplus5",
+        "provider": "routeros.agg"
+      },
+      "agg_sfp_sfpplus6": {
+        "bridge": "${routeros_interface_bridge.agg.name}",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "ingress_filtering": true,
+        "interface": "sfp-sfpplus6",
+        "provider": "routeros.agg"
+      },
+      "agg_sfp_sfpplus7": {
+        "bridge": "${routeros_interface_bridge.agg.name}",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "ingress_filtering": true,
+        "interface": "sfp-sfpplus7",
+        "provider": "routeros.agg"
+      },
+      "agg_sfp_sfpplus8": {
+        "bridge": "${routeros_interface_bridge.agg.name}",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "ingress_filtering": true,
+        "interface": "sfp-sfpplus8",
+        "provider": "routeros.agg"
+      },
+      "agg_sfp_sfpplus9": {
+        "bridge": "${routeros_interface_bridge.agg.name}",
+        "comment": "hv1 enp4s0f0",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "ingress_filtering": true,
+        "interface": "sfp-sfpplus9",
+        "provider": "routeros.agg"
+      }
+    },
+    "routeros_ip_neighbor_discovery_settings": {
+      "agg": {
+        "discover_interface_list": "none",
+        "provider": "routeros.agg"
+      }
+    },
+    "routeros_ip_service": {
+      "agg_api": {
+        "address": "192.168.88.0/24",
+        "numbers": "api",
+        "port": 8728,
+        "provider": "routeros.agg"
+      },
+      "agg_disable_api_ssl": {
+        "disabled": true,
+        "numbers": "api-ssl",
+        "port": 8729,
+        "provider": "routeros.agg"
+      },
+      "agg_disable_ftp": {
+        "disabled": true,
+        "numbers": "ftp",
+        "port": 21,
+        "provider": "routeros.agg"
+      },
+      "agg_disable_telnet": {
+        "disabled": true,
+        "numbers": "telnet",
+        "port": 23,
+        "provider": "routeros.agg"
+      },
+      "agg_disable_winbox": {
+        "disabled": true,
+        "numbers": "winbox",
+        "port": 8291,
+        "provider": "routeros.agg"
+      },
+      "agg_disable_www": {
+        "disabled": true,
+        "numbers": "www",
+        "port": 80,
+        "provider": "routeros.agg"
+      },
+      "agg_ssh": {
+        "address": "192.168.88.0/24",
+        "numbers": "ssh",
+        "port": 22,
+        "provider": "routeros.agg"
+      }
+    },
+    "routeros_ipv6_settings": {
+      "agg": {
+        "disable_ipv6": true,
+        "provider": "routeros.agg"
+      }
+    },
+    "routeros_system_clock": {
+      "agg": {
+        "provider": "routeros.agg",
+        "time_zone_autodetect": false
+      }
+    },
+    "routeros_system_identity": {
+      "agg": {
+        "name": "agg",
+        "provider": "routeros.agg"
+      }
+    },
+    "routeros_system_ntp_client": {
+      "agg": {
+        "enabled": true,
+        "provider": "routeros.agg",
+        "servers": [
+          "192.168.88.1"
+        ]
+      }
+    },
+    "routeros_tool_bandwidth_server": {
+      "agg": {
+        "enabled": false,
+        "provider": "routeros.agg"
+      }
+    },
+    "routeros_tool_mac_server": {
+      "agg": {
+        "allowed_interface_list": "none",
+        "provider": "routeros.agg"
+      }
+    },
+    "routeros_tool_mac_server_ping": {
+      "agg": {
+        "enabled": false,
+        "provider": "routeros.agg"
+      }
+    },
+    "routeros_tool_mac_server_winbox": {
+      "agg": {
+        "allowed_interface_list": "none",
+        "provider": "routeros.agg"
+      }
+    }
+  }
+}

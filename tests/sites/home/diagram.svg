@@ -1,0 +1,398 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1123 1081" width="1123" height="1081">
+<style>
+text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;fill:#1f2328}
+.b{font-weight:600}
+.m{fill:#656d76}
+rect,polyline{shape-rendering:crispEdges;fill:none;stroke-width:1}
+.box{stroke:#656d76}
+.port{stroke:#1f2328}
+.idle{stroke:#d0d7de}
+.wire{stroke:#8c959f}
+.f0{fill:#5182c1}.f1{fill:#b06f35}.f2{fill:#539156}.f3{fill:#9d6aa9}.f4{fill:#009494}.f5{fill:#b9645e}.f6{fill:#908126}.f7{fill:#7a76bf}
+.s0{stroke:#5182c1}.s1{stroke:#b06f35}.s2{stroke:#539156}.s3{stroke:#9d6aa9}.s4{stroke:#009494}.s5{stroke:#b9645e}.s6{stroke:#908126}.s7{stroke:#7a76bf}
+@media (prefers-color-scheme:dark){
+text{fill:#e6edf3}
+.m{fill:#9198a1}
+.box{stroke:#9198a1}
+.port{stroke:#e6edf3}
+.idle{stroke:#30363d}
+.wire{stroke:#656d76}
+.f0{fill:#74a7e8}.f1{fill:#d7935a}.f2{fill:#77b779}.f3{fill:#c38ecf}.f4{fill:#36baba}.f5{fill:#e18881}.f6{fill:#b5a64f}.f7{fill:#9d9be7}
+.s0{stroke:#74a7e8}.s1{stroke:#d7935a}.s2{stroke:#77b779}.s3{stroke:#c38ecf}.s4{stroke:#36baba}.s5{stroke:#e18881}.s6{stroke:#b5a64f}.s7{stroke:#9d9be7}
+}
+</style>
+<text class="b" font-size="13" x="24" y="37">janus</text>
+<text class="m" font-size="11" x="77" y="37">router</text>
+<rect class="box" height="28" width="171" x="24" y="49"/>
+<rect class="idle" height="16" width="15" x="30" y="54"/>
+<text class="m" font-size="9" text-anchor="middle" x="37" y="66">1</text>
+<rect class="idle" height="16" width="15" x="47" y="54"/>
+<text class="m" font-size="9" text-anchor="middle" x="54" y="66">2</text>
+<rect class="idle" height="16" width="15" x="64" y="54"/>
+<text class="m" font-size="9" text-anchor="middle" x="71" y="66">3</text>
+<rect class="port" height="16" width="15" x="81" y="54"/>
+<text font-size="9" text-anchor="middle" x="88" y="66">4</text>
+<rect class="port" height="16" width="15" x="98" y="54"/>
+<text font-size="9" text-anchor="middle" x="105" y="66">5</text>
+<rect class="f5" height="2" width="15" x="98" y="71"/>
+<rect class="idle" height="16" width="15" x="123" y="54"/>
+<text class="m" font-size="9" text-anchor="middle" x="130" y="66">1</text>
+<rect class="port" height="16" width="15" x="140" y="54"/>
+<text font-size="9" text-anchor="middle" x="147" y="66">2</text>
+<rect class="idle" height="16" width="15" x="157" y="54"/>
+<text class="m" font-size="9" text-anchor="middle" x="164" y="66">3</text>
+<rect class="idle" height="16" width="15" x="174" y="54"/>
+<text class="m" font-size="9" text-anchor="middle" x="181" y="66">4</text>
+<polyline class="wire" points="147,77 147,89 542,89"/>
+<text font-size="11" x="550" y="93">sfpPlus2</text>
+<text class="m" font-size="11" x="613" y="93">eno1</text>
+<text font-size="11" x="656" y="93">nexus sfp-sfpplus1</text>
+<rect class="s0" height="8" width="8" x="893" y="85"/>
+<text font-size="11" x="905" y="93">10</text>
+<rect class="s1" height="8" width="8" x="929" y="85"/>
+<text font-size="11" x="941" y="93">20</text>
+<rect class="s2" height="8" width="8" x="965" y="85"/>
+<text font-size="11" x="977" y="93">30</text>
+<rect class="s3" height="8" width="8" x="1001" y="85"/>
+<text font-size="11" x="1013" y="93">40</text>
+<rect class="s4" height="8" width="8" x="1037" y="85"/>
+<text font-size="11" x="1049" y="93">50</text>
+<rect class="s5" height="8" width="8" x="1073" y="85"/>
+<text font-size="11" x="1085" y="93">99</text>
+<polyline class="wire" points="105,77 105,107 542,107"/>
+<text font-size="11" x="550" y="111">eth5</text>
+<text class="m" font-size="11" x="587" y="111">enp8s0</text>
+<text font-size="11" x="656" y="111">nexus ether1</text>
+<rect class="f5" height="8" width="8" x="893" y="103"/>
+<text font-size="11" x="905" y="111">99</text>
+<polyline class="wire" points="88,77 88,125 542,125"/>
+<text font-size="11" x="550" y="129">eth4</text>
+<text class="m" font-size="11" x="587" y="129">enp5s0</text>
+<text font-size="11" x="656" y="129">uplink wan</text>
+<text class="b" font-size="13" x="24" y="182">nexus</text>
+<text class="m" font-size="11" x="77" y="182">CRS328-24P-4S+RM</text>
+<text class="m" font-size="11" x="197" y="182">10.99.0.2</text>
+<text class="m" font-size="11" x="271" y="182">main rack</text>
+<text class="m" font-size="11" x="24" y="203">ether1 to janus eth5</text>
+<text class="m" font-size="11" x="170" y="203">sfp-sfpplus1 to janus sfpPlus2</text>
+<rect class="box" height="28" width="494" x="24" y="215"/>
+<rect class="port" height="16" width="15" x="30" y="220"/>
+<text font-size="9" text-anchor="middle" x="37" y="232">1</text>
+<rect class="f5" height="2" width="15" x="30" y="237"/>
+<rect class="port" height="16" width="15" x="47" y="220"/>
+<text font-size="9" text-anchor="middle" x="54" y="232">2</text>
+<rect class="f5" height="2" width="15" x="47" y="237"/>
+<rect class="port" height="16" width="15" x="64" y="220"/>
+<text font-size="9" text-anchor="middle" x="71" y="232">3</text>
+<rect class="f5" height="2" width="15" x="64" y="237"/>
+<rect class="port" height="16" width="15" x="81" y="220"/>
+<text font-size="9" text-anchor="middle" x="88" y="232">4</text>
+<rect class="f0" height="2" width="15" x="81" y="237"/>
+<rect class="idle" height="16" width="15" x="98" y="220"/>
+<text class="m" font-size="9" text-anchor="middle" x="105" y="232">5</text>
+<rect class="port" height="16" width="15" x="115" y="220"/>
+<text font-size="9" text-anchor="middle" x="122" y="232">6</text>
+<rect class="f0" height="2" width="15" x="115" y="237"/>
+<rect class="idle" height="16" width="15" x="132" y="220"/>
+<text class="m" font-size="9" text-anchor="middle" x="139" y="232">7</text>
+<rect class="idle" height="16" width="15" x="149" y="220"/>
+<text class="m" font-size="9" text-anchor="middle" x="156" y="232">8</text>
+<rect class="port" height="16" width="15" x="166" y="220"/>
+<text font-size="9" text-anchor="middle" x="173" y="232">9</text>
+<rect class="f0" height="2" width="15" x="166" y="237"/>
+<rect class="port" height="16" width="15" x="183" y="220"/>
+<text font-size="9" text-anchor="middle" x="190" y="232">10</text>
+<rect class="f0" height="2" width="15" x="183" y="237"/>
+<rect class="idle" height="16" width="15" x="200" y="220"/>
+<text class="m" font-size="9" text-anchor="middle" x="207" y="232">11</text>
+<rect class="idle" height="16" width="15" x="217" y="220"/>
+<text class="m" font-size="9" text-anchor="middle" x="224" y="232">12</text>
+<rect class="idle" height="16" width="15" x="234" y="220"/>
+<text class="m" font-size="9" text-anchor="middle" x="241" y="232">13</text>
+<rect class="idle" height="16" width="15" x="251" y="220"/>
+<text class="m" font-size="9" text-anchor="middle" x="258" y="232">14</text>
+<rect class="idle" height="16" width="15" x="268" y="220"/>
+<text class="m" font-size="9" text-anchor="middle" x="275" y="232">15</text>
+<rect class="idle" height="16" width="15" x="285" y="220"/>
+<text class="m" font-size="9" text-anchor="middle" x="292" y="232">16</text>
+<rect class="idle" height="16" width="15" x="302" y="220"/>
+<text class="m" font-size="9" text-anchor="middle" x="309" y="232">17</text>
+<rect class="port" height="16" width="15" x="319" y="220"/>
+<text font-size="9" text-anchor="middle" x="326" y="232">18</text>
+<rect class="f0" height="2" width="15" x="319" y="237"/>
+<rect class="idle" height="16" width="15" x="336" y="220"/>
+<text class="m" font-size="9" text-anchor="middle" x="343" y="232">19</text>
+<rect class="idle" height="16" width="15" x="353" y="220"/>
+<text class="m" font-size="9" text-anchor="middle" x="360" y="232">20</text>
+<rect class="idle" height="16" width="15" x="370" y="220"/>
+<text class="m" font-size="9" text-anchor="middle" x="377" y="232">21</text>
+<rect class="idle" height="16" width="15" x="387" y="220"/>
+<text class="m" font-size="9" text-anchor="middle" x="394" y="232">22</text>
+<rect class="idle" height="16" width="15" x="404" y="220"/>
+<text class="m" font-size="9" text-anchor="middle" x="411" y="232">23</text>
+<rect class="idle" height="16" width="15" x="421" y="220"/>
+<text class="m" font-size="9" text-anchor="middle" x="428" y="232">24</text>
+<rect class="port" height="16" width="15" x="446" y="220"/>
+<text font-size="9" text-anchor="middle" x="453" y="232">1</text>
+<rect class="port" height="16" width="15" x="463" y="220"/>
+<text font-size="9" text-anchor="middle" x="470" y="232">2</text>
+<rect class="f5" height="2" width="15" x="463" y="237"/>
+<rect class="port" height="16" width="15" x="480" y="220"/>
+<text font-size="9" text-anchor="middle" x="487" y="232">3</text>
+<rect class="f0" height="2" width="15" x="480" y="237"/>
+<rect class="port" height="16" width="15" x="497" y="220"/>
+<text font-size="9" text-anchor="middle" x="504" y="232">4</text>
+<rect class="f4" height="2" width="15" x="497" y="237"/>
+<polyline class="wire" points="504,243 504,255 542,255"/>
+<text font-size="11" x="550" y="259">sfp-sfpplus4</text>
+<text font-size="11" x="656" y="259">leviathan eno12409np1</text>
+<rect class="f4" height="8" width="8" x="893" y="251"/>
+<text font-size="11" x="905" y="259">50</text>
+<polyline class="wire" points="487,243 487,273 542,273"/>
+<text font-size="11" x="550" y="277">sfp-sfpplus3</text>
+<text font-size="11" x="656" y="277">leviathan eno12399np0</text>
+<text font-size="11" x="811" y="277">10.10.0.20</text>
+<rect class="f0" height="8" width="8" x="893" y="269"/>
+<text font-size="11" x="905" y="277">10</text>
+<polyline class="wire" points="470,243 470,291 542,291"/>
+<text font-size="11" x="550" y="295">sfp-sfpplus2</text>
+<text font-size="11" x="656" y="295">axon sfp-sfpplus1</text>
+<rect class="f5" height="8" width="8" x="893" y="287"/>
+<text font-size="11" x="905" y="295">99</text>
+<rect class="s0" height="8" width="8" x="929" y="287"/>
+<text font-size="11" x="941" y="295">10</text>
+<rect class="s1" height="8" width="8" x="965" y="287"/>
+<text font-size="11" x="977" y="295">20</text>
+<rect class="s2" height="8" width="8" x="1001" y="287"/>
+<text font-size="11" x="1013" y="295">30</text>
+<rect class="s3" height="8" width="8" x="1037" y="287"/>
+<text font-size="11" x="1049" y="295">40</text>
+<polyline class="wire" points="326,243 326,309 542,309"/>
+<text font-size="11" x="550" y="313">ether18</text>
+<text font-size="11" x="656" y="313">bramble</text>
+<text class="m" font-size="11" x="811" y="313">dhcp</text>
+<rect class="f0" height="8" width="8" x="893" y="305"/>
+<text font-size="11" x="905" y="313">10</text>
+<polyline class="wire" points="190,243 190,327 542,327"/>
+<text font-size="11" x="550" y="331">ether10</text>
+<text font-size="11" x="656" y="331">leviathan-idrac</text>
+<text font-size="11" x="811" y="331">10.10.0.21</text>
+<rect class="f0" height="8" width="8" x="893" y="323"/>
+<text font-size="11" x="905" y="331">10</text>
+<polyline class="wire" points="173,243 173,345 542,345"/>
+<text font-size="11" x="550" y="349">ether9</text>
+<text font-size="11" x="656" y="349">printer</text>
+<text font-size="11" x="811" y="349">10.10.0.50</text>
+<rect class="f0" height="8" width="8" x="893" y="341"/>
+<text font-size="11" x="905" y="349">10</text>
+<polyline class="wire" points="122,243 122,363 542,363"/>
+<text font-size="11" x="550" y="367">ether6</text>
+<text font-size="11" x="656" y="367">sequoia</text>
+<text font-size="11" x="811" y="367">10.10.0.10</text>
+<rect class="f0" height="8" width="8" x="893" y="359"/>
+<text font-size="11" x="905" y="367">10</text>
+<polyline class="wire" points="88,243 88,381 542,381"/>
+<text font-size="11" x="550" y="385">ether4</text>
+<text font-size="11" x="656" y="385">kat-laptop</text>
+<text font-size="11" x="811" y="385">10.10.0.41</text>
+<rect class="f0" height="8" width="8" x="893" y="377"/>
+<text font-size="11" x="905" y="385">10</text>
+<polyline class="wire" points="71,243 71,399 542,399"/>
+<text font-size="11" x="550" y="403">ether3</text>
+<text font-size="11" x="656" y="403">nimbus ether1</text>
+<rect class="f5" height="8" width="8" x="893" y="395"/>
+<text font-size="11" x="905" y="403">99</text>
+<rect class="s0" height="8" width="8" x="929" y="395"/>
+<text font-size="11" x="941" y="403">10</text>
+<rect class="s1" height="8" width="8" x="965" y="395"/>
+<text font-size="11" x="977" y="403">20</text>
+<rect class="s2" height="8" width="8" x="1001" y="395"/>
+<text font-size="11" x="1013" y="403">30</text>
+<polyline class="wire" points="54,243 54,417 542,417"/>
+<text font-size="11" x="550" y="421">ether2</text>
+<text font-size="11" x="656" y="421">zephyr ether1</text>
+<rect class="f5" height="8" width="8" x="893" y="413"/>
+<text font-size="11" x="905" y="421">99</text>
+<rect class="s0" height="8" width="8" x="929" y="413"/>
+<text font-size="11" x="941" y="421">10</text>
+<rect class="s1" height="8" width="8" x="965" y="413"/>
+<text font-size="11" x="977" y="421">20</text>
+<rect class="s2" height="8" width="8" x="1001" y="413"/>
+<text font-size="11" x="1013" y="421">30</text>
+<text class="b" font-size="13" x="24" y="474">zephyr</text>
+<text class="m" font-size="11" x="85" y="474">access point</text>
+<text class="m" font-size="11" x="179" y="474">cAP-ax</text>
+<text class="m" font-size="11" x="233" y="474">10.99.0.5</text>
+<text class="m" font-size="11" x="307" y="474">upstairs</text>
+<text class="m" font-size="11" x="24" y="495">ether1 to nexus ether2</text>
+<rect class="box" height="28" width="44" x="24" y="507"/>
+<rect class="port" height="16" width="15" x="30" y="512"/>
+<text font-size="9" text-anchor="middle" x="37" y="524">1</text>
+<rect class="f5" height="2" width="15" x="30" y="529"/>
+<rect class="idle" height="16" width="15" x="47" y="512"/>
+<text class="m" font-size="9" text-anchor="middle" x="54" y="524">2</text>
+<text class="b" font-size="13" x="408" y="474">nimbus</text>
+<text class="m" font-size="11" x="469" y="474">access point</text>
+<text class="m" font-size="11" x="563" y="474">cAP-ax</text>
+<text class="m" font-size="11" x="617" y="474">10.99.0.6</text>
+<text class="m" font-size="11" x="691" y="474">living room ceiling</text>
+<text class="m" font-size="11" x="408" y="495">ether1 to nexus ether3</text>
+<rect class="box" height="28" width="44" x="408" y="507"/>
+<rect class="port" height="16" width="15" x="414" y="512"/>
+<text font-size="9" text-anchor="middle" x="421" y="524">1</text>
+<rect class="f5" height="2" width="15" x="414" y="529"/>
+<rect class="idle" height="16" width="15" x="431" y="512"/>
+<text class="m" font-size="9" text-anchor="middle" x="438" y="524">2</text>
+<text class="b" font-size="13" x="24" y="576">axon</text>
+<text class="m" font-size="11" x="70" y="576">CRS310-8G+2S+IN</text>
+<text class="m" font-size="11" x="183" y="576">10.99.0.3</text>
+<text class="m" font-size="11" x="257" y="576">upstairs mini rack</text>
+<text class="m" font-size="11" x="24" y="597">sfp-sfpplus1 to nexus sfp-sfpplus2</text>
+<rect class="box" height="28" width="188" x="24" y="609"/>
+<rect class="port" height="16" width="15" x="30" y="614"/>
+<text font-size="9" text-anchor="middle" x="37" y="626">1</text>
+<rect class="f3" height="2" width="15" x="30" y="631"/>
+<rect class="port" height="16" width="15" x="47" y="614"/>
+<text font-size="9" text-anchor="middle" x="54" y="626">2</text>
+<rect class="f0" height="2" width="15" x="47" y="631"/>
+<rect class="port" height="16" width="15" x="64" y="614"/>
+<text font-size="9" text-anchor="middle" x="71" y="626">3</text>
+<rect class="f0" height="2" width="15" x="64" y="631"/>
+<rect class="port" height="16" width="15" x="81" y="614"/>
+<text font-size="9" text-anchor="middle" x="88" y="626">4</text>
+<rect class="f2" height="2" width="15" x="81" y="631"/>
+<rect class="port" height="16" width="15" x="98" y="614"/>
+<text font-size="9" text-anchor="middle" x="105" y="626">5</text>
+<rect class="f0" height="2" width="15" x="98" y="631"/>
+<rect class="idle" height="16" width="15" x="115" y="614"/>
+<text class="m" font-size="9" text-anchor="middle" x="122" y="626">6</text>
+<rect class="port" height="16" width="15" x="132" y="614"/>
+<text font-size="9" text-anchor="middle" x="139" y="626">7</text>
+<rect class="f0" height="2" width="15" x="132" y="631"/>
+<rect class="idle" height="16" width="15" x="149" y="614"/>
+<text class="m" font-size="9" text-anchor="middle" x="156" y="626">8</text>
+<rect class="port" height="16" width="15" x="174" y="614"/>
+<text font-size="9" text-anchor="middle" x="181" y="626">1</text>
+<rect class="f5" height="2" width="15" x="174" y="631"/>
+<rect class="idle" height="16" width="15" x="191" y="614"/>
+<text class="m" font-size="9" text-anchor="middle" x="198" y="626">2</text>
+<polyline class="wire" points="139,637 139,649 542,649"/>
+<text font-size="11" x="550" y="653">ether7</text>
+<text font-size="11" x="656" y="653">praxis</text>
+<text class="m" font-size="11" x="811" y="653">dhcp</text>
+<rect class="f0" height="8" width="8" x="893" y="645"/>
+<text font-size="11" x="905" y="653">10</text>
+<polyline class="wire" points="105,637 105,667 542,667"/>
+<text font-size="11" x="550" y="671">ether5</text>
+<text font-size="11" x="656" y="671">atropos</text>
+<text font-size="11" x="811" y="671">10.10.0.60</text>
+<rect class="f0" height="8" width="8" x="893" y="663"/>
+<text font-size="11" x="905" y="671">10</text>
+<polyline class="wire" points="88,637 88,685 542,685"/>
+<text font-size="11" x="550" y="689">ether4</text>
+<text class="m" font-size="11" x="656" y="689">malum dock</text>
+<rect class="f2" height="8" width="8" x="893" y="681"/>
+<text font-size="11" x="905" y="689">30</text>
+<polyline class="wire" points="71,637 71,703 542,703"/>
+<text font-size="11" x="550" y="707">ether3</text>
+<text font-size="11" x="656" y="707">clotho</text>
+<text font-size="11" x="811" y="707">10.10.0.61</text>
+<rect class="f0" height="8" width="8" x="893" y="699"/>
+<text font-size="11" x="905" y="707">10</text>
+<polyline class="wire" points="54,637 54,721 542,721"/>
+<text font-size="11" x="550" y="725">ether2</text>
+<text font-size="11" x="656" y="725">aero</text>
+<text font-size="11" x="811" y="725">10.10.0.40</text>
+<rect class="f0" height="8" width="8" x="893" y="717"/>
+<text font-size="11" x="905" y="725">10</text>
+<polyline class="wire" points="37,637 37,739 542,739"/>
+<text font-size="11" x="550" y="743">ether1</text>
+<text font-size="11" x="656" y="743">lachesis</text>
+<text font-size="11" x="811" y="743">10.40.0.62</text>
+<rect class="f3" height="8" width="8" x="893" y="735"/>
+<text font-size="11" x="905" y="743">40</text>
+<text class="b" font-size="13" x="24" y="800">VLANs</text>
+<text class="m" font-size="11" x="77" y="800">a filled square is untagged, an outlined one tagged</text>
+<rect class="f0" height="8" width="8" x="24" y="822"/>
+<text font-size="11" x="36" y="830">10</text>
+<text font-size="11" x="66" y="830">trusted</text>
+<text font-size="11" x="129" y="830">10.10.0.0/24</text>
+<text font-size="11" x="225" y="830">everything but mgmt</text>
+<rect class="f1" height="8" width="8" x="24" y="840"/>
+<text font-size="11" x="36" y="848">20</text>
+<text font-size="11" x="66" y="848">iot</text>
+<text font-size="11" x="129" y="848">10.20.0.0/24</text>
+<text font-size="11" x="225" y="848">the internet</text>
+<rect class="f2" height="8" width="8" x="24" y="858"/>
+<text font-size="11" x="36" y="866">30</text>
+<text font-size="11" x="66" y="866">guest</text>
+<text font-size="11" x="129" y="866">10.30.0.0/24</text>
+<text font-size="11" x="225" y="866">the internet, printer tcp 515 631 9100</text>
+<rect class="f3" height="8" width="8" x="24" y="876"/>
+<text font-size="11" x="36" y="884">40</text>
+<text font-size="11" x="66" y="884">vault</text>
+<text font-size="11" x="129" y="884">10.40.0.0/24</text>
+<text font-size="11" x="225" y="884">the internet</text>
+<rect class="f4" height="8" width="8" x="24" y="894"/>
+<text font-size="11" x="36" y="902">50</text>
+<text font-size="11" x="66" y="902">tenant</text>
+<text font-size="11" x="129" y="902">10.50.0.0/24</text>
+<text font-size="11" x="225" y="902">the internet</text>
+<rect class="f5" height="8" width="8" x="24" y="912"/>
+<text font-size="11" x="36" y="920">99</text>
+<text font-size="11" x="66" y="920">mgmt</text>
+<text font-size="11" x="129" y="920">10.99.0.0/24</text>
+<text font-size="11" x="225" y="920">only the router</text>
+<text class="b" font-size="13" x="524" y="800">Wi-Fi</text>
+<text class="m" font-size="11" x="577" y="800">1 MAC address kept off</text>
+<text font-size="11" x="524" y="830">Home</text>
+<rect class="f0" height="8" width="8" x="580" y="822"/>
+<text font-size="11" x="592" y="830">10</text>
+<text class="m" font-size="11" x="622" y="830">wpa2-wpa3</text>
+<text font-size="11" x="754" y="830">on zephyr, nimbus</text>
+<text font-size="11" x="524" y="848">Things</text>
+<rect class="f1" height="8" width="8" x="580" y="840"/>
+<text font-size="11" x="592" y="848">20</text>
+<text class="m" font-size="11" x="622" y="848">wpa2-wpa3</text>
+<text class="m" font-size="11" x="698" y="848">hidden</text>
+<text font-size="11" x="754" y="848">on zephyr, nimbus</text>
+<text font-size="11" x="524" y="866">Guests</text>
+<rect class="f2" height="8" width="8" x="580" y="858"/>
+<text font-size="11" x="592" y="866">30</text>
+<text class="m" font-size="11" x="622" y="866">wpa2-wpa3</text>
+<text font-size="11" x="754" y="866">on zephyr, nimbus</text>
+<text class="b" font-size="13" x="24" y="967">Hosts without a cable</text>
+<text font-size="11" x="24" y="997">aegis</text>
+<text font-size="11" x="100" y="997">100.64.0.1</text>
+<text class="m" font-size="11" x="189" y="997">tailnet</text>
+<text font-size="11" x="24" y="1015">charybdis</text>
+<text font-size="11" x="100" y="1015">10.50.0.11</text>
+<rect class="f4" height="8" width="8" x="189" y="1007"/>
+<text font-size="11" x="201" y="1015">50</text>
+<text class="m" font-size="11" x="252" y="1015">vm on leviathan</text>
+<text font-size="11" x="24" y="1033">chrysalis</text>
+<text class="m" font-size="11" x="100" y="1033">no address</text>
+<text font-size="11" x="24" y="1051">conduit</text>
+<text font-size="11" x="100" y="1051">100.64.0.5</text>
+<text class="m" font-size="11" x="189" y="1051">tailnet</text>
+<text font-size="11" x="383" y="997">daedalus</text>
+<text font-size="11" x="459" y="997">100.64.0.6</text>
+<text class="m" font-size="11" x="548" y="997">tailnet</text>
+<text font-size="11" x="383" y="1015">icarus</text>
+<text font-size="11" x="459" y="1015">100.64.0.7</text>
+<text class="m" font-size="11" x="548" y="1015">tailnet</text>
+<text font-size="11" x="383" y="1033">kasha</text>
+<text font-size="11" x="459" y="1033">100.64.0.9</text>
+<text class="m" font-size="11" x="548" y="1033">tailnet</text>
+<text font-size="11" x="383" y="1051">modus</text>
+<text font-size="11" x="459" y="1051">100.64.0.12</text>
+<text class="m" font-size="11" x="548" y="1051">tailnet</text>
+<text font-size="11" x="742" y="997">proteus</text>
+<text font-size="11" x="818" y="997">100.64.0.14</text>
+<text class="m" font-size="11" x="907" y="997">tailnet</text>
+<text font-size="11" x="742" y="1015">scylla</text>
+<text font-size="11" x="818" y="1015">10.50.0.10</text>
+<rect class="f4" height="8" width="8" x="907" y="1007"/>
+<text font-size="11" x="919" y="1015">50</text>
+<text class="m" font-size="11" x="970" y="1015">vm on leviathan</text>
+</svg>

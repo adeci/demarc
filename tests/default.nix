@@ -1,4 +1,8 @@
-{ pkgs, demarc }:
+{
+  pkgs,
+  demarc,
+  example,
+}:
 let
   inherit (pkgs) lib;
 
@@ -131,7 +135,13 @@ let
     ];
   };
 in
-lib.mapAttrs' (name: modules: lib.nameValuePair "site-${name}" (site name modules)) sites
+import ./routeros.nix { inherit pkgs demarc sites; }
+// import ./diagram.nix { inherit pkgs demarc sites; }
+# The template names the one system its check is for.
+// lib.optionalAttrs (pkgs.stdenv.hostPlatform.system == "x86_64-linux") {
+  simulation-example = example.checks.x86_64-linux.network;
+}
+// lib.mapAttrs' (name: modules: lib.nameValuePair "site-${name}" (site name modules)) sites
 // lib.mapAttrs' (
   name: failure:
   lib.nameValuePair "simulation-notices-a-router-that-${name}" (simulate {
@@ -144,6 +154,13 @@ lib.mapAttrs' (name: modules: lib.nameValuePair "site-${name}" (site name module
   })
 ) failures
 // {
+  # The template's machine, on the platform its hardware configuration would name.
+  example =
+    pkgs.writeText "demarc-example-firewall"
+      (example.nixosConfigurations.gate.extendModules {
+        modules = [ { nixpkgs.hostPlatform = pkgs.stdenv.hostPlatform.system; } ];
+      }).config.networking.nftables.tables.demarc.content;
+
   simulation-home = simulate { };
   simulation-small = simulate {
     site = demarc.evalSite sites.small;
@@ -153,6 +170,17 @@ lib.mapAttrs' (name: modules: lib.nameValuePair "site-${name}" (site name module
     diff -r ${./sites/home/router} ${rendered}
     touch $out
   '';
+
+  reference =
+    pkgs.runCommand "demarc-reference"
+      {
+        inherit (demarc) reference;
+        passAsFile = [ "reference" ];
+      }
+      ''
+        diff ${../docs/site.md} "$referencePath"
+        touch $out
+      '';
 
   firewall-home = firewall;
 

@@ -26,8 +26,7 @@ let
         ])
       ];
 
-  # The site the modules describe, every derived value included; throws when it has a problem.
-  evalSite =
+  evaluate =
     modules:
     let
       evalWith =
@@ -68,22 +67,39 @@ let
           lib.concatMapStringsSep ", " (path: fields.at (lib.splitString "." path)) rule.at
         }: ${rule.message}";
     in
-    lib.throwIf (unknown != [ ])
-      "${
-        fields.at [ (lib.head unknown) ]
-      }: there is no field ${lib.head unknown} here; ${fields.suggest (lib.head unknown) known}"
-      (
-        builtins.deepSeq site (
-          lib.throwIf (broken != [ ]) "the site has ${toString (lib.length broken)} problem${
-            lib.optionalString (lib.length broken > 1) "s"
-          }:\n${lib.concatMapStrings (rule: "  ${describe rule}\n") broken}" site
-        )
-      );
+    {
+      inherit (eval) options;
+      site =
+        lib.throwIf (unknown != [ ])
+          "${
+            fields.at [ (lib.head unknown) ]
+          }: there is no field ${lib.head unknown} here; ${fields.suggest (lib.head unknown) known}"
+          (
+            builtins.deepSeq site (
+              lib.throwIf (broken != [ ]) "the site has ${toString (lib.length broken)} problem${
+                lib.optionalString (lib.length broken > 1) "s"
+              }:\n${lib.concatMapStrings (rule: "  ${describe rule}\n") broken}" site
+            )
+          );
+    };
 in
 {
-  inherit evalSite net;
+  inherit net;
+
+  # The site the modules describe, every derived value included; throws when it has a problem.
+  evalSite = modules: (evaluate modules).site;
+
+  # Every field a site can have, as Markdown.
+  reference = import ./reference.nix { inherit lib; } (evaluate [ ]).options;
 
   # A VM test of { pkgs, site, modules }: the site's router, booted with the modules beside demarc's, an internet,
   # and every host plugged in; it passes when addresses, names, time and reach are as the site says.
   simulate = import ../simulation;
+
+  # RouterOS for the site's switches and access points, from { site, admin, exporter, country, hosturl, fetch }:
+  # { scripts.<appliance>, secrets.<appliance>, terraform }.
+  routeros = import ../routeros { inherit lib; };
+
+  # The site drawn, as an SVG document: every device, port and cable, the VLANs and the Wi-Fi networks.
+  diagram = import ../diagram { inherit lib; };
 }

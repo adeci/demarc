@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 438 323" width="438" height="323">
+<style>
+text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;fill:#1f2328}
+.b{font-weight:600}
+.m{fill:#656d76}
+rect,polyline{shape-rendering:crispEdges;fill:none;stroke-width:1}
+.box{stroke:#656d76}
+.port{stroke:#1f2328}
+.idle{stroke:#d0d7de}
+.wire{stroke:#8c959f}
+.f0{fill:#5182c1}.f1{fill:#b06f35}.f2{fill:#539156}.f3{fill:#9d6aa9}.f4{fill:#009494}.f5{fill:#b9645e}.f6{fill:#908126}.f7{fill:#7a76bf}
+.s0{stroke:#5182c1}.s1{stroke:#b06f35}.s2{stroke:#539156}.s3{stroke:#9d6aa9}.s4{stroke:#009494}.s5{stroke:#b9645e}.s6{stroke:#908126}.s7{stroke:#7a76bf}
+@media (prefers-color-scheme:dark){
+text{fill:#e6edf3}
+.m{fill:#9198a1}
+.box{stroke:#9198a1}
+.port{stroke:#e6edf3}
+.idle{stroke:#30363d}
+.wire{stroke:#656d76}
+.f0{fill:#74a7e8}.f1{fill:#d7935a}.f2{fill:#77b779}.f3{fill:#c38ecf}.f4{fill:#36baba}.f5{fill:#e18881}.f6{fill:#b5a64f}.f7{fill:#9d9be7}
+.s0{stroke:#74a7e8}.s1{stroke:#d7935a}.s2{stroke:#77b779}.s3{stroke:#c38ecf}.s4{stroke:#36baba}.s5{stroke:#e18881}.s6{stroke:#b5a64f}.s7{stroke:#9d9be7}
+}
+</style>
+<text class="b" font-size="13" x="24" y="37">gate</text>
+<text class="m" font-size="11" x="70" y="37">router</text>
+<rect class="box" height="28" width="64" x="24" y="49"/>
+<rect class="port" height="16" width="21" x="30" y="54"/>
+<text font-size="9" text-anchor="middle" x="40" y="66">lan</text>
+<rect class="f0" height="2" width="21" x="30" y="71"/>
+<rect class="port" height="16" width="21" x="61" y="54"/>
+<text font-size="9" text-anchor="middle" x="71" y="66">wan</text>
+<polyline class="wire" points="71,77 71,89 112,89"/>
+<text font-size="11" x="120" y="93">wan</text>
+<text class="m" font-size="11" x="150" y="93">enp1s0</text>
+<text font-size="11" x="206" y="93">uplink wan</text>
+<polyline class="wire" points="40,77 40,107 112,107"/>
+<text font-size="11" x="120" y="111">lan</text>
+<text class="m" font-size="11" x="150" y="111">enp2s0</text>
+<rect class="f0" height="8" width="8" x="288" y="103"/>
+<text font-size="11" x="300" y="111">home</text>
+<text class="b" font-size="13" x="24" y="168">VLANs</text>
+<text class="m" font-size="11" x="77" y="168">a filled square is untagged, an outlined one tagged</text>
+<rect class="f0" height="8" width="8" x="24" y="190"/>
+<text font-size="11" x="36" y="198">home</text>
+<text font-size="11" x="79" y="198">192.168.1.0/24</text>
+<text font-size="11" x="188" y="198">the internet</text>
+<text class="b" font-size="13" x="24" y="245">Hosts without a cable</text>
+<text font-size="11" x="24" y="275">nas</text>
+<text font-size="11" x="87" y="275">192.168.1.10</text>
+<rect class="f0" height="8" width="8" x="183" y="267"/>
+<text font-size="11" x="195" y="275">home</text>
+<text font-size="11" x="24" y="293">printer</text>
+<text font-size="11" x="87" y="293">192.168.1.20</text>
+<rect class="f0" height="8" width="8" x="183" y="285"/>
+<text font-size="11" x="195" y="293">home</text>
+</svg>

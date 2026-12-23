@@ -17,11 +17,21 @@
 
       nixosModules.default = ./nixos;
 
+      templates.default = {
+        path = ./example;
+        description = "A NixOS router and its network, described once and booted in VMs";
+      };
+
       checks = forSystems (
         system:
         import ./tests {
           pkgs = nixpkgs.legacyPackages.${system};
           demarc = self.lib;
+          # The template as someone who took it has it.
+          example = (import ./example/flake.nix).outputs {
+            inherit nixpkgs;
+            demarc = self;
+          };
         }
       );
 
