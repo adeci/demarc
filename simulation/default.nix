@@ -165,12 +165,16 @@ pkgs.testers.runNixOSTest {
         builtins.toJSON (
           builtins.toJSON {
             inherit
-              site
               links
               provider
               internet
               broken
               ;
+            # Only what the driver reads: a site may hold fields of its own that are not data.
+            site = {
+              inherit (site) lan machines tailnet;
+              router = { inherit (site.router) machine; };
+            };
             uplink = uplink.interface;
             ssh = lib.optionals openssh.enable openssh.ports;
             tailscale = if tailscale.enable then tailscale.interfaceName else null;

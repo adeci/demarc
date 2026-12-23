@@ -153,7 +153,12 @@ in
 
     system.checks = lib.optional config.demarc.router.checkFirewall (
       pkgs.buildPackages.callPackage ./firewall-check.nix {
-        inherit site;
+        # Only what the check reads: a site may hold fields of its own that are not data.
+        site = {
+          lan = { inherit (site.lan) vlans hosts; };
+          router = { inherit (site.router) uplinks; };
+          tailnet = { inherit (site.tailnet) cidr; };
+        };
         inherit (config.networking) hostName;
         table = config.networking.nftables.tables.demarc.content;
         ssh = lib.optionals openssh.enable openssh.ports;
