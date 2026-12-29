@@ -1,0 +1,24 @@
+name: checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v32
+      # The firewall check makes network namespaces as the build user, which Ubuntu's AppArmor refuses by default.
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Every check that boots no VM
+        shell: bash
+        run: |
+          nix eval --raw .#checks.x86_64-linux --apply '
+            checks:
+            builtins.concatStringsSep "\n" (
+              builtins.filter (name: builtins.match "simulation-.*" name == null) (builtins.attrNames checks)
+            )
+          ' | sed 's|^|.#checks.x86_64-linux.|' | xargs nix build --no-link -L
