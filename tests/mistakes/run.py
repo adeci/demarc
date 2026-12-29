@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes each mistake in mistakes.json to the home site and checks how the site is rejected.
+"""Makes each mistake in mistakes.json to the test site it names and checks how the site is rejected.
 
 A mistake passes when evaluation fails with a message that names where the mistake is, as a path and
 as file:line of a line that is about it, and that contains the words a person needs to fix it.
@@ -63,7 +63,7 @@ with tempfile.TemporaryDirectory() as tmp:
         work.mkdir()
         for name, text in mistake["files"].items():
             (work / name).write_text(text)
-        outcome = nix("eval.nix", "--arg", "dir", str(work))
+        outcome = nix("eval.nix", "--arg", "dir", str(work), "--argstr", "site", mistake["site"])
         message = outcome.stderr
         want = expected[mistake["id"]]
         result = {

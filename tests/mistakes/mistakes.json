@@ -590,5 +590,108 @@
       "enp6s0",
       "eth1"
     ]
+  },
+  {
+    "id": "routeros-router-no-uplink",
+    "site": "tagged",
+    "description": "Emptied the uplinks of a MikroTik that routes the site.",
+    "path": "router.uplinks",
+    "op": "set",
+    "value": {},
+    "expectLocation": "router.uplinks",
+    "expectWords": [
+      "gate",
+      "uplink"
+    ]
+  },
+  {
+    "id": "routeros-router-not-the-gateway",
+    "site": "tagged",
+    "description": "Gave the MikroTik router an address beside its network's gateway, as a switch would have.",
+    "path": "appliances.gate.lan.ip",
+    "op": "set",
+    "value": "10.10.0.2",
+    "expectLocation": "appliances.gate.lan.ip",
+    "expectWords": [
+      "10.10.0.2",
+      "gateway",
+      "10.10.0.1"
+    ]
+  },
+  {
+    "id": "routeros-router-management-port",
+    "site": "tagged",
+    "description": "Kept a management port on the MikroTik that routes the site.",
+    "path": "appliances.gate.managementPort",
+    "op": "set",
+    "value": "ether5",
+    "expectLocation": "appliances.gate.managementPort",
+    "expectWords": [
+      "gate",
+      "admin"
+    ]
+  },
+  {
+    "id": "routeros-router-no-admin-network",
+    "site": "tagged",
+    "description": "Left no admin network to manage the MikroTik router from.",
+    "path": "lan.vlans.home.admin",
+    "op": "set",
+    "value": false,
+    "expectLocation": "lan.vlans",
+    "expectWords": [
+      "gate",
+      "admin"
+    ]
+  },
+  {
+    "id": "routeros-router-tailnet",
+    "site": "tagged",
+    "description": "Asked a MikroTik router to route the tailnet to home.",
+    "path": "lan.vlans.home.tailnet",
+    "op": "set",
+    "value": true,
+    "expectLocation": "lan.vlans.home.tailnet",
+    "expectWords": [
+      "gate",
+      "RouterOS",
+      "tailnet"
+    ]
+  },
+  {
+    "id": "routeros-router-wifi-off-the-bridge",
+    "site": "tagged",
+    "description": "Took guest off the router's bridge and left the Guest SSID on its radios.",
+    "path": "appliances.gate.vlans",
+    "op": "set",
+    "value": [
+      "home",
+      "things"
+    ],
+    "expectLocation": "appliances.gate.wifi",
+    "expectWords": [
+      "guest",
+      "appliances.gate.vlans"
+    ]
+  },
+  {
+    "id": "routeros-router-trunk-without-id",
+    "site": "tagged",
+    "description": "Wrote things's addresses out in place of its VLAN id while the router's trunk still carries it tagged.",
+    "path": "lan.vlans.things",
+    "op": "set",
+    "value": {
+      "cidr": "10.20.0.0/24",
+      "interface": "bridge-things",
+      "reaches": {
+        "wan": true
+      }
+    },
+    "expectLocation": "appliances.gate.ports.ether2",
+    "expectWords": [
+      "ether2",
+      "things",
+      "id"
+    ]
   }
 ]

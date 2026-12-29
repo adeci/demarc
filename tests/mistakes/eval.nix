@@ -1,8 +1,11 @@
-{ lib, dir }:
+{
+  lib,
+  dir,
+  site,
+}:
 builtins.isAttrs (
-  (import ../../lib { inherit lib; }).evalSite [
-    (dir + "/lan.nix")
-    (dir + "/machines.nix")
-    ../sites/home/fleet.nix
-  ]
+  (import ../../lib { inherit lib; }).evalSite (
+    map (file: dir + "/${file}") (lib.attrNames (builtins.readDir dir))
+    ++ lib.optional (site == "home") ../sites/home/fleet.nix
+  )
 )

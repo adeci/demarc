@@ -1,9 +1,12 @@
-# The home site with each mistake made, as the files a person would have written.
+# A test site with each mistake made, as the files a person would have written.
 { lib }:
 let
-  written = {
-    "lan.nix" = import ../sites/home/lan.nix;
-    "machines.nix" = import ../sites/home/machines.nix;
+  sites = {
+    home = {
+      "lan.nix" = import ../sites/home/lan.nix;
+      "machines.nix" = import ../sites/home/machines.nix;
+    };
+    tagged."site.nix" = import ../sites/tagged/site.nix;
   };
 
   setAt =
@@ -26,6 +29,7 @@ let
   make =
     mistake:
     let
+      written = sites.${mistake.site or "home"};
       path = lib.splitString "." mistake.path;
       depth =
         file:
@@ -34,7 +38,9 @@ let
             lib.range 0 (lib.length path)
           )
         );
-      file = if depth "machines.nix" > depth "lan.nix" then "machines.nix" else "lan.nix";
+      file = lib.foldl' (best: file: if depth file > depth best then file else best) (lib.head (
+        lib.attrNames written
+      )) (lib.attrNames written);
     in
     written
     // {
@@ -49,5 +55,6 @@ let
 in
 map (mistake: {
   inherit (mistake) id;
+  site = mistake.site or "home";
   files = lib.mapAttrs (_: text) (make mistake);
 }) (lib.importJSON ./mistakes.json)
