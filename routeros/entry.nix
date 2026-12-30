@@ -14,8 +14,8 @@
 #   }
 #
 #   menu    The RouterOS menu, as its command line names it.
-#   key     The entry's name as a Terraform resource, which a reference to the entry goes by. null leaves the entry
-#           to the script: Terraform does not manage it.
+#   key     The entry's name as a Terraform resource, which a reference to the entry goes by; terraform.nix spells
+#           it as Terraform takes a name. null leaves the entry to the script: Terraform does not manage it.
 #   find    null for an entry a blank device lacks, which the script adds. Otherwise the device has it already and
 #           the script sets it: find lists the values its row is found by, and is [ ] in a menu without rows.
 #   values  Its settings, named and typed as terraform-provider-routeros takes them; script.nix turns each into

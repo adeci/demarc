@@ -24,6 +24,56 @@ let
     name: settings: demarc.routeros (settings // { site = demarc.evalSite sites.${name}; })
   ) settings;
 
+  # The tagged site with names Terraform takes no part of as they are: an SSID with spaces, whose secret is named
+  # after it, a secret in a directory, and an access point whose name starts with a digit.
+  awkward = demarc.routeros {
+    site = demarc.evalSite (
+      sites.tagged
+      ++ [
+        {
+          wifi.home.ssid = lib.mkForce "My Home WiFi";
+          appliances."1st-floor" = {
+            model = "cAP-ax";
+            location = "first floor";
+            lan = {
+              ip = "10.10.0.2";
+              vlan = "home";
+            };
+            managementPort = "ether1";
+            wifi = [ "guest" ];
+          };
+          appliances.gate.ports.ether2 = {
+            trunk = lib.mkForce false;
+            tagged = [ "guest" ];
+            cable = "1st-floor:ether1";
+          };
+        }
+      ]
+    );
+    admin = {
+      user = "admin";
+      secret = "routeros/admin";
+    };
+    fetch = [ "read-secret" ];
+  };
+
+  # The tagged site with two things Terraform would know by one name, each of which must be refused.
+  refused =
+    lib.mapAttrs
+      (
+        _: module:
+        demarc.routeros {
+          site = demarc.evalSite (sites.tagged ++ [ module ]);
+          fetch = [ "read-secret" ];
+        }
+      )
+      {
+        "two secrets spelled alike" = {
+          wifi.home.secret = "wifi/home";
+          wifi.guest.secret = "wifi home";
+        };
+      };
+
   # A file each: the scripts, the Terraform JSON and the secrets each script expects. regenerate.sh rewrites
   # sites/<name>/routeros from them.
   rendered =
@@ -69,6 +119,23 @@ lib.mapAttrs' (
         touch $out
       '';
 
+  # A site that would give two things one name in Terraform still has its scripts, and no Terraform with one of the
+  # two missing.
+  routeros-refused = pkgs.runCommand "demarc-routeros-refused" { } (
+    lib.concatStrings (
+      lib.mapAttrsToList (
+        name: routeros:
+        builtins.deepSeq routeros.scripts (
+          lib.optionalString (builtins.tryEval (builtins.deepSeq routeros.terraform null)).success ''
+            echo "the site with ${name} has Terraform all the same"
+            exit 1
+          ''
+        )
+      ) refused
+    )
+    + "touch $out"
+  );
+
   # What the provider's own schema says of each site's Terraform JSON, offline.
   routeros-tofu =
     pkgs.runCommand "demarc-routeros-tofu"
@@ -88,7 +155,7 @@ lib.mapAttrs' (
                 external.source = "hashicorp/external";
               };
             }
-          ) routeros
+          ) (routeros // { inherit awkward; })
         );
         passAsFile = [ "config" ];
       }

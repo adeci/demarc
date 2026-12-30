@@ -48,8 +48,32 @@ let
     "/user group" = "routeros_system_user_group";
   };
 
+  # A name as Terraform takes one: letters, digits, underscores and hyphens, starting with a letter or an underscore.
+  # The site's names are free: an SSID has spaces, a secret a directory, an appliance a digit in front.
+  terraformName =
+    name:
+    let
+      spelled = lib.stringAsChars (
+        character: if builtins.match "[A-Za-z0-9_-]" character == null then "_" else character
+      ) name;
+    in
+    if builtins.match "[A-Za-z_].*" spelled == null then "_${spelled}" else spelled;
+
+  # The things by their Terraform names, each found with nameOf; an error when two names come to the same.
+  byTerraformName =
+    what: nameOf: things:
+    lib.mapAttrs (
+      name: same:
+      let
+        names = lib.unique (map nameOf same);
+      in
+      lib.throwIf (lib.length names > 1) "demarc.lib.routeros: the ${what} ${
+        lib.concatMapStringsSep " and " (name: ''"${name}"'') names
+      } would both be ${name} in Terraform; rename one" (lib.head same)
+    ) (lib.groupBy (thing: terraformName (nameOf thing)) things);
+
   # Where Terraform has a secret from: data.external.<secret>, which runs the fetch command.
-  fetchedSecret = name: "\${sensitive(data.external.${name}.result.secret)}";
+  fetchedSecret = name: "\${sensitive(data.external.${terraformName name}.result.secret)}";
   fetchedSecrets = lib.unique (
     lib.concatMap (
       appliance:
@@ -67,7 +91,7 @@ let
     else if !builtins.isAttrs value then
       value
     else if value ? reference then
-      "\${${resourceType.${value.reference.menu}}.${value.reference.key}.name}"
+      "\${${resourceType.${value.reference.menu}}.${terraformName value.reference.key}.name}"
     else if value ? secret then
       value.terraform or (fetchedSecret value.secret)
     else
@@ -83,35 +107,34 @@ let
       map (entry: { inherit appliance entry; }) (lib.filter (entry: entry.key != null) entries)
     ) entriesOf
   );
-  providerOf = appliance: "routeros.${appliance}";
+  providerOf = appliance: "routeros.${terraformName appliance}";
   resourceOf =
     { appliance, entry }:
-    lib.nameValuePair entry.key (
-      lib.filterAttrs (_: value: value != null) (terraformValue entry.values)
-      // {
-        provider = providerOf appliance;
-      }
-    );
+    lib.filterAttrs (_: value: value != null) (terraformValue entry.values)
+    // {
+      provider = providerOf appliance;
+    };
 in
 {
-  provider.routeros = lib.mapAttrsToList (name: _: {
-    alias = name;
+  provider.routeros = lib.mapAttrsToList (alias: name: {
+    inherit alias;
     hosturl = hosturl name;
     username = admin.user;
     password = fetchedSecret admin.secret;
     insecure = true;
-  }) site.appliances;
+  }) (byTerraformName "appliances" (name: name) (lib.attrNames site.appliances));
 
   resource =
-    lib.mapAttrs (_: same: lib.listToAttrs (map resourceOf same)) (
-      lib.groupBy (item: resourceType.${item.entry.menu}) managed
-    )
+    lib.mapAttrs (
+      type: same:
+      lib.mapAttrs (_: resourceOf) (byTerraformName "${type} entries" (item: item.entry.key) same)
+    ) (lib.groupBy (item: resourceType.${item.entry.menu}) managed)
     // lib.optionalAttrs (site.router.appliance != null) {
       # Terraform adds rules in no particular order; this puts the router's firewall in the script's.
-      routeros_move_items.${site.router.appliance} = {
+      routeros_move_items.${terraformName site.router.appliance} = {
         provider = providerOf site.router.appliance;
         resource_path = "/ip/firewall/filter";
-        sequence = map (entry: "\${routeros_ip_firewall_filter.${entry.key}.id}") (
+        sequence = map (entry: "\${routeros_ip_firewall_filter.${terraformName entry.key}.id}") (
           lib.filter (entry: entry.menu == "/ip firewall filter") entriesOf.${site.router.appliance}
         );
       };
@@ -137,13 +160,14 @@ in
   import = map (
     { appliance, entry }:
     {
-      to = "routeros_wifi.${entry.key}";
+      to = "routeros_wifi.${terraformName entry.key}";
       id = entry.values.name;
       provider = providerOf appliance;
     }
   ) (lib.filter ({ entry, ... }: entry.menu == "/interface wifi" && entry.find != null) managed);
 
-  data.external = lib.genAttrs fetchedSecrets (name: {
-    program = fetch ++ [ name ];
-  });
+  # The fetch command is given the secret's own name, whatever Terraform calls it.
+  data.external = lib.mapAttrs (_: secret: { program = fetch ++ [ secret ]; }) (
+    byTerraformName "secrets" (secret: secret) fetchedSecrets
+  );
 }
