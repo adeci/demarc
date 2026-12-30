@@ -14,8 +14,9 @@ let
   ];
   names = lib.attrNames site.appliances;
 
+  # Not admin, so that each script adds the account and closes the one a blank device has.
   admin = {
-    user = "admin";
+    user = "alex";
     secret = "routeros-admin";
   };
   routeros = demarc.routeros {

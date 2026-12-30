@@ -42,6 +42,8 @@ def problems(script: str) -> list[str]:
     if len(script.encode()) >= LIMIT:
         found.append(f"is {len(script.encode())} bytes; RouterOS runs no script of 64 KiB or more")
     guarded, made, commands, waits = set(), {}, [], False
+    # A blank device has one account, with full rights and no password.
+    users = {"admin": {"group": '"full"'}}
     for number, line in enumerate(script.splitlines(), 1):
         if not line or line.startswith("#"):
             continue
@@ -70,6 +72,12 @@ def problems(script: str) -> list[str]:
         name = text(arguments["name"]) if verb == "add" and "name" in arguments else key and text(row)
         if name and key in (None, "name", "default-name"):
             made.setdefault((PROFILES.get(menu, "interface" if menu.startswith("/interface") else menu), name), number)
+        if menu == "/user":
+            user = users.setdefault(name, {}) if verb == "add" else users.get(name)
+            if user is None:
+                found.append(f"line {number}: sets the user {name}, which a blank device does not have")
+            else:
+                user.update(arguments)
         for setting in ("password", "passphrase", "security.passphrase"):
             if not arguments.get(setting, "$").startswith("$"):
                 found.append(f"line {number}: the value of {setting} is in the script")
@@ -80,6 +88,10 @@ def problems(script: str) -> list[str]:
             for name in text(value).split(","):
                 if made.get((kind, name), 0) > number:
                     found.append(f"line {number}: uses {name} before line {made[kind, name]} makes it")
+
+    found += [f"leaves the user {name} without a password" for name, user in users.items() if "password" not in user]
+    if not any(user.get("group") == '"full"' and user.get("disabled") != "yes" for user in users.values()):
+        found.append("leaves no user with full rights enabled, so no one can administer it")
 
     found += routing(commands) if any(menu == "/ip address" for _, menu, _, _ in commands) else managed(commands)
 
@@ -146,11 +158,24 @@ def replaced(old: str, new: str):
     return lambda script: script.replace(old, new, 1) if old in script else None
 
 
+def rewritten(pattern: str, new: str):
+    """The first match of pattern in a line, replaced."""
+
+    def mutate(script: str) -> str | None:
+        broken = re.sub(pattern, new, script, count=1, flags=re.MULTILINE)
+        return None if broken == script else broken
+
+    return mutate
+
+
 # How a script can break, each with what the check must say about it.
 MUTATIONS = {
     "grows past 64 KiB": ("64 KiB", lambda script: script + ("#" * 99 + "\n") * 700),
     "leaves a quote open": ("not a command", replaced('identity set name="', 'identity set name=""')),
     "holds a password": ("is in the script", replaced('password=$"', 'password="')),
+    "leaves admin open": ("admin without a password", rewritten(r"^(/user set .*) password=\S+", r"\1")),
+    "sets a user it never adds": ("does not have", rewritten(r"^/user add (.*) (name=\S+)", r"/user set [find \2] \1")),
+    "adds a user without rights": ("no user with full rights", replaced('add group="full"', 'add group="read"')),
     "skips a check": ("before checking it is set", lambda script: re.sub(r"(?m)^:if .*\n", "", script, count=1)),
     "does not wait": ("before waiting", lambda script: re.sub(r"(?m)^\{ :local waited.*\n", "", script)),
     "adds the DHCP client late": ("before the DHCP client", moved(r"^/ip dhcp-client add dhcp", r"^/ip neighbor")),

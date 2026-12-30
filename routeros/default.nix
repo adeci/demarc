@@ -5,7 +5,8 @@
 {
   # The site, as demarc.lib.evalSite returns it.
   site,
-  # The account the scripts set a password on and Terraform logs in with, and the secret holding its password.
+  # The account Terraform logs in with, and the secret holding its password. The scripts give admin, the one account
+  # of a blank device, that password; under another name they add the account with full rights and disable admin.
   admin ? {
     user = "admin";
     secret = "routeros-admin";

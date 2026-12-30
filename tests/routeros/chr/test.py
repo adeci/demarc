@@ -26,7 +26,8 @@ def expected(end: dict) -> tuple[str, str | None, dict | None]:
 router.start()
 router.wait_for_unit("kea-dhcp4-server.service")
 chrs = [chr_boot(name, appliance["script"], appliance["nics"]) for name, appliance in plan["appliances"].items()]
-ssh = f"sshpass -p {plan['password']} ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null {plan['user']}@"
+login = "ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o NumberOfPasswordPrompts=1"
+ssh = f"sshpass -p {plan['password']} {login} {plan['user']}@"
 
 try:
     with subtest("each appliance runs its script to the end and the router manages it at its address"):
@@ -36,6 +37,9 @@ try:
                 file.write(chr_run(name, "/export"))
             address = site["appliances"][name]["lan"]["ip"]
             router.wait_until_succeeds(f"{ssh}{address} :put ok", timeout=120)
+            # The account a blank device has, which the site's stands in for, lets no one in.
+            for password in (plan["password"], ""):
+                router.fail(f"sshpass -p '{password}' {login} -o ConnectTimeout=10 admin@{address} :put ok")
 
     with subtest("every port, and every Wi-Fi network, gives a DHCP client the address the site says"):
         commands = []

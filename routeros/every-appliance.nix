@@ -28,6 +28,29 @@ let
       )
     else
       managementVlan.cidr;
+  # A blank device has one account: admin, with full rights and no password. A site that names its account otherwise
+  # has it added, and admin disabled under the same password, so that no account is left without one.
+  adminAccount =
+    if admin.user == "admin" then
+      [
+        (setEntry "/user" null [ "name" ] {
+          name = "admin";
+          password = secretNamed admin.secret;
+        })
+      ]
+    else
+      [
+        (addEntry "/user" null {
+          name = admin.user;
+          group = "full";
+          password = secretNamed admin.secret;
+        })
+        (setEntry "/user" null [ "name" ] {
+          name = "admin";
+          password = secretNamed admin.secret;
+          disabled = true;
+        })
+      ];
   clientIdOption = addEntry "/ip dhcp-client option" null {
     name = "clientid_name";
     code = 61;
@@ -45,14 +68,9 @@ in
 lib.throwIf (!isRouter && appliance.managementPort == null)
   "demarc.lib.routeros: ${name} has no managementPort; an appliance managed through its bridge is not supported yet"
   (
-    [
-      (setEntry "/system identity" name [ ] { inherit name; })
-      # Management first. Terraform logs in through the account and the DHCP client, so it leaves them alone.
-      (setEntry "/user" null [ "name" ] {
-        name = admin.user;
-        password = secretNamed admin.secret;
-      })
-    ]
+    [ (setEntry "/system identity" name [ ] { inherit name; }) ]
+    # Management first. Terraform logs in through the account and the DHCP client, so it leaves them alone.
+    ++ adminAccount
     ++ lib.optionals (!isRouter) [
       clientIdOption
       (addEntry "/ip dhcp-client" null {

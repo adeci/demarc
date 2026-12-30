@@ -2,7 +2,8 @@
 :if ([:len $"routeros-admin"] = 0) do={ :error "core: the variable routeros-admin is not set" }
 { :local waited 0; :while (([:len [/interface ethernet find]] < 18)) do={ :if ($waited = 60) do={ :error "core: its interfaces did not appear" }; :delay 1s; :set waited ($waited + 1) } }
 /system identity set name="core"
-/user set [find name="admin"] password=$"routeros-admin"
+/user add group="full" name="alex" password=$"routeros-admin"
+/user set [find name="admin"] disabled=yes password=$"routeros-admin"
 /ip service set [find name="ssh"] address="192.168.88.0/24,192.168.89.0/24" port=22
 /ip service set [find name="api"] address="192.168.88.0/24,192.168.89.0/24" port=8728
 /system clock set time-zone-autodetect=no

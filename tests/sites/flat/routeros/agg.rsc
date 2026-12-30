@@ -2,7 +2,8 @@
 :if ([:len $"routeros-admin"] = 0) do={ :error "agg: the variable routeros-admin is not set" }
 { :local waited 0; :while (([:len [/interface ethernet find]] < 33)) do={ :if ($waited = 60) do={ :error "agg: its interfaces did not appear" }; :delay 1s; :set waited ($waited + 1) } }
 /system identity set name="agg"
-/user set [find name="admin"] password=$"routeros-admin"
+/user add group="full" name="alex" password=$"routeros-admin"
+/user set [find name="admin"] disabled=yes password=$"routeros-admin"
 /ip dhcp-client option add code=61 name="clientid_name" value="0x00616767"
 /ip dhcp-client add dhcp-options="hostname,clientid_name" disabled=no interface="ether1"
 /ip service set [find name="ssh"] address="192.168.88.0/24" port=22

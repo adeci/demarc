@@ -6,7 +6,8 @@
 let
   inherit (pkgs) lib;
 
-  # The home site with everything a fleet can add beside it; the others with only what Terraform needs.
+  # The home site with everything a fleet can add beside it, the flat site with an account that is not admin, and
+  # the tagged site with only what Terraform needs.
   settings = {
     home = {
       exporter = {
@@ -17,7 +18,13 @@ let
       country = "United States";
       fetch = [ "read-secret" ];
     };
-    flat.fetch = [ "read-secret" ];
+    flat = {
+      admin = {
+        user = "alex";
+        secret = "routeros-admin";
+      };
+      fetch = [ "read-secret" ];
+    };
     tagged.fetch = [ "read-secret" ];
   };
   routeros = lib.mapAttrs (
