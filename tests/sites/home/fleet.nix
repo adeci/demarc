@@ -1,6 +1,18 @@
-# What this fleet records about each machine beyond its network, the way a site adds fields of its own.
+# What this fleet records beyond its network, the way a site adds fields of its own.
 { lib, ... }:
 {
+  options.lan.vlans = lib.mkOption {
+    type = lib.types.attrsOf (
+      lib.types.submodule {
+        options.ownDevices = lib.mkOption {
+          type = lib.types.bool;
+          default = true;
+          description = "Whether its devices are the household's own; this fleet's monitoring leaves the others alone.";
+        };
+      }
+    );
+  };
+
   options.machines = lib.mkOption {
     type = lib.types.attrsOf (
       lib.types.submodule {

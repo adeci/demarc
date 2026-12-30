@@ -866,7 +866,6 @@
         "id": null,
         "interface": "bridge1",
         "ntp": true,
-        "ownDevices": true,
         "reaches": {
           "everythingBut": null,
           "hosts": {},
@@ -890,7 +889,6 @@
         "id": null,
         "interface": "br-mgmt",
         "ntp": false,
-        "ownDevices": true,
         "reaches": {
           "everythingBut": null,
           "hosts": {},

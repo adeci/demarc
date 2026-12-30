@@ -53,7 +53,6 @@ This file is written by `tests/regenerate.sh` from the schema in `site/`.
 - `lan.vlans.<name>.id` (null or integer between 1 and 4094 (both inclusive); `null` unless written): Its 802.1Q tag; null for a network that is never tagged.
 - `lan.vlans.<name>.interface` (string; unless written, `vlan<id>`, or the bridge `br-<name>` when a router port also carries it untagged): The router interface holding its gateway.
 - `lan.vlans.<name>.ntp` (boolean; unless written, on where appliances sit, which take their time from the router): Whether the router serves time to it.
-- `lan.vlans.<name>.ownDevices` (boolean; `true` unless written): Whether its devices are the household's own. Off for guests and tenants: the router publishes none of the names they ask for.
 - `lan.vlans.<name>.reaches.everythingBut` (null or (list of VLAN name); `null` unless written): The VLANs its clients do not reach, when they reach everything else through the router: the internet, the tailnet and every other VLAN. Null when they reach only what wan and hosts say.
 - `lan.vlans.<name>.reaches.hosts`: The LAN hosts on other VLANs its clients reach, by host name.
 - `lan.vlans.<name>.reaches.hosts.<name>.tcp` (list of integer between 1 and 65535 (both inclusive); `[ ]` unless written): The TCP ports its clients reach on the host.

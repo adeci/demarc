@@ -53,11 +53,6 @@ let
           default = false;
           description = "Whether the router advertises it to the tailnet as a subnet route.";
         };
-        ownDevices = mkOption {
-          type = types.bool;
-          default = true;
-          description = "Whether its devices are the household's own. Off for guests and tenants: the router publishes none of the names they ask for.";
-        };
         admin = mkOption {
           type = types.bool;
           default = false;

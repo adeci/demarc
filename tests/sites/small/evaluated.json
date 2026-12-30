@@ -43,7 +43,6 @@
         "id": null,
         "interface": "br-home",
         "ntp": false,
-        "ownDevices": true,
         "reaches": {
           "everythingBut": null,
           "hosts": {},

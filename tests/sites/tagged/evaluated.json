@@ -156,7 +156,6 @@
         "id": 30,
         "interface": "vlan30",
         "ntp": false,
-        "ownDevices": true,
         "reaches": {
           "everythingBut": null,
           "hosts": {
@@ -189,7 +188,6 @@
         "id": 10,
         "interface": "vlan10",
         "ntp": true,
-        "ownDevices": true,
         "reaches": {
           "everythingBut": [],
           "hosts": {},
@@ -215,7 +213,6 @@
         "id": 20,
         "interface": "vlan20",
         "ntp": false,
-        "ownDevices": true,
         "reaches": {
           "everythingBut": null,
           "hosts": {},
