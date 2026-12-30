@@ -301,25 +301,25 @@
       }
     },
     "routeros_ip_dns_record": {
-      "gate_gate_home_arpa": {
+      "gate_host_gate": {
         "address": "10.10.0.1",
         "name": "gate.home.arpa",
         "provider": "routeros.gate",
         "type": "A"
       },
-      "gate_nas_home_arpa": {
+      "gate_host_nas": {
         "address": "10.10.0.10",
         "name": "nas.home.arpa",
         "provider": "routeros.gate",
         "type": "A"
       },
-      "gate_printer_home_arpa": {
+      "gate_host_printer": {
         "address": "10.20.0.20",
         "name": "printer.home.arpa",
         "provider": "routeros.gate",
         "type": "A"
       },
-      "gate_wiki_example_org": {
+      "gate_name_wiki": {
         "address": "10.10.0.10",
         "provider": "routeros.gate",
         "regexp": "^wiki\\.example\\.org$",

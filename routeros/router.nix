@@ -44,13 +44,6 @@ let
   reservedHosts = lib.filterAttrs (
     host: settings: host != name && (settings.mac != null || settings.clientId != null)
   ) hosts;
-  # The address of each name the site adds to the domain's own.
-  extraNames = lib.mapAttrs' (
-    _: record:
-    lib.nameValuePair record.host (
-      if record.lan != null then hosts.${record.lan}.ip else site.machines.${record.tailnet}.tailnet
-    )
-  ) site.lan.dns;
 in
 map (gatewayInterface name) (lib.filter (vlan: vlanId vlan == null) vlanNames)
 ++ map (
@@ -98,21 +91,23 @@ map (gatewayInterface name) (lib.filter (vlan: vlanId vlan == null) vlanNames)
 # one and other names in the domain go upstream.
 ++ lib.mapAttrsToList (
   host: settings:
-  addEntry "/ip dns static" "${name}_${keyPart host}_${keyPart domain}" {
+  addEntry "/ip dns static" "${name}_host_${keyPart host}" {
     name = "${host}.${domain}";
     type = if settings.publishDns then "A" else "NXDOMAIN";
     address = if settings.publishDns then settings.ip else null;
   }
 ) hosts
-# By a pattern, which unlike a name answers no reverse lookups.
+# The site's other names, by a pattern, which unlike a name answers no reverse lookups. Their keys start otherwise
+# than the hosts', as one of them can be a host's name in the domain.
 ++ lib.mapAttrsToList (
-  host: address:
-  addEntry "/ip dns static" "${name}_${keyPart host}" {
-    regexp = "^${lib.escapeRegex host}$";
+  dnsName: record:
+  addEntry "/ip dns static" "${name}_name_${keyPart dnsName}" {
+    regexp = "^${lib.escapeRegex record.host}$";
     type = "A";
-    inherit address;
+    address =
+      if record.lan != null then hosts.${record.lan}.ip else site.machines.${record.tailnet}.tailnet;
   }
-) extraNames
+) site.lan.dns
 ++ lib.optional (lib.any (vlan: vlan.ntp) (lib.attrValues vlans)) (
   setEntry "/system ntp server" name [ ] { enabled = true; }
 )

@@ -64,6 +64,29 @@ let
     fetch = [ "read-secret" ];
   };
 
+  # The tagged site with two entries of a menu that used to share a key, of which Terraform kept one: a rule to a
+  # host called wan beside the rule to the internet, and a name of the site's that a host has in the domain already.
+  namesakes = demarc.routeros {
+    site = demarc.evalSite (
+      sites.tagged
+      ++ [
+        {
+          devices.wan.lan = {
+            ip = "10.10.0.30";
+            mac = "52:54:00:20:00:03";
+            vlan = "home";
+          };
+          lan.vlans.things.reaches.hosts.wan.tcp = [ 80 ];
+          lan.dns.nas = {
+            host = "nas.home.arpa";
+            lan = "nas";
+          };
+        }
+      ]
+    );
+    fetch = [ "read-secret" ];
+  };
+
   # The tagged site with two things Terraform would know by one name, each of which must be refused.
   refused =
     lib.mapAttrs
@@ -78,6 +101,18 @@ let
         "two secrets spelled alike" = {
           wifi.home.secret = "wifi/home";
           wifi.guest.secret = "wifi home";
+        };
+        "two hosts spelled alike" = {
+          devices.tv-den.lan = {
+            ip = "10.10.0.31";
+            mac = "52:54:00:20:00:04";
+            vlan = "home";
+          };
+          devices.tv_den.lan = {
+            ip = "10.10.0.32";
+            mac = "52:54:00:20:00:05";
+            vlan = "home";
+          };
         };
       };
 
@@ -126,6 +161,32 @@ lib.mapAttrs' (
         touch $out
       '';
 
+  # Every static DNS entry and firewall rule the script adds is a resource of its own in the Terraform.
+  routeros-namesakes =
+    pkgs.runCommand "demarc-routeros-namesakes"
+      {
+        script = namesakes.scripts.gate;
+        resources = builtins.toJSON namesakes.terraform.resource;
+        passAsFile = [
+          "script"
+          "resources"
+        ];
+        nativeBuildInputs = [ pkgs.jq ];
+      }
+      ''
+        agree() {
+          added=$(grep -c "^$1 add " "$scriptPath")
+          managed=$(jq ".$2 | length" "$resourcesPath")
+          if [ "$added" != "$managed" ]; then
+            echo "the script adds $added entries to $1, of which Terraform manages $managed"
+            exit 1
+          fi
+        }
+        agree "/ip dns static" routeros_ip_dns_record
+        agree "/ip firewall filter" routeros_ip_firewall_filter
+        touch $out
+      '';
+
   # A site that would give two things one name in Terraform still has its scripts, and no Terraform with one of the
   # two missing.
   routeros-refused = pkgs.runCommand "demarc-routeros-refused" { } (
@@ -162,7 +223,7 @@ lib.mapAttrs' (
                 external.source = "hashicorp/external";
               };
             }
-          ) (routeros // { inherit awkward; })
+          ) (routeros // { inherit awkward namesakes; })
         );
         passAsFile = [ "config" ];
       }

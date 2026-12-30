@@ -573,79 +573,79 @@
       }
     },
     "routeros_ip_dns_record": {
-      "core_agg_lan": {
+      "core_host_agg": {
         "address": "192.168.88.245",
         "name": "agg.lan",
         "provider": "routeros.core",
         "type": "A"
       },
-      "core_core_lan": {
+      "core_host_core": {
         "address": "192.168.88.1",
         "name": "core.lan",
         "provider": "routeros.core",
         "type": "A"
       },
-      "core_hv1_aux_lan": {
-        "address": "192.168.88.142",
-        "name": "hv1-aux.lan",
-        "provider": "routeros.core",
-        "type": "A"
-      },
-      "core_hv1_bmc_lan": {
-        "address": "192.168.88.248",
-        "name": "hv1-bmc.lan",
-        "provider": "routeros.core",
-        "type": "A"
-      },
-      "core_hv1_lan": {
+      "core_host_hv1": {
         "address": "192.168.88.242",
         "name": "hv1.lan",
         "provider": "routeros.core",
         "type": "A"
       },
-      "core_hv2_aux_lan": {
-        "address": "192.168.88.230",
-        "name": "hv2-aux.lan",
+      "core_host_hv1_aux": {
+        "address": "192.168.88.142",
+        "name": "hv1-aux.lan",
         "provider": "routeros.core",
         "type": "A"
       },
-      "core_hv2_bmc_lan": {
-        "address": "192.168.88.244",
-        "name": "hv2-bmc.lan",
+      "core_host_hv1_bmc": {
+        "address": "192.168.88.248",
+        "name": "hv1-bmc.lan",
         "provider": "routeros.core",
         "type": "A"
       },
-      "core_hv2_lan": {
+      "core_host_hv2": {
         "address": "192.168.88.227",
         "name": "hv2.lan",
         "provider": "routeros.core",
         "type": "A"
       },
-      "core_node3_bmc_lan": {
-        "address": "192.168.88.182",
-        "name": "node3-bmc.lan",
+      "core_host_hv2_aux": {
+        "address": "192.168.88.230",
+        "name": "hv2-aux.lan",
         "provider": "routeros.core",
         "type": "A"
       },
-      "core_node3_lan": {
+      "core_host_hv2_bmc": {
+        "address": "192.168.88.244",
+        "name": "hv2-bmc.lan",
+        "provider": "routeros.core",
+        "type": "A"
+      },
+      "core_host_node3": {
         "address": "192.168.88.82",
         "name": "node3.lan",
         "provider": "routeros.core",
         "type": "A"
       },
-      "core_node4_lan": {
+      "core_host_node3_bmc": {
+        "address": "192.168.88.182",
+        "name": "node3-bmc.lan",
+        "provider": "routeros.core",
+        "type": "A"
+      },
+      "core_host_node4": {
         "address": "192.168.88.81",
         "name": "node4.lan",
         "provider": "routeros.core",
         "type": "A"
       },
-      "core_pdu1_lan": {
+      "core_host_pdu1": {
         "address": "192.168.88.246",
         "name": "pdu1.lan",
         "provider": "routeros.core",
         "type": "A"
       },
-      "core_pdu2_lan": {
+      "core_host_pdu2": {
         "address": "192.168.88.247",
         "name": "pdu2.lan",
         "provider": "routeros.core",

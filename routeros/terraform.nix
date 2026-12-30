@@ -59,17 +59,15 @@ let
     in
     if builtins.match "[A-Za-z_].*" spelled == null then "_${spelled}" else spelled;
 
-  # The things by their Terraform names, each found with nameOf; an error when two names come to the same.
+  # The things by their Terraform names, each found with nameOf. Terraform keeps one thing under a name, so two under
+  # one are an error, which shows each with shown.
   byTerraformName =
-    what: nameOf: things:
+    what: nameOf: shown: things:
     lib.mapAttrs (
       name: same:
-      let
-        names = lib.unique (map nameOf same);
-      in
-      lib.throwIf (lib.length names > 1) "demarc.lib.routeros: the ${what} ${
-        lib.concatMapStringsSep " and " (name: ''"${name}"'') names
-      } would both be ${name} in Terraform; rename one" (lib.head same)
+      lib.throwIf (lib.length same > 1) "demarc.lib.routeros: the ${what} ${
+        lib.concatMapStringsSep " and " shown same
+      } would both be ${name} in Terraform; rename one of them in the site" (lib.head same)
     ) (lib.groupBy (thing: terraformName (nameOf thing)) things);
 
   # Where Terraform has a secret from: data.external.<secret>, which runs the fetch command.
@@ -122,12 +120,16 @@ in
     username = admin.user;
     password = fetchedSecret admin.secret;
     insecure = true;
-  }) (byTerraformName "appliances" (name: name) (lib.attrNames site.appliances));
+  }) (byTerraformName "appliances" lib.id builtins.toJSON (lib.attrNames site.appliances));
 
   resource =
     lib.mapAttrs (
       type: same:
-      lib.mapAttrs (_: resourceOf) (byTerraformName "${type} entries" (item: item.entry.key) same)
+      lib.mapAttrs (_: resourceOf) (
+        byTerraformName "${type} entries" (item: item.entry.key) (
+          item: "${item.entry.key} ${builtins.toJSON (resourceOf item)}"
+        ) same
+      )
     ) (lib.groupBy (item: resourceType.${item.entry.menu}) managed)
     // lib.optionalAttrs (site.router.appliance != null) {
       # Terraform adds rules in no particular order; this puts the router's firewall in the script's.
@@ -168,6 +170,6 @@ in
 
   # The fetch command is given the secret's own name, whatever Terraform calls it.
   data.external = lib.mapAttrs (_: secret: { program = fetch ++ [ secret ]; }) (
-    byTerraformName "secrets" (secret: secret) fetchedSecrets
+    byTerraformName "secrets" lib.id builtins.toJSON fetchedSecrets
   );
 }
