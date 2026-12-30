@@ -35,9 +35,9 @@ let
       // arguments
     );
 
-  # The tagged site's router with its script changed from one thing to another.
+  # The tagged site's router with its script changed from one thing to another, and the problem that must report.
   breaks =
-    name: from: to:
+    name: from: to: noticed:
     let
       script =
         (demarc.routeros { site = standIn.site (demarc.evalSite [ ../../sites/tagged/site.nix ]); })
@@ -46,7 +46,7 @@ let
     assert lib.hasInfix from script;
     simulate ../../sites/tagged/site.nix {
       name = "demarc-routeros-${name}";
-      broken = true;
+      broken = noticed;
       script = lib.replaceStrings [ from ] [ to ] script;
     };
 in
@@ -63,9 +63,11 @@ in
   tagged = simulate ../../sites/tagged/site.nix { };
   drops-a-reservation = breaks "drops-a-reservation" ''
     /ip dhcp-server lease add address="10.10.0.10" client-id="01:02:03:04:05:06:07" comment="nas" mac-address="52:54:00:20:00:01" server="home"
-  '' "";
-  widens-a-pinhole = breaks "widens-a-pinhole" ''dst-port="631"'' ''dst-port="631-632"'';
+  '' "" "nas gets its address: should give 10.10.0.10";
+  widens-a-pinhole =
+    breaks "widens-a-pinhole" ''dst-port="631"'' ''dst-port="631-632"''
+      "guest reaches printer on tcp 632: should not, but did";
   forgets-nat = breaks "forgets-nat" ''
     /ip firewall nat add action="masquerade" chain="srcnat" comment="postrouting_masquerade" out-interface-list="wan"
-  '' "";
+  '' "" "guest reaches the internet from the router's address: should, but did not";
 }

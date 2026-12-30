@@ -302,8 +302,9 @@ if len(wans) > 1:
         turns(f"{space} reaches the internet from {wan} again once its gateway answers", wan)
 
 if facts["broken"]:
-    assert problems, "the router does not do what the site says, and nothing here noticed"
-    print(f"noticed: {problems[0]}")
+    noticed = [problem for problem in problems if facts["broken"] in problem]
+    assert noticed, f"the router is broken, and {facts['broken']!r} is not among what was noticed:\n" + "\n".join(problems)
+    print(f"noticed: {noticed[0]}")
 else:
     assert not problems, "\n".join(problems)
     print(f"{len(checked)} checks as the site says")

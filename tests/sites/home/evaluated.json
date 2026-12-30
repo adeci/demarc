@@ -1,181 +1,129 @@
 {
   "appliances": {
-    "axon": {
-      "defaultVlan": "trusted",
+    "ap1": {
+      "defaultVlan": null,
       "lan": {
-        "clientId": "00:61:78:6f:6e",
-        "ip": "10.99.0.3",
+        "clientId": "00:61:70:31",
+        "ip": "10.99.0.5",
         "vlan": "mgmt"
       },
-      "location": "upstairs mini rack",
-      "managementPort": "sfp-sfpplus1",
-      "model": "CRS310-8G+2S+IN",
+      "location": "landing",
+      "managementPort": "ether1",
+      "model": "cAP-ax",
       "ports": {
         "ether1": {
-          "cable": "lachesis",
-          "carries": {
-            "tagged": [],
-            "untagged": "vault"
-          },
-          "label": "lachesis",
-          "poe": null,
-          "tagged": [],
-          "trunk": false,
-          "vlan": "vault"
-        },
-        "ether2": {
-          "cable": "aero",
-          "carries": {
-            "tagged": [],
-            "untagged": "trusted"
-          },
-          "label": "aero",
-          "poe": null,
-          "tagged": [],
-          "trunk": false,
-          "vlan": "trusted"
-        },
-        "ether3": {
-          "cable": "clotho",
-          "carries": {
-            "tagged": [],
-            "untagged": "trusted"
-          },
-          "label": "clotho",
-          "poe": null,
-          "tagged": [],
-          "trunk": false,
-          "vlan": "trusted"
-        },
-        "ether4": {
-          "cable": null,
-          "carries": {
-            "tagged": [],
-            "untagged": "guest"
-          },
-          "label": "malum dock",
-          "poe": null,
-          "tagged": [],
-          "trunk": false,
-          "vlan": "guest"
-        },
-        "ether5": {
-          "cable": "atropos",
-          "carries": {
-            "tagged": [],
-            "untagged": "trusted"
-          },
-          "label": "atropos",
-          "poe": null,
-          "tagged": [],
-          "trunk": false,
-          "vlan": "trusted"
-        },
-        "ether6": {
-          "cable": null,
-          "carries": {
-            "tagged": [],
-            "untagged": "trusted"
-          },
-          "label": null,
-          "poe": null,
-          "tagged": [],
-          "trunk": false,
-          "vlan": "trusted"
-        },
-        "ether7": {
-          "cable": "praxis",
-          "carries": {
-            "tagged": [],
-            "untagged": "trusted"
-          },
-          "label": "praxis",
-          "poe": null,
-          "tagged": [],
-          "trunk": false,
-          "vlan": "trusted"
-        },
-        "ether8": {
-          "cable": null,
-          "carries": {
-            "tagged": [],
-            "untagged": "trusted"
-          },
-          "label": null,
-          "poe": null,
-          "tagged": [],
-          "trunk": false,
-          "vlan": "trusted"
-        },
-        "sfp-sfpplus1": {
           "cable": null,
           "carries": {
             "tagged": [
               "guest",
               "iot",
-              "trusted",
-              "vault"
+              "trusted"
             ],
             "untagged": "mgmt"
           },
-          "label": "nexus sfp-sfpplus2",
+          "label": "sw1 ether2",
           "poe": null,
           "tagged": [],
-          "trunk": true,
-          "vlan": "trusted"
+          "trunk": false,
+          "vlan": null
         },
-        "sfp-sfpplus2": {
+        "ether2": {
           "cable": null,
           "carries": {
             "tagged": [],
-            "untagged": "trusted"
+            "untagged": null
           },
           "label": null,
           "poe": null,
           "tagged": [],
           "trunk": false,
-          "vlan": "trusted"
+          "vlan": null
         }
       },
-      "vlans": [
-        "trusted",
-        "iot",
+      "vlans": [],
+      "wifi": [
+        "main",
         "guest",
-        "vault",
-        "mgmt"
-      ],
-      "wifi": null
+        "iot"
+      ]
     },
-    "nexus": {
+    "ap2": {
+      "defaultVlan": null,
+      "lan": {
+        "clientId": "00:61:70:32",
+        "ip": "10.99.0.6",
+        "vlan": "mgmt"
+      },
+      "location": "lounge ceiling",
+      "managementPort": "ether1",
+      "model": "cAP-ax",
+      "ports": {
+        "ether1": {
+          "cable": null,
+          "carries": {
+            "tagged": [
+              "guest",
+              "iot",
+              "trusted"
+            ],
+            "untagged": "mgmt"
+          },
+          "label": "sw1 ether3",
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": null
+        },
+        "ether2": {
+          "cable": null,
+          "carries": {
+            "tagged": [],
+            "untagged": null
+          },
+          "label": null,
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": null
+        }
+      },
+      "vlans": [],
+      "wifi": [
+        "main",
+        "guest",
+        "iot"
+      ]
+    },
+    "sw1": {
       "defaultVlan": "trusted",
       "lan": {
-        "clientId": "00:6e:65:78:75:73",
+        "clientId": "00:73:77:31",
         "ip": "10.99.0.2",
         "vlan": "mgmt"
       },
-      "location": "main rack",
+      "location": "rack",
       "managementPort": "ether1",
       "model": "CRS328-24P-4S+RM",
       "ports": {
         "ether1": {
-          "cable": "janus:eth5",
+          "cable": "edge:eth5",
           "carries": {
             "tagged": [],
             "untagged": "mgmt"
           },
-          "label": "janus eth5",
+          "label": "edge eth5",
           "poe": null,
           "tagged": [],
           "trunk": false,
           "vlan": "trusted"
         },
         "ether10": {
-          "cable": "leviathan-idrac",
+          "cable": "hv-bmc",
           "carries": {
             "tagged": [],
             "untagged": "trusted"
           },
-          "label": "leviathan-idrac",
+          "label": "hv-bmc",
           "poe": null,
           "tagged": [],
           "trunk": false,
@@ -266,12 +214,12 @@
           "vlan": "trusted"
         },
         "ether18": {
-          "cable": "bramble",
+          "cable": "mini",
           "carries": {
             "tagged": [],
             "untagged": "trusted"
           },
-          "label": "bramble",
+          "label": "mini",
           "poe": null,
           "tagged": [],
           "trunk": false,
@@ -290,7 +238,7 @@
           "vlan": "trusted"
         },
         "ether2": {
-          "cable": "zephyr:ether1",
+          "cable": "ap1:ether1",
           "carries": {
             "tagged": [
               "guest",
@@ -299,7 +247,7 @@
             ],
             "untagged": "mgmt"
           },
-          "label": "zephyr ether1",
+          "label": "ap1 ether1",
           "poe": "auto-on",
           "tagged": [
             "trusted",
@@ -370,7 +318,7 @@
           "vlan": "trusted"
         },
         "ether3": {
-          "cable": "nimbus:ether1",
+          "cable": "ap2:ether1",
           "carries": {
             "tagged": [
               "guest",
@@ -379,7 +327,7 @@
             ],
             "untagged": "mgmt"
           },
-          "label": "nimbus ether1",
+          "label": "ap2 ether1",
           "poe": "auto-on",
           "tagged": [
             "trusted",
@@ -390,12 +338,12 @@
           "vlan": "mgmt"
         },
         "ether4": {
-          "cable": "kat-laptop",
+          "cable": "laptop2",
           "carries": {
             "tagged": [],
             "untagged": "trusted"
           },
-          "label": "kat-laptop",
+          "label": "laptop2",
           "poe": null,
           "tagged": [],
           "trunk": false,
@@ -414,12 +362,12 @@
           "vlan": "trusted"
         },
         "ether6": {
-          "cable": "sequoia",
+          "cable": "nas",
           "carries": {
             "tagged": [],
             "untagged": "trusted"
           },
-          "label": "sequoia",
+          "label": "nas",
           "poe": null,
           "tagged": [],
           "trunk": false,
@@ -462,7 +410,7 @@
           "vlan": "trusted"
         },
         "sfp-sfpplus1": {
-          "cable": "janus:sfpPlus2",
+          "cable": "edge:sfpPlus2",
           "carries": {
             "tagged": [
               "guest",
@@ -474,14 +422,14 @@
             ],
             "untagged": null
           },
-          "label": "janus sfpPlus2",
+          "label": "edge sfpPlus2",
           "poe": null,
           "tagged": [],
           "trunk": true,
           "vlan": "trusted"
         },
         "sfp-sfpplus2": {
-          "cable": "axon:sfp-sfpplus1",
+          "cable": "sw2:sfp-sfpplus1",
           "carries": {
             "tagged": [
               "guest",
@@ -491,7 +439,7 @@
             ],
             "untagged": "mgmt"
           },
-          "label": "axon sfp-sfpplus1",
+          "label": "sw2 sfp-sfpplus1",
           "poe": null,
           "tagged": [
             "trusted",
@@ -503,24 +451,24 @@
           "vlan": "mgmt"
         },
         "sfp-sfpplus3": {
-          "cable": "leviathan:eno12399np0",
+          "cable": "hv:eno12399np0",
           "carries": {
             "tagged": [],
             "untagged": "trusted"
           },
-          "label": "leviathan eno12399np0",
+          "label": "hv eno12399np0",
           "poe": null,
           "tagged": [],
           "trunk": false,
           "vlan": "trusted"
         },
         "sfp-sfpplus4": {
-          "cable": "leviathan:eno12409np1",
+          "cable": "hv:eno12409np1",
           "carries": {
             "tagged": [],
             "untagged": "tenant"
           },
-          "label": "leviathan eno12409np1",
+          "label": "hv eno12409np1",
           "poe": null,
           "tagged": [],
           "trunk": false,
@@ -537,103 +485,155 @@
       ],
       "wifi": null
     },
-    "nimbus": {
-      "defaultVlan": null,
+    "sw2": {
+      "defaultVlan": "trusted",
       "lan": {
-        "clientId": "00:6e:69:6d:62:75:73",
-        "ip": "10.99.0.6",
+        "clientId": "00:73:77:32",
+        "ip": "10.99.0.3",
         "vlan": "mgmt"
       },
-      "location": "living room ceiling",
-      "managementPort": "ether1",
-      "model": "cAP-ax",
+      "location": "office",
+      "managementPort": "sfp-sfpplus1",
+      "model": "CRS310-8G+2S+IN",
       "ports": {
         "ether1": {
-          "cable": null,
+          "cable": "node3",
           "carries": {
-            "tagged": [
-              "guest",
-              "iot",
-              "trusted"
-            ],
-            "untagged": "mgmt"
+            "tagged": [],
+            "untagged": "vault"
           },
-          "label": "nexus ether3",
+          "label": "node3",
           "poe": null,
           "tagged": [],
           "trunk": false,
-          "vlan": null
+          "vlan": "vault"
         },
         "ether2": {
+          "cable": "desktop",
+          "carries": {
+            "tagged": [],
+            "untagged": "trusted"
+          },
+          "label": "desktop",
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "trusted"
+        },
+        "ether3": {
+          "cable": "node2",
+          "carries": {
+            "tagged": [],
+            "untagged": "trusted"
+          },
+          "label": "node2",
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "trusted"
+        },
+        "ether4": {
           "cable": null,
           "carries": {
             "tagged": [],
-            "untagged": null
+            "untagged": "guest"
+          },
+          "label": "desk dock",
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "guest"
+        },
+        "ether5": {
+          "cable": "node1",
+          "carries": {
+            "tagged": [],
+            "untagged": "trusted"
+          },
+          "label": "node1",
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "trusted"
+        },
+        "ether6": {
+          "cable": null,
+          "carries": {
+            "tagged": [],
+            "untagged": "trusted"
           },
           "label": null,
           "poe": null,
           "tagged": [],
           "trunk": false,
-          "vlan": null
-        }
-      },
-      "vlans": [],
-      "wifi": [
-        "main",
-        "guest",
-        "iot"
-      ]
-    },
-    "zephyr": {
-      "defaultVlan": null,
-      "lan": {
-        "clientId": "00:7a:65:70:68:79:72",
-        "ip": "10.99.0.5",
-        "vlan": "mgmt"
-      },
-      "location": "upstairs",
-      "managementPort": "ether1",
-      "model": "cAP-ax",
-      "ports": {
-        "ether1": {
-          "cable": null,
+          "vlan": "trusted"
+        },
+        "ether7": {
+          "cable": "laptop",
           "carries": {
-            "tagged": [
-              "guest",
-              "iot",
-              "trusted"
-            ],
-            "untagged": "mgmt"
+            "tagged": [],
+            "untagged": "trusted"
           },
-          "label": "nexus ether2",
+          "label": "laptop",
           "poe": null,
           "tagged": [],
           "trunk": false,
-          "vlan": null
+          "vlan": "trusted"
         },
-        "ether2": {
+        "ether8": {
           "cable": null,
           "carries": {
             "tagged": [],
-            "untagged": null
+            "untagged": "trusted"
           },
           "label": null,
           "poe": null,
           "tagged": [],
           "trunk": false,
-          "vlan": null
+          "vlan": "trusted"
+        },
+        "sfp-sfpplus1": {
+          "cable": null,
+          "carries": {
+            "tagged": [
+              "guest",
+              "iot",
+              "trusted",
+              "vault"
+            ],
+            "untagged": "mgmt"
+          },
+          "label": "sw1 sfp-sfpplus2",
+          "poe": null,
+          "tagged": [],
+          "trunk": true,
+          "vlan": "trusted"
+        },
+        "sfp-sfpplus2": {
+          "cable": null,
+          "carries": {
+            "tagged": [],
+            "untagged": "trusted"
+          },
+          "label": null,
+          "poe": null,
+          "tagged": [],
+          "trunk": false,
+          "vlan": "trusted"
         }
       },
-      "vlans": [],
-      "wifi": [
-        "main",
+      "vlans": [
+        "trusted",
+        "iot",
         "guest",
-        "iot"
-      ]
+        "vault",
+        "mgmt"
+      ],
+      "wifi": null
     }
   },
   "devices": {
-    "aero": {
+    "desktop": {
       "lan": {
         "ip": "10.10.0.40",
         "mac": "52:54:00:00:00:07",
@@ -641,7 +641,7 @@
         "vlan": "trusted"
       }
     },
-    "kat-laptop": {
+    "laptop2": {
       "lan": {
         "ip": "10.10.0.41",
         "mac": "52:54:00:00:00:08",
@@ -661,213 +661,206 @@
   "lan": {
     "cables": [
       {
-        "appliance": "axon",
+        "appliance": "sw1",
         "port": "ether1",
-        "to": "lachesis",
-        "toPort": null
-      },
-      {
-        "appliance": "axon",
-        "port": "ether2",
-        "to": "aero",
-        "toPort": null
-      },
-      {
-        "appliance": "axon",
-        "port": "ether3",
-        "to": "clotho",
-        "toPort": null
-      },
-      {
-        "appliance": "axon",
-        "port": "ether5",
-        "to": "atropos",
-        "toPort": null
-      },
-      {
-        "appliance": "axon",
-        "port": "ether7",
-        "to": "praxis",
-        "toPort": null
-      },
-      {
-        "appliance": "nexus",
-        "port": "ether1",
-        "to": "janus",
+        "to": "edge",
         "toPort": "eth5"
       },
       {
-        "appliance": "nexus",
+        "appliance": "sw1",
         "port": "ether10",
-        "to": "leviathan-idrac",
+        "to": "hv-bmc",
         "toPort": null
       },
       {
-        "appliance": "nexus",
+        "appliance": "sw1",
         "port": "ether18",
-        "to": "bramble",
+        "to": "mini",
         "toPort": null
       },
       {
-        "appliance": "nexus",
+        "appliance": "sw1",
         "port": "ether2",
-        "to": "zephyr",
+        "to": "ap1",
         "toPort": "ether1"
       },
       {
-        "appliance": "nexus",
+        "appliance": "sw1",
         "port": "ether3",
-        "to": "nimbus",
+        "to": "ap2",
         "toPort": "ether1"
       },
       {
-        "appliance": "nexus",
+        "appliance": "sw1",
         "port": "ether4",
-        "to": "kat-laptop",
+        "to": "laptop2",
         "toPort": null
       },
       {
-        "appliance": "nexus",
+        "appliance": "sw1",
         "port": "ether6",
-        "to": "sequoia",
+        "to": "nas",
         "toPort": null
       },
       {
-        "appliance": "nexus",
+        "appliance": "sw1",
         "port": "ether9",
         "to": "printer",
         "toPort": null
       },
       {
-        "appliance": "nexus",
+        "appliance": "sw1",
         "port": "sfp-sfpplus1",
-        "to": "janus",
+        "to": "edge",
         "toPort": "sfpPlus2"
       },
       {
-        "appliance": "nexus",
+        "appliance": "sw1",
         "port": "sfp-sfpplus2",
-        "to": "axon",
+        "to": "sw2",
         "toPort": "sfp-sfpplus1"
       },
       {
-        "appliance": "nexus",
+        "appliance": "sw1",
         "port": "sfp-sfpplus3",
-        "to": "leviathan",
+        "to": "hv",
         "toPort": "eno12399np0"
       },
       {
-        "appliance": "nexus",
+        "appliance": "sw1",
         "port": "sfp-sfpplus4",
-        "to": "leviathan",
+        "to": "hv",
         "toPort": "eno12409np1"
+      },
+      {
+        "appliance": "sw2",
+        "port": "ether1",
+        "to": "node3",
+        "toPort": null
+      },
+      {
+        "appliance": "sw2",
+        "port": "ether2",
+        "to": "desktop",
+        "toPort": null
+      },
+      {
+        "appliance": "sw2",
+        "port": "ether3",
+        "to": "node2",
+        "toPort": null
+      },
+      {
+        "appliance": "sw2",
+        "port": "ether5",
+        "to": "node1",
+        "toPort": null
+      },
+      {
+        "appliance": "sw2",
+        "port": "ether7",
+        "to": "laptop",
+        "toPort": null
       }
     ],
     "dns": {
-      "atlas": {
-        "host": "atlas.example.org",
+      "auth": {
+        "host": "auth.example.org",
         "lan": null,
-        "tailnet": "sequoia"
+        "tailnet": "node3"
       },
-      "mandate": {
-        "host": "mandate.example.org",
+      "cloud": {
+        "host": "cloud.example.org",
+        "lan": "nas",
+        "tailnet": "nas"
+      },
+      "forum": {
+        "host": "forum.example.org",
         "lan": null,
-        "tailnet": "lachesis"
+        "tailnet": "nas"
       },
       "paperless": {
         "host": "paperless.example.org",
-        "lan": "sequoia",
+        "lan": "nas",
         "tailnet": null
       },
-      "raidho": {
-        "host": "raidho.example.org",
-        "lan": "sequoia",
-        "tailnet": "sequoia"
-      },
-      "underclass": {
-        "host": "underclass.example.org",
+      "wiki": {
+        "host": "wiki.example.org",
         "lan": null,
-        "tailnet": "sequoia"
+        "tailnet": "nas"
       }
     },
     "domain": "lan",
     "hosts": {
-      "aero": {
+      "ap1": {
+        "clientId": "00:61:70:31",
+        "ip": "10.99.0.5",
+        "mac": null,
+        "publishDns": true,
+        "vlan": "mgmt"
+      },
+      "ap2": {
+        "clientId": "00:61:70:32",
+        "ip": "10.99.0.6",
+        "mac": null,
+        "publishDns": true,
+        "vlan": "mgmt"
+      },
+      "desktop": {
         "clientId": null,
         "ip": "10.10.0.40",
         "mac": "52:54:00:00:00:07",
         "publishDns": true,
         "vlan": "trusted"
       },
-      "atropos": {
-        "clientId": "ff:00:00:00:00:00:02:00:00:ab:11:00:00:00:00:00:00:00:01",
-        "ip": "10.10.0.60",
-        "mac": "52:54:00:00:00:01",
-        "publishDns": true,
-        "vlan": "trusted"
-      },
-      "axon": {
-        "clientId": "00:61:78:6f:6e",
-        "ip": "10.99.0.3",
-        "mac": null,
-        "publishDns": true,
-        "vlan": "mgmt"
-      },
-      "charybdis": {
-        "clientId": null,
-        "ip": "10.50.0.11",
-        "mac": "02:00:00:32:00:0b",
-        "publishDns": true,
-        "vlan": "tenant"
-      },
-      "clotho": {
-        "clientId": "ff:00:00:00:00:00:02:00:00:ab:11:00:00:00:00:00:00:00:02",
-        "ip": "10.10.0.61",
-        "mac": "52:54:00:00:00:02",
-        "publishDns": true,
-        "vlan": "trusted"
-      },
-      "kat-laptop": {
-        "clientId": null,
-        "ip": "10.10.0.41",
-        "mac": "52:54:00:00:00:08",
-        "publishDns": true,
-        "vlan": "trusted"
-      },
-      "lachesis": {
-        "clientId": "ff:00:00:00:00:00:02:00:00:ab:11:00:00:00:00:00:00:00:03",
-        "ip": "10.40.0.62",
-        "mac": "52:54:00:00:00:03",
-        "publishDns": true,
-        "vlan": "vault"
-      },
-      "leviathan": {
+      "hv": {
         "clientId": null,
         "ip": "10.10.0.20",
         "mac": "52:54:00:00:00:04",
         "publishDns": true,
         "vlan": "trusted"
       },
-      "leviathan-idrac": {
+      "hv-bmc": {
         "clientId": null,
         "ip": "10.10.0.21",
         "mac": "52:54:00:00:00:05",
         "publishDns": true,
         "vlan": "trusted"
       },
-      "nexus": {
-        "clientId": "00:6e:65:78:75:73",
-        "ip": "10.99.0.2",
-        "mac": null,
+      "laptop2": {
+        "clientId": null,
+        "ip": "10.10.0.41",
+        "mac": "52:54:00:00:00:08",
         "publishDns": true,
-        "vlan": "mgmt"
+        "vlan": "trusted"
       },
-      "nimbus": {
-        "clientId": "00:6e:69:6d:62:75:73",
-        "ip": "10.99.0.6",
-        "mac": null,
+      "nas": {
+        "clientId": null,
+        "ip": "10.10.0.10",
+        "mac": "52:54:00:00:00:06",
         "publishDns": true,
-        "vlan": "mgmt"
+        "vlan": "trusted"
+      },
+      "node1": {
+        "clientId": "ff:00:00:00:00:00:02:00:00:ab:11:00:00:00:00:00:00:00:01",
+        "ip": "10.10.0.60",
+        "mac": "52:54:00:00:00:01",
+        "publishDns": true,
+        "vlan": "trusted"
+      },
+      "node2": {
+        "clientId": "ff:00:00:00:00:00:02:00:00:ab:11:00:00:00:00:00:00:00:02",
+        "ip": "10.10.0.61",
+        "mac": "52:54:00:00:00:02",
+        "publishDns": true,
+        "vlan": "trusted"
+      },
+      "node3": {
+        "clientId": "ff:00:00:00:00:00:02:00:00:ab:11:00:00:00:00:00:00:00:03",
+        "ip": "10.40.0.62",
+        "mac": "52:54:00:00:00:03",
+        "publishDns": true,
+        "vlan": "vault"
       },
       "printer": {
         "clientId": null,
@@ -876,26 +869,33 @@
         "publishDns": false,
         "vlan": "trusted"
       },
-      "scylla": {
+      "sw1": {
+        "clientId": "00:73:77:31",
+        "ip": "10.99.0.2",
+        "mac": null,
+        "publishDns": true,
+        "vlan": "mgmt"
+      },
+      "sw2": {
+        "clientId": "00:73:77:32",
+        "ip": "10.99.0.3",
+        "mac": null,
+        "publishDns": true,
+        "vlan": "mgmt"
+      },
+      "vm1": {
         "clientId": null,
         "ip": "10.50.0.10",
         "mac": "02:00:00:32:00:0a",
         "publishDns": true,
         "vlan": "tenant"
       },
-      "sequoia": {
+      "vm2": {
         "clientId": null,
-        "ip": "10.10.0.10",
-        "mac": "52:54:00:00:00:06",
+        "ip": "10.50.0.11",
+        "mac": "02:00:00:32:00:0b",
         "publishDns": true,
-        "vlan": "trusted"
-      },
-      "zephyr": {
-        "clientId": "00:7a:65:70:68:79:72",
-        "ip": "10.99.0.5",
-        "mac": null,
-        "publishDns": true,
-        "vlan": "mgmt"
+        "vlan": "tenant"
       }
     },
     "vlans": {
@@ -1061,87 +1061,7 @@
     }
   },
   "machines": {
-    "aegis": {
-      "class": "nixos",
-      "lan": null,
-      "tags": [
-        "fleet",
-        "wifi-preload",
-        "portable"
-      ],
-      "tailnet": "100.64.0.1"
-    },
-    "atropos": {
-      "class": "nixos",
-      "lan": {
-        "clientId": "ff:00:00:00:00:00:02:00:00:ab:11:00:00:00:00:00:00:00:01",
-        "extra": {},
-        "ip": "10.10.0.60",
-        "mac": "52:54:00:00:00:01",
-        "vlan": "trusted"
-      },
-      "tags": [
-        "fleet"
-      ],
-      "tailnet": "100.64.0.2"
-    },
-    "bramble": {
-      "class": "nixos",
-      "lan": null,
-      "tags": [
-        "fleet"
-      ],
-      "tailnet": "100.64.0.3"
-    },
-    "chrysalis": {
-      "class": "nixos",
-      "lan": null,
-      "tags": [
-        "fleet-ephemeral",
-        "wifi-preload"
-      ],
-      "tailnet": null
-    },
-    "clotho": {
-      "class": "nixos",
-      "lan": {
-        "clientId": "ff:00:00:00:00:00:02:00:00:ab:11:00:00:00:00:00:00:00:02",
-        "extra": {},
-        "ip": "10.10.0.61",
-        "mac": "52:54:00:00:00:02",
-        "vlan": "trusted"
-      },
-      "tags": [
-        "fleet"
-      ],
-      "tailnet": "100.64.0.4"
-    },
-    "conduit": {
-      "class": "nixos",
-      "lan": null,
-      "tags": [
-        "fleet"
-      ],
-      "tailnet": "100.64.0.5"
-    },
-    "daedalus": {
-      "class": "darwin",
-      "lan": null,
-      "tags": [
-        "fleet"
-      ],
-      "tailnet": "100.64.0.6"
-    },
-    "icarus": {
-      "class": "darwin",
-      "lan": null,
-      "tags": [
-        "fleet",
-        "portable"
-      ],
-      "tailnet": "100.64.0.7"
-    },
-    "janus": {
+    "edge": {
       "class": "nixos",
       "lan": null,
       "tags": [
@@ -1149,35 +1069,22 @@
       ],
       "tailnet": "100.64.0.8"
     },
-    "kasha": {
+    "handheld": {
       "class": "nixos",
       "lan": null,
       "tags": [
         "fleet",
+        "wifi-preload",
         "portable"
       ],
-      "tailnet": "100.64.0.9"
+      "tailnet": "100.64.0.14"
     },
-    "lachesis": {
-      "class": "nixos",
-      "lan": {
-        "clientId": "ff:00:00:00:00:00:02:00:00:ab:11:00:00:00:00:00:00:00:03",
-        "extra": {},
-        "ip": "10.40.0.62",
-        "mac": "52:54:00:00:00:03",
-        "vlan": "vault"
-      },
-      "tags": [
-        "fleet"
-      ],
-      "tailnet": "100.64.0.10"
-    },
-    "leviathan": {
+    "hv": {
       "class": "nixos",
       "lan": {
         "clientId": null,
         "extra": {
-          "idrac": {
+          "bmc": {
             "ip": "10.10.0.21",
             "mac": "52:54:00:00:00:05",
             "vlan": "trusted"
@@ -1192,17 +1099,16 @@
       ],
       "tailnet": "100.64.0.11"
     },
-    "modus": {
+    "installer": {
       "class": "nixos",
       "lan": null,
       "tags": [
-        "fleet",
-        "wifi-preload",
-        "portable"
+        "fleet-ephemeral",
+        "wifi-preload"
       ],
-      "tailnet": "100.64.0.12"
+      "tailnet": null
     },
-    "praxis": {
+    "laptop": {
       "class": "nixos",
       "lan": null,
       "tags": [
@@ -1212,17 +1118,32 @@
       ],
       "tailnet": "100.64.0.13"
     },
-    "proteus": {
-      "class": "nixos",
+    "mac": {
+      "class": "darwin",
+      "lan": null,
+      "tags": [
+        "fleet"
+      ],
+      "tailnet": "100.64.0.6"
+    },
+    "macbook": {
+      "class": "darwin",
       "lan": null,
       "tags": [
         "fleet",
-        "wifi-preload",
         "portable"
       ],
-      "tailnet": "100.64.0.14"
+      "tailnet": "100.64.0.7"
     },
-    "sequoia": {
+    "mini": {
+      "class": "nixos",
+      "lan": null,
+      "tags": [
+        "fleet"
+      ],
+      "tailnet": "100.64.0.3"
+    },
+    "nas": {
       "class": "nixos",
       "lan": {
         "clientId": null,
@@ -1235,6 +1156,85 @@
         "fleet"
       ],
       "tailnet": "100.64.0.15"
+    },
+    "netbook": {
+      "class": "nixos",
+      "lan": null,
+      "tags": [
+        "fleet",
+        "wifi-preload",
+        "portable"
+      ],
+      "tailnet": "100.64.0.12"
+    },
+    "node1": {
+      "class": "nixos",
+      "lan": {
+        "clientId": "ff:00:00:00:00:00:02:00:00:ab:11:00:00:00:00:00:00:00:01",
+        "extra": {},
+        "ip": "10.10.0.60",
+        "mac": "52:54:00:00:00:01",
+        "vlan": "trusted"
+      },
+      "tags": [
+        "fleet"
+      ],
+      "tailnet": "100.64.0.2"
+    },
+    "node2": {
+      "class": "nixos",
+      "lan": {
+        "clientId": "ff:00:00:00:00:00:02:00:00:ab:11:00:00:00:00:00:00:00:02",
+        "extra": {},
+        "ip": "10.10.0.61",
+        "mac": "52:54:00:00:00:02",
+        "vlan": "trusted"
+      },
+      "tags": [
+        "fleet"
+      ],
+      "tailnet": "100.64.0.4"
+    },
+    "node3": {
+      "class": "nixos",
+      "lan": {
+        "clientId": "ff:00:00:00:00:00:02:00:00:ab:11:00:00:00:00:00:00:00:03",
+        "extra": {},
+        "ip": "10.40.0.62",
+        "mac": "52:54:00:00:00:03",
+        "vlan": "vault"
+      },
+      "tags": [
+        "fleet"
+      ],
+      "tailnet": "100.64.0.10"
+    },
+    "notebook": {
+      "class": "nixos",
+      "lan": null,
+      "tags": [
+        "fleet",
+        "wifi-preload",
+        "portable"
+      ],
+      "tailnet": "100.64.0.1"
+    },
+    "tablet": {
+      "class": "nixos",
+      "lan": null,
+      "tags": [
+        "fleet",
+        "portable"
+      ],
+      "tailnet": "100.64.0.9"
+    },
+    "vps": {
+      "class": "nixos",
+      "lan": null,
+      "tags": [
+        "fleet"
+      ],
+      "tailnet": "100.64.0.5"
     }
   },
   "models": {
@@ -1393,7 +1393,7 @@
     "appliance": null,
     "forwards": {
       "game": {
-        "host": "sequoia",
+        "host": "nas",
         "tcp": [
           25565
         ],
@@ -1402,8 +1402,8 @@
         ]
       }
     },
-    "machine": "janus",
-    "name": "janus",
+    "machine": "edge",
+    "name": "edge",
     "open": {
       "tcp": [],
       "udp": [
@@ -1519,39 +1519,39 @@
   },
   "tailnet": {
     "addresses": {
-      "aegis": "100.64.0.1",
-      "atropos": "100.64.0.2",
-      "bramble": "100.64.0.3",
-      "clotho": "100.64.0.4",
-      "conduit": "100.64.0.5",
-      "daedalus": "100.64.0.6",
-      "icarus": "100.64.0.7",
-      "janus": "100.64.0.8",
-      "kasha": "100.64.0.9",
-      "lachesis": "100.64.0.10",
-      "leviathan": "100.64.0.11",
-      "modus": "100.64.0.12",
-      "praxis": "100.64.0.13",
-      "proteus": "100.64.0.14",
-      "sequoia": "100.64.0.15"
+      "edge": "100.64.0.8",
+      "handheld": "100.64.0.14",
+      "hv": "100.64.0.11",
+      "laptop": "100.64.0.13",
+      "mac": "100.64.0.6",
+      "macbook": "100.64.0.7",
+      "mini": "100.64.0.3",
+      "nas": "100.64.0.15",
+      "netbook": "100.64.0.12",
+      "node1": "100.64.0.2",
+      "node2": "100.64.0.4",
+      "node3": "100.64.0.10",
+      "notebook": "100.64.0.1",
+      "tablet": "100.64.0.9",
+      "vps": "100.64.0.5"
     },
     "cidr": "100.64.0.0/10",
     "domain": "example.ts.net"
   },
   "vms": {
-    "charybdis": {
-      "host": "leviathan",
-      "lan": {
-        "ip": "10.50.0.11",
-        "mac": "02:00:00:32:00:0b",
-        "vlan": "tenant"
-      }
-    },
-    "scylla": {
-      "host": "leviathan",
+    "vm1": {
+      "host": "hv",
       "lan": {
         "ip": "10.50.0.10",
         "mac": "02:00:00:32:00:0a",
+        "vlan": "tenant"
+      }
+    },
+    "vm2": {
+      "host": "hv",
+      "lan": {
+        "ip": "10.50.0.11",
+        "mac": "02:00:00:32:00:0b",
         "vlan": "tenant"
       }
     }

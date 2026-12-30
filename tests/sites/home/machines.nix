@@ -4,7 +4,7 @@
   };
 
   machines = {
-    aegis = {
+    notebook = {
       tags = [
         "fleet"
         "wifi-preload"
@@ -13,40 +13,40 @@
       tailnet = "100.64.0.1";
     };
 
-    atropos = {
+    node1 = {
       tags = [ "fleet" ];
       tailnet = "100.64.0.2";
     };
 
-    bramble = {
+    mini = {
       tags = [ "fleet" ];
       tailnet = "100.64.0.3";
     };
 
-    chrysalis = {
+    installer = {
       tags = [
         "fleet-ephemeral"
         "wifi-preload"
       ];
     };
 
-    clotho = {
+    node2 = {
       tags = [ "fleet" ];
       tailnet = "100.64.0.4";
     };
 
-    conduit = {
+    vps = {
       tags = [ "fleet" ];
       tailnet = "100.64.0.5";
     };
 
-    daedalus = {
+    mac = {
       class = "darwin";
       tags = [ "fleet" ];
       tailnet = "100.64.0.6";
     };
 
-    icarus = {
+    macbook = {
       class = "darwin";
       tags = [
         "fleet"
@@ -55,12 +55,12 @@
       tailnet = "100.64.0.7";
     };
 
-    janus = {
+    edge = {
       tags = [ "fleet" ];
       tailnet = "100.64.0.8";
     };
 
-    kasha = {
+    tablet = {
       tags = [
         "fleet"
         "portable"
@@ -68,17 +68,17 @@
       tailnet = "100.64.0.9";
     };
 
-    lachesis = {
+    node3 = {
       tags = [ "fleet" ];
       tailnet = "100.64.0.10";
     };
 
-    leviathan = {
+    hv = {
       tags = [ "fleet" ];
       tailnet = "100.64.0.11";
     };
 
-    modus = {
+    netbook = {
       tags = [
         "fleet"
         "wifi-preload"
@@ -87,7 +87,7 @@
       tailnet = "100.64.0.12";
     };
 
-    praxis = {
+    laptop = {
       tags = [
         "fleet"
         "wifi-preload"
@@ -96,7 +96,7 @@
       tailnet = "100.64.0.13";
     };
 
-    proteus = {
+    handheld = {
       tags = [
         "fleet"
         "wifi-preload"
@@ -105,7 +105,7 @@
       tailnet = "100.64.0.14";
     };
 
-    sequoia = {
+    nas = {
       tags = [ "fleet" ];
       tailnet = "100.64.0.15";
     };

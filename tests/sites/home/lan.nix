@@ -55,34 +55,34 @@
     dns = {
       paperless = {
         host = "paperless.example.org";
-        lan = "sequoia";
+        lan = "nas";
       };
-      atlas = {
-        host = "atlas.example.org";
-        tailnet = "sequoia";
+      wiki = {
+        host = "wiki.example.org";
+        tailnet = "nas";
       };
-      mandate = {
-        host = "mandate.example.org";
-        tailnet = "lachesis";
+      auth = {
+        host = "auth.example.org";
+        tailnet = "node3";
       };
-      raidho = {
-        host = "raidho.example.org";
-        lan = "sequoia";
-        tailnet = "sequoia";
+      cloud = {
+        host = "cloud.example.org";
+        lan = "nas";
+        tailnet = "nas";
       };
-      underclass = {
-        host = "underclass.example.org";
-        tailnet = "sequoia";
+      forum = {
+        host = "forum.example.org";
+        tailnet = "nas";
       };
     };
   };
 
   router = {
-    machine = "janus";
+    machine = "edge";
     uplinks.wan.port = "eth4";
     open.udp = [ 51820 ];
     forwards.game = {
-      host = "sequoia";
+      host = "nas";
       tcp = [ 25565 ];
       udp = [ 25565 ];
     };
@@ -106,38 +106,38 @@
   };
 
   machines = {
-    atropos.lan = {
+    node1.lan = {
       mac = "52:54:00:00:00:01";
       clientId = "ff:00:00:00:00:00:02:00:00:ab:11:00:00:00:00:00:00:00:01";
       ip = "10.10.0.60";
       vlan = "trusted";
     };
 
-    clotho.lan = {
+    node2.lan = {
       mac = "52:54:00:00:00:02";
       clientId = "ff:00:00:00:00:00:02:00:00:ab:11:00:00:00:00:00:00:00:02";
       ip = "10.10.0.61";
       vlan = "trusted";
     };
 
-    lachesis.lan = {
+    node3.lan = {
       mac = "52:54:00:00:00:03";
       clientId = "ff:00:00:00:00:00:02:00:00:ab:11:00:00:00:00:00:00:00:03";
       ip = "10.40.0.62";
       vlan = "vault";
     };
 
-    leviathan.lan = {
+    hv.lan = {
       mac = "52:54:00:00:00:04";
       ip = "10.10.0.20";
       vlan = "trusted";
-      extra.idrac = {
+      extra.bmc = {
         mac = "52:54:00:00:00:05";
         ip = "10.10.0.21";
       };
     };
 
-    sequoia.lan = {
+    nas.lan = {
       mac = "52:54:00:00:00:06";
       ip = "10.10.0.10";
       vlan = "trusted";
@@ -145,8 +145,8 @@
   };
 
   vms = {
-    scylla = {
-      host = "leviathan";
+    vm1 = {
+      host = "hv";
       lan = {
         mac = "02:00:00:32:00:0a";
         ip = "10.50.0.10";
@@ -154,8 +154,8 @@
       };
     };
 
-    charybdis = {
-      host = "leviathan";
+    vm2 = {
+      host = "hv";
       lan = {
         mac = "02:00:00:32:00:0b";
         ip = "10.50.0.11";
@@ -165,13 +165,13 @@
   };
 
   devices = {
-    aero.lan = {
+    desktop.lan = {
       mac = "52:54:00:00:00:07";
       ip = "10.10.0.40";
       vlan = "trusted";
     };
 
-    kat-laptop.lan = {
+    laptop2.lan = {
       mac = "52:54:00:00:00:08";
       ip = "10.10.0.41";
       vlan = "trusted";
@@ -186,9 +186,9 @@
   };
 
   appliances = {
-    nexus = {
+    sw1 = {
       model = "CRS328-24P-4S+RM";
-      location = "main rack";
+      location = "rack";
       lan = {
         ip = "10.99.0.2";
         vlan = "mgmt";
@@ -204,7 +204,7 @@
       ];
       defaultVlan = "trusted";
       ports = {
-        ether1.cable = "janus:eth5";
+        ether1.cable = "edge:eth5";
         ether2 = {
           vlan = "mgmt";
           tagged = [
@@ -213,7 +213,7 @@
             "guest"
           ];
           poe = "auto-on";
-          cable = "zephyr:ether1";
+          cable = "ap1:ether1";
         };
         ether3 = {
           vlan = "mgmt";
@@ -223,16 +223,16 @@
             "guest"
           ];
           poe = "auto-on";
-          cable = "nimbus:ether1";
+          cable = "ap2:ether1";
         };
-        ether4.cable = "kat-laptop";
-        ether6.cable = "sequoia";
+        ether4.cable = "laptop2";
+        ether6.cable = "nas";
         ether9.cable = "printer";
-        ether10.cable = "leviathan-idrac";
-        ether18.cable = "bramble";
+        ether10.cable = "hv-bmc";
+        ether18.cable = "mini";
         sfp-sfpplus1 = {
           trunk = true;
-          cable = "janus:sfpPlus2";
+          cable = "edge:sfpPlus2";
         };
         sfp-sfpplus2 = {
           vlan = "mgmt";
@@ -242,19 +242,19 @@
             "guest"
             "vault"
           ];
-          cable = "axon:sfp-sfpplus1";
+          cable = "sw2:sfp-sfpplus1";
         };
-        sfp-sfpplus3.cable = "leviathan:eno12399np0";
+        sfp-sfpplus3.cable = "hv:eno12399np0";
         sfp-sfpplus4 = {
           vlan = "tenant";
-          cable = "leviathan:eno12409np1";
+          cable = "hv:eno12409np1";
         };
       };
     };
 
-    axon = {
+    sw2 = {
       model = "CRS310-8G+2S+IN";
-      location = "upstairs mini rack";
+      location = "office";
       lan = {
         ip = "10.99.0.3";
         vlan = "mgmt";
@@ -271,23 +271,23 @@
       ports = {
         ether1 = {
           vlan = "vault";
-          cable = "lachesis";
+          cable = "node3";
         };
-        ether2.cable = "aero";
-        ether3.cable = "clotho";
+        ether2.cable = "desktop";
+        ether3.cable = "node2";
         ether4 = {
           vlan = "guest";
-          label = "malum dock";
+          label = "desk dock";
         };
-        ether5.cable = "atropos";
-        ether7.cable = "praxis";
+        ether5.cable = "node1";
+        ether7.cable = "laptop";
         sfp-sfpplus1.trunk = true;
       };
     };
 
-    zephyr = {
+    ap1 = {
       model = "cAP-ax";
-      location = "upstairs";
+      location = "landing";
       lan = {
         ip = "10.99.0.5";
         vlan = "mgmt";
@@ -300,9 +300,9 @@
       ];
     };
 
-    nimbus = {
+    ap2 = {
       model = "cAP-ax";
-      location = "living room ceiling";
+      location = "lounge ceiling";
       lan = {
         ip = "10.99.0.6";
         vlan = "mgmt";

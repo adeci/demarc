@@ -2,8 +2,9 @@
   pkgs,
   site,
   modules ? [ ],
-  # Whether the router is expected to break what the site says: the test then passes only by noticing.
-  broken ? false,
+  # For a router made to break what the site says: the problem the test must report, which it then passes only by
+  # reporting.
+  broken ? null,
   # A disk image of RouterOS CHR, which plays a router that is an appliance. MikroTik's licence allows no
   # redistribution, so the caller fetches it.
   chr ? null,

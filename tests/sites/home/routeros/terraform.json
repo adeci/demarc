@@ -30,51 +30,51 @@
   "import": [
     {
       "id": "wifi1",
-      "provider": "routeros.nimbus",
-      "to": "routeros_wifi.nimbus_wifi1"
+      "provider": "routeros.ap1",
+      "to": "routeros_wifi.ap1_wifi1"
     },
     {
       "id": "wifi2",
-      "provider": "routeros.nimbus",
-      "to": "routeros_wifi.nimbus_wifi2"
+      "provider": "routeros.ap1",
+      "to": "routeros_wifi.ap1_wifi2"
     },
     {
       "id": "wifi1",
-      "provider": "routeros.zephyr",
-      "to": "routeros_wifi.zephyr_wifi1"
+      "provider": "routeros.ap2",
+      "to": "routeros_wifi.ap2_wifi1"
     },
     {
       "id": "wifi2",
-      "provider": "routeros.zephyr",
-      "to": "routeros_wifi.zephyr_wifi2"
+      "provider": "routeros.ap2",
+      "to": "routeros_wifi.ap2_wifi2"
     }
   ],
   "provider": {
     "routeros": [
       {
-        "alias": "axon",
-        "hosturl": "api://10.99.0.3:8728",
+        "alias": "ap1",
+        "hosturl": "api://10.99.0.5:8728",
         "insecure": true,
         "password": "${sensitive(data.external.routeros-admin.result.secret)}",
         "username": "admin"
       },
       {
-        "alias": "nexus",
-        "hosturl": "api://10.99.0.2:8728",
-        "insecure": true,
-        "password": "${sensitive(data.external.routeros-admin.result.secret)}",
-        "username": "admin"
-      },
-      {
-        "alias": "nimbus",
+        "alias": "ap2",
         "hosturl": "api://10.99.0.6:8728",
         "insecure": true,
         "password": "${sensitive(data.external.routeros-admin.result.secret)}",
         "username": "admin"
       },
       {
-        "alias": "zephyr",
-        "hosturl": "api://10.99.0.5:8728",
+        "alias": "sw1",
+        "hosturl": "api://10.99.0.2:8728",
+        "insecure": true,
+        "password": "${sensitive(data.external.routeros-admin.result.secret)}",
+        "username": "admin"
+      },
+      {
+        "alias": "sw2",
+        "hosturl": "api://10.99.0.3:8728",
         "insecure": true,
         "password": "${sensitive(data.external.routeros-admin.result.secret)}",
         "username": "admin"
@@ -89,485 +89,413 @@
       }
     },
     "routeros_interface_bridge": {
-      "axon": {
+      "ap1_guest": {
+        "name": "bridge-guest",
+        "provider": "routeros.ap1"
+      },
+      "ap1_iot": {
+        "name": "bridge-iot",
+        "provider": "routeros.ap1"
+      },
+      "ap1_trusted": {
+        "name": "bridge-trusted",
+        "provider": "routeros.ap1"
+      },
+      "ap2_guest": {
+        "name": "bridge-guest",
+        "provider": "routeros.ap2"
+      },
+      "ap2_iot": {
+        "name": "bridge-iot",
+        "provider": "routeros.ap2"
+      },
+      "ap2_trusted": {
+        "name": "bridge-trusted",
+        "provider": "routeros.ap2"
+      },
+      "sw1": {
         "name": "bridge",
-        "provider": "routeros.axon",
+        "provider": "routeros.sw1",
         "vlan_filtering": true
       },
-      "nexus": {
+      "sw2": {
         "name": "bridge",
-        "provider": "routeros.nexus",
+        "provider": "routeros.sw2",
         "vlan_filtering": true
-      },
-      "nimbus_guest": {
-        "name": "bridge-guest",
-        "provider": "routeros.nimbus"
-      },
-      "nimbus_iot": {
-        "name": "bridge-iot",
-        "provider": "routeros.nimbus"
-      },
-      "nimbus_trusted": {
-        "name": "bridge-trusted",
-        "provider": "routeros.nimbus"
-      },
-      "zephyr_guest": {
-        "name": "bridge-guest",
-        "provider": "routeros.zephyr"
-      },
-      "zephyr_iot": {
-        "name": "bridge-iot",
-        "provider": "routeros.zephyr"
-      },
-      "zephyr_trusted": {
-        "name": "bridge-trusted",
-        "provider": "routeros.zephyr"
       }
     },
     "routeros_interface_bridge_port": {
-      "axon_ether1": {
-        "bridge": "${routeros_interface_bridge.axon.name}",
-        "comment": "lachesis",
-        "frame_types": "admit-only-untagged-and-priority-tagged",
-        "ingress_filtering": true,
-        "interface": "ether1",
-        "provider": "routeros.axon",
-        "pvid": 40
+      "ap1_guest": {
+        "bridge": "${routeros_interface_bridge.ap1_guest.name}",
+        "interface": "${routeros_interface_vlan.ap1_guest.name}",
+        "provider": "routeros.ap1"
       },
-      "axon_ether2": {
-        "bridge": "${routeros_interface_bridge.axon.name}",
-        "comment": "aero",
-        "frame_types": "admit-only-untagged-and-priority-tagged",
-        "ingress_filtering": true,
-        "interface": "ether2",
-        "provider": "routeros.axon",
-        "pvid": 10
+      "ap1_iot": {
+        "bridge": "${routeros_interface_bridge.ap1_iot.name}",
+        "interface": "${routeros_interface_vlan.ap1_iot.name}",
+        "provider": "routeros.ap1"
       },
-      "axon_ether3": {
-        "bridge": "${routeros_interface_bridge.axon.name}",
-        "comment": "clotho",
-        "frame_types": "admit-only-untagged-and-priority-tagged",
-        "ingress_filtering": true,
-        "interface": "ether3",
-        "provider": "routeros.axon",
-        "pvid": 10
+      "ap1_trusted": {
+        "bridge": "${routeros_interface_bridge.ap1_trusted.name}",
+        "interface": "${routeros_interface_vlan.ap1_trusted.name}",
+        "provider": "routeros.ap1"
       },
-      "axon_ether4": {
-        "bridge": "${routeros_interface_bridge.axon.name}",
-        "comment": "malum dock",
-        "frame_types": "admit-only-untagged-and-priority-tagged",
-        "ingress_filtering": true,
-        "interface": "ether4",
-        "provider": "routeros.axon",
-        "pvid": 30
+      "ap2_guest": {
+        "bridge": "${routeros_interface_bridge.ap2_guest.name}",
+        "interface": "${routeros_interface_vlan.ap2_guest.name}",
+        "provider": "routeros.ap2"
       },
-      "axon_ether5": {
-        "bridge": "${routeros_interface_bridge.axon.name}",
-        "comment": "atropos",
-        "frame_types": "admit-only-untagged-and-priority-tagged",
-        "ingress_filtering": true,
-        "interface": "ether5",
-        "provider": "routeros.axon",
-        "pvid": 10
+      "ap2_iot": {
+        "bridge": "${routeros_interface_bridge.ap2_iot.name}",
+        "interface": "${routeros_interface_vlan.ap2_iot.name}",
+        "provider": "routeros.ap2"
       },
-      "axon_ether6": {
-        "bridge": "${routeros_interface_bridge.axon.name}",
-        "frame_types": "admit-only-untagged-and-priority-tagged",
-        "ingress_filtering": true,
-        "interface": "ether6",
-        "provider": "routeros.axon",
-        "pvid": 10
+      "ap2_trusted": {
+        "bridge": "${routeros_interface_bridge.ap2_trusted.name}",
+        "interface": "${routeros_interface_vlan.ap2_trusted.name}",
+        "provider": "routeros.ap2"
       },
-      "axon_ether7": {
-        "bridge": "${routeros_interface_bridge.axon.name}",
-        "comment": "praxis",
-        "frame_types": "admit-only-untagged-and-priority-tagged",
-        "ingress_filtering": true,
-        "interface": "ether7",
-        "provider": "routeros.axon",
-        "pvid": 10
-      },
-      "axon_ether8": {
-        "bridge": "${routeros_interface_bridge.axon.name}",
-        "frame_types": "admit-only-untagged-and-priority-tagged",
-        "ingress_filtering": true,
-        "interface": "ether8",
-        "provider": "routeros.axon",
-        "pvid": 10
-      },
-      "axon_sfp_sfpplus2": {
-        "bridge": "${routeros_interface_bridge.axon.name}",
-        "frame_types": "admit-only-untagged-and-priority-tagged",
-        "ingress_filtering": true,
-        "interface": "sfp-sfpplus2",
-        "provider": "routeros.axon",
-        "pvid": 10
-      },
-      "axon_uplink_guest": {
-        "bridge": "${routeros_interface_bridge.axon.name}",
-        "frame_types": "admit-only-untagged-and-priority-tagged",
-        "ingress_filtering": true,
-        "interface": "${routeros_interface_vlan.axon_uplink_guest.name}",
-        "provider": "routeros.axon",
-        "pvid": 30
-      },
-      "axon_uplink_iot": {
-        "bridge": "${routeros_interface_bridge.axon.name}",
-        "frame_types": "admit-only-untagged-and-priority-tagged",
-        "ingress_filtering": true,
-        "interface": "${routeros_interface_vlan.axon_uplink_iot.name}",
-        "provider": "routeros.axon",
-        "pvid": 20
-      },
-      "axon_uplink_trusted": {
-        "bridge": "${routeros_interface_bridge.axon.name}",
-        "frame_types": "admit-only-untagged-and-priority-tagged",
-        "ingress_filtering": true,
-        "interface": "${routeros_interface_vlan.axon_uplink_trusted.name}",
-        "provider": "routeros.axon",
-        "pvid": 10
-      },
-      "axon_uplink_vault": {
-        "bridge": "${routeros_interface_bridge.axon.name}",
-        "frame_types": "admit-only-untagged-and-priority-tagged",
-        "ingress_filtering": true,
-        "interface": "${routeros_interface_vlan.axon_uplink_vault.name}",
-        "provider": "routeros.axon",
-        "pvid": 40
-      },
-      "nexus_ether10": {
-        "bridge": "${routeros_interface_bridge.nexus.name}",
-        "comment": "leviathan-idrac",
+      "sw1_ether10": {
+        "bridge": "${routeros_interface_bridge.sw1.name}",
+        "comment": "hv-bmc",
         "frame_types": "admit-only-untagged-and-priority-tagged",
         "ingress_filtering": true,
         "interface": "ether10",
-        "provider": "routeros.nexus",
+        "provider": "routeros.sw1",
         "pvid": 10
       },
-      "nexus_ether11": {
-        "bridge": "${routeros_interface_bridge.nexus.name}",
+      "sw1_ether11": {
+        "bridge": "${routeros_interface_bridge.sw1.name}",
         "frame_types": "admit-only-untagged-and-priority-tagged",
         "ingress_filtering": true,
         "interface": "ether11",
-        "provider": "routeros.nexus",
+        "provider": "routeros.sw1",
         "pvid": 10
       },
-      "nexus_ether12": {
-        "bridge": "${routeros_interface_bridge.nexus.name}",
+      "sw1_ether12": {
+        "bridge": "${routeros_interface_bridge.sw1.name}",
         "frame_types": "admit-only-untagged-and-priority-tagged",
         "ingress_filtering": true,
         "interface": "ether12",
-        "provider": "routeros.nexus",
+        "provider": "routeros.sw1",
         "pvid": 10
       },
-      "nexus_ether13": {
-        "bridge": "${routeros_interface_bridge.nexus.name}",
+      "sw1_ether13": {
+        "bridge": "${routeros_interface_bridge.sw1.name}",
         "frame_types": "admit-only-untagged-and-priority-tagged",
         "ingress_filtering": true,
         "interface": "ether13",
-        "provider": "routeros.nexus",
+        "provider": "routeros.sw1",
         "pvid": 10
       },
-      "nexus_ether14": {
-        "bridge": "${routeros_interface_bridge.nexus.name}",
+      "sw1_ether14": {
+        "bridge": "${routeros_interface_bridge.sw1.name}",
         "frame_types": "admit-only-untagged-and-priority-tagged",
         "ingress_filtering": true,
         "interface": "ether14",
-        "provider": "routeros.nexus",
+        "provider": "routeros.sw1",
         "pvid": 10
       },
-      "nexus_ether15": {
-        "bridge": "${routeros_interface_bridge.nexus.name}",
+      "sw1_ether15": {
+        "bridge": "${routeros_interface_bridge.sw1.name}",
         "frame_types": "admit-only-untagged-and-priority-tagged",
         "ingress_filtering": true,
         "interface": "ether15",
-        "provider": "routeros.nexus",
+        "provider": "routeros.sw1",
         "pvid": 10
       },
-      "nexus_ether16": {
-        "bridge": "${routeros_interface_bridge.nexus.name}",
+      "sw1_ether16": {
+        "bridge": "${routeros_interface_bridge.sw1.name}",
         "frame_types": "admit-only-untagged-and-priority-tagged",
         "ingress_filtering": true,
         "interface": "ether16",
-        "provider": "routeros.nexus",
+        "provider": "routeros.sw1",
         "pvid": 10
       },
-      "nexus_ether17": {
-        "bridge": "${routeros_interface_bridge.nexus.name}",
+      "sw1_ether17": {
+        "bridge": "${routeros_interface_bridge.sw1.name}",
         "frame_types": "admit-only-untagged-and-priority-tagged",
         "ingress_filtering": true,
         "interface": "ether17",
-        "provider": "routeros.nexus",
+        "provider": "routeros.sw1",
         "pvid": 10
       },
-      "nexus_ether18": {
-        "bridge": "${routeros_interface_bridge.nexus.name}",
-        "comment": "bramble",
+      "sw1_ether18": {
+        "bridge": "${routeros_interface_bridge.sw1.name}",
+        "comment": "mini",
         "frame_types": "admit-only-untagged-and-priority-tagged",
         "ingress_filtering": true,
         "interface": "ether18",
-        "provider": "routeros.nexus",
+        "provider": "routeros.sw1",
         "pvid": 10
       },
-      "nexus_ether19": {
-        "bridge": "${routeros_interface_bridge.nexus.name}",
+      "sw1_ether19": {
+        "bridge": "${routeros_interface_bridge.sw1.name}",
         "frame_types": "admit-only-untagged-and-priority-tagged",
         "ingress_filtering": true,
         "interface": "ether19",
-        "provider": "routeros.nexus",
+        "provider": "routeros.sw1",
         "pvid": 10
       },
-      "nexus_ether2": {
-        "bridge": "${routeros_interface_bridge.nexus.name}",
-        "comment": "zephyr ether1",
+      "sw1_ether2": {
+        "bridge": "${routeros_interface_bridge.sw1.name}",
+        "comment": "ap1 ether1",
         "frame_types": "admit-all",
         "ingress_filtering": true,
         "interface": "ether2",
-        "provider": "routeros.nexus",
+        "provider": "routeros.sw1",
         "pvid": 99
       },
-      "nexus_ether20": {
-        "bridge": "${routeros_interface_bridge.nexus.name}",
+      "sw1_ether20": {
+        "bridge": "${routeros_interface_bridge.sw1.name}",
         "frame_types": "admit-only-untagged-and-priority-tagged",
         "ingress_filtering": true,
         "interface": "ether20",
-        "provider": "routeros.nexus",
+        "provider": "routeros.sw1",
         "pvid": 10
       },
-      "nexus_ether21": {
-        "bridge": "${routeros_interface_bridge.nexus.name}",
+      "sw1_ether21": {
+        "bridge": "${routeros_interface_bridge.sw1.name}",
         "frame_types": "admit-only-untagged-and-priority-tagged",
         "ingress_filtering": true,
         "interface": "ether21",
-        "provider": "routeros.nexus",
+        "provider": "routeros.sw1",
         "pvid": 10
       },
-      "nexus_ether22": {
-        "bridge": "${routeros_interface_bridge.nexus.name}",
+      "sw1_ether22": {
+        "bridge": "${routeros_interface_bridge.sw1.name}",
         "frame_types": "admit-only-untagged-and-priority-tagged",
         "ingress_filtering": true,
         "interface": "ether22",
-        "provider": "routeros.nexus",
+        "provider": "routeros.sw1",
         "pvid": 10
       },
-      "nexus_ether23": {
-        "bridge": "${routeros_interface_bridge.nexus.name}",
+      "sw1_ether23": {
+        "bridge": "${routeros_interface_bridge.sw1.name}",
         "frame_types": "admit-only-untagged-and-priority-tagged",
         "ingress_filtering": true,
         "interface": "ether23",
-        "provider": "routeros.nexus",
+        "provider": "routeros.sw1",
         "pvid": 10
       },
-      "nexus_ether24": {
-        "bridge": "${routeros_interface_bridge.nexus.name}",
+      "sw1_ether24": {
+        "bridge": "${routeros_interface_bridge.sw1.name}",
         "frame_types": "admit-only-untagged-and-priority-tagged",
         "ingress_filtering": true,
         "interface": "ether24",
-        "provider": "routeros.nexus",
+        "provider": "routeros.sw1",
         "pvid": 10
       },
-      "nexus_ether3": {
-        "bridge": "${routeros_interface_bridge.nexus.name}",
-        "comment": "nimbus ether1",
+      "sw1_ether3": {
+        "bridge": "${routeros_interface_bridge.sw1.name}",
+        "comment": "ap2 ether1",
         "frame_types": "admit-all",
         "ingress_filtering": true,
         "interface": "ether3",
-        "provider": "routeros.nexus",
+        "provider": "routeros.sw1",
         "pvid": 99
       },
-      "nexus_ether4": {
-        "bridge": "${routeros_interface_bridge.nexus.name}",
-        "comment": "kat-laptop",
+      "sw1_ether4": {
+        "bridge": "${routeros_interface_bridge.sw1.name}",
+        "comment": "laptop2",
         "frame_types": "admit-only-untagged-and-priority-tagged",
         "ingress_filtering": true,
         "interface": "ether4",
-        "provider": "routeros.nexus",
+        "provider": "routeros.sw1",
         "pvid": 10
       },
-      "nexus_ether5": {
-        "bridge": "${routeros_interface_bridge.nexus.name}",
+      "sw1_ether5": {
+        "bridge": "${routeros_interface_bridge.sw1.name}",
         "frame_types": "admit-only-untagged-and-priority-tagged",
         "ingress_filtering": true,
         "interface": "ether5",
-        "provider": "routeros.nexus",
+        "provider": "routeros.sw1",
         "pvid": 10
       },
-      "nexus_ether6": {
-        "bridge": "${routeros_interface_bridge.nexus.name}",
-        "comment": "sequoia",
+      "sw1_ether6": {
+        "bridge": "${routeros_interface_bridge.sw1.name}",
+        "comment": "nas",
         "frame_types": "admit-only-untagged-and-priority-tagged",
         "ingress_filtering": true,
         "interface": "ether6",
-        "provider": "routeros.nexus",
+        "provider": "routeros.sw1",
         "pvid": 10
       },
-      "nexus_ether7": {
-        "bridge": "${routeros_interface_bridge.nexus.name}",
+      "sw1_ether7": {
+        "bridge": "${routeros_interface_bridge.sw1.name}",
         "frame_types": "admit-only-untagged-and-priority-tagged",
         "ingress_filtering": true,
         "interface": "ether7",
-        "provider": "routeros.nexus",
+        "provider": "routeros.sw1",
         "pvid": 10
       },
-      "nexus_ether8": {
-        "bridge": "${routeros_interface_bridge.nexus.name}",
+      "sw1_ether8": {
+        "bridge": "${routeros_interface_bridge.sw1.name}",
         "frame_types": "admit-only-untagged-and-priority-tagged",
         "ingress_filtering": true,
         "interface": "ether8",
-        "provider": "routeros.nexus",
+        "provider": "routeros.sw1",
         "pvid": 10
       },
-      "nexus_ether9": {
-        "bridge": "${routeros_interface_bridge.nexus.name}",
+      "sw1_ether9": {
+        "bridge": "${routeros_interface_bridge.sw1.name}",
         "comment": "printer",
         "frame_types": "admit-only-untagged-and-priority-tagged",
         "ingress_filtering": true,
         "interface": "ether9",
-        "provider": "routeros.nexus",
+        "provider": "routeros.sw1",
         "pvid": 10
       },
-      "nexus_sfp_sfpplus1": {
-        "bridge": "${routeros_interface_bridge.nexus.name}",
-        "comment": "janus sfpPlus2",
+      "sw1_sfp_sfpplus1": {
+        "bridge": "${routeros_interface_bridge.sw1.name}",
+        "comment": "edge sfpPlus2",
         "frame_types": "admit-only-vlan-tagged",
         "ingress_filtering": true,
         "interface": "sfp-sfpplus1",
-        "provider": "routeros.nexus"
+        "provider": "routeros.sw1"
       },
-      "nexus_sfp_sfpplus2": {
-        "bridge": "${routeros_interface_bridge.nexus.name}",
-        "comment": "axon sfp-sfpplus1",
+      "sw1_sfp_sfpplus2": {
+        "bridge": "${routeros_interface_bridge.sw1.name}",
+        "comment": "sw2 sfp-sfpplus1",
         "frame_types": "admit-all",
         "ingress_filtering": true,
         "interface": "sfp-sfpplus2",
-        "provider": "routeros.nexus",
+        "provider": "routeros.sw1",
         "pvid": 99
       },
-      "nexus_sfp_sfpplus3": {
-        "bridge": "${routeros_interface_bridge.nexus.name}",
-        "comment": "leviathan eno12399np0",
+      "sw1_sfp_sfpplus3": {
+        "bridge": "${routeros_interface_bridge.sw1.name}",
+        "comment": "hv eno12399np0",
         "frame_types": "admit-only-untagged-and-priority-tagged",
         "ingress_filtering": true,
         "interface": "sfp-sfpplus3",
-        "provider": "routeros.nexus",
+        "provider": "routeros.sw1",
         "pvid": 10
       },
-      "nexus_sfp_sfpplus4": {
-        "bridge": "${routeros_interface_bridge.nexus.name}",
-        "comment": "leviathan eno12409np1",
+      "sw1_sfp_sfpplus4": {
+        "bridge": "${routeros_interface_bridge.sw1.name}",
+        "comment": "hv eno12409np1",
         "frame_types": "admit-only-untagged-and-priority-tagged",
         "ingress_filtering": true,
         "interface": "sfp-sfpplus4",
-        "provider": "routeros.nexus",
+        "provider": "routeros.sw1",
         "pvid": 50
       },
-      "nimbus_guest": {
-        "bridge": "${routeros_interface_bridge.nimbus_guest.name}",
-        "interface": "${routeros_interface_vlan.nimbus_guest.name}",
-        "provider": "routeros.nimbus"
+      "sw2_ether1": {
+        "bridge": "${routeros_interface_bridge.sw2.name}",
+        "comment": "node3",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "ingress_filtering": true,
+        "interface": "ether1",
+        "provider": "routeros.sw2",
+        "pvid": 40
       },
-      "nimbus_iot": {
-        "bridge": "${routeros_interface_bridge.nimbus_iot.name}",
-        "interface": "${routeros_interface_vlan.nimbus_iot.name}",
-        "provider": "routeros.nimbus"
+      "sw2_ether2": {
+        "bridge": "${routeros_interface_bridge.sw2.name}",
+        "comment": "desktop",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "ingress_filtering": true,
+        "interface": "ether2",
+        "provider": "routeros.sw2",
+        "pvid": 10
       },
-      "nimbus_trusted": {
-        "bridge": "${routeros_interface_bridge.nimbus_trusted.name}",
-        "interface": "${routeros_interface_vlan.nimbus_trusted.name}",
-        "provider": "routeros.nimbus"
+      "sw2_ether3": {
+        "bridge": "${routeros_interface_bridge.sw2.name}",
+        "comment": "node2",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "ingress_filtering": true,
+        "interface": "ether3",
+        "provider": "routeros.sw2",
+        "pvid": 10
       },
-      "zephyr_guest": {
-        "bridge": "${routeros_interface_bridge.zephyr_guest.name}",
-        "interface": "${routeros_interface_vlan.zephyr_guest.name}",
-        "provider": "routeros.zephyr"
+      "sw2_ether4": {
+        "bridge": "${routeros_interface_bridge.sw2.name}",
+        "comment": "desk dock",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "ingress_filtering": true,
+        "interface": "ether4",
+        "provider": "routeros.sw2",
+        "pvid": 30
       },
-      "zephyr_iot": {
-        "bridge": "${routeros_interface_bridge.zephyr_iot.name}",
-        "interface": "${routeros_interface_vlan.zephyr_iot.name}",
-        "provider": "routeros.zephyr"
+      "sw2_ether5": {
+        "bridge": "${routeros_interface_bridge.sw2.name}",
+        "comment": "node1",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "ingress_filtering": true,
+        "interface": "ether5",
+        "provider": "routeros.sw2",
+        "pvid": 10
       },
-      "zephyr_trusted": {
-        "bridge": "${routeros_interface_bridge.zephyr_trusted.name}",
-        "interface": "${routeros_interface_vlan.zephyr_trusted.name}",
-        "provider": "routeros.zephyr"
+      "sw2_ether6": {
+        "bridge": "${routeros_interface_bridge.sw2.name}",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "ingress_filtering": true,
+        "interface": "ether6",
+        "provider": "routeros.sw2",
+        "pvid": 10
+      },
+      "sw2_ether7": {
+        "bridge": "${routeros_interface_bridge.sw2.name}",
+        "comment": "laptop",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "ingress_filtering": true,
+        "interface": "ether7",
+        "provider": "routeros.sw2",
+        "pvid": 10
+      },
+      "sw2_ether8": {
+        "bridge": "${routeros_interface_bridge.sw2.name}",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "ingress_filtering": true,
+        "interface": "ether8",
+        "provider": "routeros.sw2",
+        "pvid": 10
+      },
+      "sw2_sfp_sfpplus2": {
+        "bridge": "${routeros_interface_bridge.sw2.name}",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "ingress_filtering": true,
+        "interface": "sfp-sfpplus2",
+        "provider": "routeros.sw2",
+        "pvid": 10
+      },
+      "sw2_uplink_guest": {
+        "bridge": "${routeros_interface_bridge.sw2.name}",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "ingress_filtering": true,
+        "interface": "${routeros_interface_vlan.sw2_uplink_guest.name}",
+        "provider": "routeros.sw2",
+        "pvid": 30
+      },
+      "sw2_uplink_iot": {
+        "bridge": "${routeros_interface_bridge.sw2.name}",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "ingress_filtering": true,
+        "interface": "${routeros_interface_vlan.sw2_uplink_iot.name}",
+        "provider": "routeros.sw2",
+        "pvid": 20
+      },
+      "sw2_uplink_trusted": {
+        "bridge": "${routeros_interface_bridge.sw2.name}",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "ingress_filtering": true,
+        "interface": "${routeros_interface_vlan.sw2_uplink_trusted.name}",
+        "provider": "routeros.sw2",
+        "pvid": 10
+      },
+      "sw2_uplink_vault": {
+        "bridge": "${routeros_interface_bridge.sw2.name}",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "ingress_filtering": true,
+        "interface": "${routeros_interface_vlan.sw2_uplink_vault.name}",
+        "provider": "routeros.sw2",
+        "pvid": 40
       }
     },
     "routeros_interface_bridge_vlan": {
-      "axon_guest": {
-        "bridge": "${routeros_interface_bridge.axon.name}",
-        "provider": "routeros.axon",
-        "tagged": [
-          "bridge"
-        ],
-        "untagged": [
-          "ether4",
-          "${routeros_interface_vlan.axon_uplink_guest.name}"
-        ],
-        "vlan_ids": [
-          30
-        ]
-      },
-      "axon_iot": {
-        "bridge": "${routeros_interface_bridge.axon.name}",
-        "provider": "routeros.axon",
-        "tagged": [
-          "bridge"
-        ],
-        "untagged": [
-          "${routeros_interface_vlan.axon_uplink_iot.name}"
-        ],
-        "vlan_ids": [
-          20
-        ]
-      },
-      "axon_mgmt": {
-        "bridge": "${routeros_interface_bridge.axon.name}",
-        "provider": "routeros.axon",
-        "tagged": [
-          "bridge"
-        ],
-        "untagged": [],
-        "vlan_ids": [
-          99
-        ]
-      },
-      "axon_trusted": {
-        "bridge": "${routeros_interface_bridge.axon.name}",
-        "provider": "routeros.axon",
-        "tagged": [
-          "bridge"
-        ],
-        "untagged": [
-          "ether2",
-          "ether3",
-          "ether5",
-          "ether6",
-          "ether7",
-          "ether8",
-          "sfp-sfpplus2",
-          "${routeros_interface_vlan.axon_uplink_trusted.name}"
-        ],
-        "vlan_ids": [
-          10
-        ]
-      },
-      "axon_vault": {
-        "bridge": "${routeros_interface_bridge.axon.name}",
-        "provider": "routeros.axon",
-        "tagged": [
-          "bridge"
-        ],
-        "untagged": [
-          "ether1",
-          "${routeros_interface_vlan.axon_uplink_vault.name}"
-        ],
-        "vlan_ids": [
-          40
-        ]
-      },
-      "nexus_guest": {
-        "bridge": "${routeros_interface_bridge.nexus.name}",
-        "provider": "routeros.nexus",
+      "sw1_guest": {
+        "bridge": "${routeros_interface_bridge.sw1.name}",
+        "provider": "routeros.sw1",
         "tagged": [
           "bridge",
           "ether2",
@@ -580,9 +508,9 @@
           30
         ]
       },
-      "nexus_iot": {
-        "bridge": "${routeros_interface_bridge.nexus.name}",
-        "provider": "routeros.nexus",
+      "sw1_iot": {
+        "bridge": "${routeros_interface_bridge.sw1.name}",
+        "provider": "routeros.sw1",
         "tagged": [
           "bridge",
           "ether2",
@@ -595,9 +523,9 @@
           20
         ]
       },
-      "nexus_mgmt": {
-        "bridge": "${routeros_interface_bridge.nexus.name}",
-        "provider": "routeros.nexus",
+      "sw1_mgmt": {
+        "bridge": "${routeros_interface_bridge.sw1.name}",
+        "provider": "routeros.sw1",
         "tagged": [
           "bridge",
           "sfp-sfpplus1"
@@ -611,9 +539,9 @@
           99
         ]
       },
-      "nexus_tenant": {
-        "bridge": "${routeros_interface_bridge.nexus.name}",
-        "provider": "routeros.nexus",
+      "sw1_tenant": {
+        "bridge": "${routeros_interface_bridge.sw1.name}",
+        "provider": "routeros.sw1",
         "tagged": [
           "bridge",
           "sfp-sfpplus1"
@@ -625,9 +553,9 @@
           50
         ]
       },
-      "nexus_trusted": {
-        "bridge": "${routeros_interface_bridge.nexus.name}",
-        "provider": "routeros.nexus",
+      "sw1_trusted": {
+        "bridge": "${routeros_interface_bridge.sw1.name}",
+        "provider": "routeros.sw1",
         "tagged": [
           "bridge",
           "ether2",
@@ -663,9 +591,9 @@
           10
         ]
       },
-      "nexus_vault": {
-        "bridge": "${routeros_interface_bridge.nexus.name}",
-        "provider": "routeros.nexus",
+      "sw1_vault": {
+        "bridge": "${routeros_interface_bridge.sw1.name}",
+        "provider": "routeros.sw1",
         "tagged": [
           "bridge",
           "sfp-sfpplus1",
@@ -675,828 +603,900 @@
         "vlan_ids": [
           40
         ]
+      },
+      "sw2_guest": {
+        "bridge": "${routeros_interface_bridge.sw2.name}",
+        "provider": "routeros.sw2",
+        "tagged": [
+          "bridge"
+        ],
+        "untagged": [
+          "ether4",
+          "${routeros_interface_vlan.sw2_uplink_guest.name}"
+        ],
+        "vlan_ids": [
+          30
+        ]
+      },
+      "sw2_iot": {
+        "bridge": "${routeros_interface_bridge.sw2.name}",
+        "provider": "routeros.sw2",
+        "tagged": [
+          "bridge"
+        ],
+        "untagged": [
+          "${routeros_interface_vlan.sw2_uplink_iot.name}"
+        ],
+        "vlan_ids": [
+          20
+        ]
+      },
+      "sw2_mgmt": {
+        "bridge": "${routeros_interface_bridge.sw2.name}",
+        "provider": "routeros.sw2",
+        "tagged": [
+          "bridge"
+        ],
+        "untagged": [],
+        "vlan_ids": [
+          99
+        ]
+      },
+      "sw2_trusted": {
+        "bridge": "${routeros_interface_bridge.sw2.name}",
+        "provider": "routeros.sw2",
+        "tagged": [
+          "bridge"
+        ],
+        "untagged": [
+          "ether2",
+          "ether3",
+          "ether5",
+          "ether6",
+          "ether7",
+          "ether8",
+          "sfp-sfpplus2",
+          "${routeros_interface_vlan.sw2_uplink_trusted.name}"
+        ],
+        "vlan_ids": [
+          10
+        ]
+      },
+      "sw2_vault": {
+        "bridge": "${routeros_interface_bridge.sw2.name}",
+        "provider": "routeros.sw2",
+        "tagged": [
+          "bridge"
+        ],
+        "untagged": [
+          "ether1",
+          "${routeros_interface_vlan.sw2_uplink_vault.name}"
+        ],
+        "vlan_ids": [
+          40
+        ]
       }
     },
     "routeros_interface_ethernet": {
-      "nexus_ether2": {
+      "sw1_ether2": {
         "factory_name": "ether2",
         "name": "ether2",
         "poe_out": "auto-on",
-        "provider": "routeros.nexus"
+        "provider": "routeros.sw1"
       },
-      "nexus_ether3": {
+      "sw1_ether3": {
         "factory_name": "ether3",
         "name": "ether3",
         "poe_out": "auto-on",
-        "provider": "routeros.nexus"
+        "provider": "routeros.sw1"
       }
     },
     "routeros_interface_vlan": {
-      "axon_uplink_guest": {
+      "ap1_guest": {
+        "interface": "ether1",
+        "name": "vlan30",
+        "provider": "routeros.ap1",
+        "vlan_id": 30
+      },
+      "ap1_iot": {
+        "interface": "ether1",
+        "name": "vlan20",
+        "provider": "routeros.ap1",
+        "vlan_id": 20
+      },
+      "ap1_trusted": {
+        "interface": "ether1",
+        "name": "vlan10",
+        "provider": "routeros.ap1",
+        "vlan_id": 10
+      },
+      "ap2_guest": {
+        "interface": "ether1",
+        "name": "vlan30",
+        "provider": "routeros.ap2",
+        "vlan_id": 30
+      },
+      "ap2_iot": {
+        "interface": "ether1",
+        "name": "vlan20",
+        "provider": "routeros.ap2",
+        "vlan_id": 20
+      },
+      "ap2_trusted": {
+        "interface": "ether1",
+        "name": "vlan10",
+        "provider": "routeros.ap2",
+        "vlan_id": 10
+      },
+      "sw2_uplink_guest": {
         "interface": "sfp-sfpplus1",
         "name": "sfp-sfpplus1-v30",
-        "provider": "routeros.axon",
+        "provider": "routeros.sw2",
         "vlan_id": 30
       },
-      "axon_uplink_iot": {
+      "sw2_uplink_iot": {
         "interface": "sfp-sfpplus1",
         "name": "sfp-sfpplus1-v20",
-        "provider": "routeros.axon",
+        "provider": "routeros.sw2",
         "vlan_id": 20
       },
-      "axon_uplink_trusted": {
+      "sw2_uplink_trusted": {
         "interface": "sfp-sfpplus1",
         "name": "sfp-sfpplus1-v10",
-        "provider": "routeros.axon",
+        "provider": "routeros.sw2",
         "vlan_id": 10
       },
-      "axon_uplink_vault": {
+      "sw2_uplink_vault": {
         "interface": "sfp-sfpplus1",
         "name": "sfp-sfpplus1-v40",
-        "provider": "routeros.axon",
+        "provider": "routeros.sw2",
         "vlan_id": 40
-      },
-      "nimbus_guest": {
-        "interface": "ether1",
-        "name": "vlan30",
-        "provider": "routeros.nimbus",
-        "vlan_id": 30
-      },
-      "nimbus_iot": {
-        "interface": "ether1",
-        "name": "vlan20",
-        "provider": "routeros.nimbus",
-        "vlan_id": 20
-      },
-      "nimbus_trusted": {
-        "interface": "ether1",
-        "name": "vlan10",
-        "provider": "routeros.nimbus",
-        "vlan_id": 10
-      },
-      "zephyr_guest": {
-        "interface": "ether1",
-        "name": "vlan30",
-        "provider": "routeros.zephyr",
-        "vlan_id": 30
-      },
-      "zephyr_iot": {
-        "interface": "ether1",
-        "name": "vlan20",
-        "provider": "routeros.zephyr",
-        "vlan_id": 20
-      },
-      "zephyr_trusted": {
-        "interface": "ether1",
-        "name": "vlan10",
-        "provider": "routeros.zephyr",
-        "vlan_id": 10
       }
     },
     "routeros_ip_neighbor_discovery_settings": {
-      "axon": {
+      "ap1": {
         "discover_interface_list": "none",
-        "provider": "routeros.axon"
+        "provider": "routeros.ap1"
       },
-      "nexus": {
+      "ap2": {
         "discover_interface_list": "none",
-        "provider": "routeros.nexus"
+        "provider": "routeros.ap2"
       },
-      "nimbus": {
+      "sw1": {
         "discover_interface_list": "none",
-        "provider": "routeros.nimbus"
+        "provider": "routeros.sw1"
       },
-      "zephyr": {
+      "sw2": {
         "discover_interface_list": "none",
-        "provider": "routeros.zephyr"
+        "provider": "routeros.sw2"
       }
     },
     "routeros_ip_service": {
-      "axon_api": {
+      "ap1_api": {
         "address": "10.99.0.0/24",
         "numbers": "api",
         "port": 8728,
-        "provider": "routeros.axon"
+        "provider": "routeros.ap1"
       },
-      "axon_disable_api_ssl": {
+      "ap1_disable_api_ssl": {
         "disabled": true,
         "numbers": "api-ssl",
         "port": 8729,
-        "provider": "routeros.axon"
+        "provider": "routeros.ap1"
       },
-      "axon_disable_ftp": {
+      "ap1_disable_ftp": {
         "disabled": true,
         "numbers": "ftp",
         "port": 21,
-        "provider": "routeros.axon"
+        "provider": "routeros.ap1"
       },
-      "axon_disable_telnet": {
+      "ap1_disable_telnet": {
         "disabled": true,
         "numbers": "telnet",
         "port": 23,
-        "provider": "routeros.axon"
+        "provider": "routeros.ap1"
       },
-      "axon_disable_winbox": {
+      "ap1_disable_winbox": {
         "disabled": true,
         "numbers": "winbox",
         "port": 8291,
-        "provider": "routeros.axon"
+        "provider": "routeros.ap1"
       },
-      "axon_disable_www": {
+      "ap1_disable_www": {
         "disabled": true,
         "numbers": "www",
         "port": 80,
-        "provider": "routeros.axon"
+        "provider": "routeros.ap1"
       },
-      "axon_ssh": {
+      "ap1_ssh": {
         "address": "10.99.0.0/24",
         "numbers": "ssh",
         "port": 22,
-        "provider": "routeros.axon"
+        "provider": "routeros.ap1"
       },
-      "nexus_api": {
+      "ap2_api": {
         "address": "10.99.0.0/24",
         "numbers": "api",
         "port": 8728,
-        "provider": "routeros.nexus"
+        "provider": "routeros.ap2"
       },
-      "nexus_disable_api_ssl": {
+      "ap2_disable_api_ssl": {
         "disabled": true,
         "numbers": "api-ssl",
         "port": 8729,
-        "provider": "routeros.nexus"
+        "provider": "routeros.ap2"
       },
-      "nexus_disable_ftp": {
+      "ap2_disable_ftp": {
         "disabled": true,
         "numbers": "ftp",
         "port": 21,
-        "provider": "routeros.nexus"
+        "provider": "routeros.ap2"
       },
-      "nexus_disable_telnet": {
+      "ap2_disable_telnet": {
         "disabled": true,
         "numbers": "telnet",
         "port": 23,
-        "provider": "routeros.nexus"
+        "provider": "routeros.ap2"
       },
-      "nexus_disable_winbox": {
+      "ap2_disable_winbox": {
         "disabled": true,
         "numbers": "winbox",
         "port": 8291,
-        "provider": "routeros.nexus"
+        "provider": "routeros.ap2"
       },
-      "nexus_disable_www": {
+      "ap2_disable_www": {
         "disabled": true,
         "numbers": "www",
         "port": 80,
-        "provider": "routeros.nexus"
+        "provider": "routeros.ap2"
       },
-      "nexus_ssh": {
+      "ap2_ssh": {
         "address": "10.99.0.0/24",
         "numbers": "ssh",
         "port": 22,
-        "provider": "routeros.nexus"
+        "provider": "routeros.ap2"
       },
-      "nimbus_api": {
+      "sw1_api": {
         "address": "10.99.0.0/24",
         "numbers": "api",
         "port": 8728,
-        "provider": "routeros.nimbus"
+        "provider": "routeros.sw1"
       },
-      "nimbus_disable_api_ssl": {
+      "sw1_disable_api_ssl": {
         "disabled": true,
         "numbers": "api-ssl",
         "port": 8729,
-        "provider": "routeros.nimbus"
+        "provider": "routeros.sw1"
       },
-      "nimbus_disable_ftp": {
+      "sw1_disable_ftp": {
         "disabled": true,
         "numbers": "ftp",
         "port": 21,
-        "provider": "routeros.nimbus"
+        "provider": "routeros.sw1"
       },
-      "nimbus_disable_telnet": {
+      "sw1_disable_telnet": {
         "disabled": true,
         "numbers": "telnet",
         "port": 23,
-        "provider": "routeros.nimbus"
+        "provider": "routeros.sw1"
       },
-      "nimbus_disable_winbox": {
+      "sw1_disable_winbox": {
         "disabled": true,
         "numbers": "winbox",
         "port": 8291,
-        "provider": "routeros.nimbus"
+        "provider": "routeros.sw1"
       },
-      "nimbus_disable_www": {
+      "sw1_disable_www": {
         "disabled": true,
         "numbers": "www",
         "port": 80,
-        "provider": "routeros.nimbus"
+        "provider": "routeros.sw1"
       },
-      "nimbus_ssh": {
+      "sw1_ssh": {
         "address": "10.99.0.0/24",
         "numbers": "ssh",
         "port": 22,
-        "provider": "routeros.nimbus"
+        "provider": "routeros.sw1"
       },
-      "zephyr_api": {
+      "sw2_api": {
         "address": "10.99.0.0/24",
         "numbers": "api",
         "port": 8728,
-        "provider": "routeros.zephyr"
+        "provider": "routeros.sw2"
       },
-      "zephyr_disable_api_ssl": {
+      "sw2_disable_api_ssl": {
         "disabled": true,
         "numbers": "api-ssl",
         "port": 8729,
-        "provider": "routeros.zephyr"
+        "provider": "routeros.sw2"
       },
-      "zephyr_disable_ftp": {
+      "sw2_disable_ftp": {
         "disabled": true,
         "numbers": "ftp",
         "port": 21,
-        "provider": "routeros.zephyr"
+        "provider": "routeros.sw2"
       },
-      "zephyr_disable_telnet": {
+      "sw2_disable_telnet": {
         "disabled": true,
         "numbers": "telnet",
         "port": 23,
-        "provider": "routeros.zephyr"
+        "provider": "routeros.sw2"
       },
-      "zephyr_disable_winbox": {
+      "sw2_disable_winbox": {
         "disabled": true,
         "numbers": "winbox",
         "port": 8291,
-        "provider": "routeros.zephyr"
+        "provider": "routeros.sw2"
       },
-      "zephyr_disable_www": {
+      "sw2_disable_www": {
         "disabled": true,
         "numbers": "www",
         "port": 80,
-        "provider": "routeros.zephyr"
+        "provider": "routeros.sw2"
       },
-      "zephyr_ssh": {
+      "sw2_ssh": {
         "address": "10.99.0.0/24",
         "numbers": "ssh",
         "port": 22,
-        "provider": "routeros.zephyr"
+        "provider": "routeros.sw2"
       }
     },
     "routeros_ipv6_settings": {
-      "axon": {
+      "ap1": {
         "disable_ipv6": true,
-        "provider": "routeros.axon"
+        "provider": "routeros.ap1"
       },
-      "nexus": {
+      "ap2": {
         "disable_ipv6": true,
-        "provider": "routeros.nexus"
+        "provider": "routeros.ap2"
       },
-      "nimbus": {
+      "sw1": {
         "disable_ipv6": true,
-        "provider": "routeros.nimbus"
+        "provider": "routeros.sw1"
       },
-      "zephyr": {
+      "sw2": {
         "disable_ipv6": true,
-        "provider": "routeros.zephyr"
+        "provider": "routeros.sw2"
       }
     },
     "routeros_system_clock": {
-      "axon": {
-        "provider": "routeros.axon",
+      "ap1": {
+        "provider": "routeros.ap1",
         "time_zone_autodetect": false
       },
-      "nexus": {
-        "provider": "routeros.nexus",
+      "ap2": {
+        "provider": "routeros.ap2",
         "time_zone_autodetect": false
       },
-      "nimbus": {
-        "provider": "routeros.nimbus",
+      "sw1": {
+        "provider": "routeros.sw1",
         "time_zone_autodetect": false
       },
-      "zephyr": {
-        "provider": "routeros.zephyr",
+      "sw2": {
+        "provider": "routeros.sw2",
         "time_zone_autodetect": false
       }
     },
     "routeros_system_identity": {
-      "axon": {
-        "name": "axon",
-        "provider": "routeros.axon"
+      "ap1": {
+        "name": "ap1",
+        "provider": "routeros.ap1"
       },
-      "nexus": {
-        "name": "nexus",
-        "provider": "routeros.nexus"
+      "ap2": {
+        "name": "ap2",
+        "provider": "routeros.ap2"
       },
-      "nimbus": {
-        "name": "nimbus",
-        "provider": "routeros.nimbus"
+      "sw1": {
+        "name": "sw1",
+        "provider": "routeros.sw1"
       },
-      "zephyr": {
-        "name": "zephyr",
-        "provider": "routeros.zephyr"
+      "sw2": {
+        "name": "sw2",
+        "provider": "routeros.sw2"
       }
     },
     "routeros_system_ntp_client": {
-      "axon": {
+      "ap1": {
         "enabled": true,
-        "provider": "routeros.axon",
+        "provider": "routeros.ap1",
         "servers": [
           "10.99.0.1"
         ]
       },
-      "nexus": {
+      "ap2": {
         "enabled": true,
-        "provider": "routeros.nexus",
+        "provider": "routeros.ap2",
         "servers": [
           "10.99.0.1"
         ]
       },
-      "nimbus": {
+      "sw1": {
         "enabled": true,
-        "provider": "routeros.nimbus",
+        "provider": "routeros.sw1",
         "servers": [
           "10.99.0.1"
         ]
       },
-      "zephyr": {
+      "sw2": {
         "enabled": true,
-        "provider": "routeros.zephyr",
+        "provider": "routeros.sw2",
         "servers": [
           "10.99.0.1"
         ]
       }
     },
     "routeros_system_user": {
-      "axon_prometheus": {
+      "ap1_prometheus": {
         "address": "10.99.0.1/32",
         "comment": "Prometheus read-only API — Managed by Terraform",
         "disabled": false,
-        "group": "${routeros_system_user_group.axon_prometheus.name}",
+        "group": "${routeros_system_user_group.ap1_prometheus.name}",
         "name": "prometheus",
         "password": "${random_password.routeros_exporter.result}",
-        "provider": "routeros.axon"
+        "provider": "routeros.ap1"
       },
-      "nexus_prometheus": {
+      "ap2_prometheus": {
         "address": "10.99.0.1/32",
         "comment": "Prometheus read-only API — Managed by Terraform",
         "disabled": false,
-        "group": "${routeros_system_user_group.nexus_prometheus.name}",
+        "group": "${routeros_system_user_group.ap2_prometheus.name}",
         "name": "prometheus",
         "password": "${random_password.routeros_exporter.result}",
-        "provider": "routeros.nexus"
+        "provider": "routeros.ap2"
       },
-      "nimbus_prometheus": {
+      "sw1_prometheus": {
         "address": "10.99.0.1/32",
         "comment": "Prometheus read-only API — Managed by Terraform",
         "disabled": false,
-        "group": "${routeros_system_user_group.nimbus_prometheus.name}",
+        "group": "${routeros_system_user_group.sw1_prometheus.name}",
         "name": "prometheus",
         "password": "${random_password.routeros_exporter.result}",
-        "provider": "routeros.nimbus"
+        "provider": "routeros.sw1"
       },
-      "zephyr_prometheus": {
+      "sw2_prometheus": {
         "address": "10.99.0.1/32",
         "comment": "Prometheus read-only API — Managed by Terraform",
         "disabled": false,
-        "group": "${routeros_system_user_group.zephyr_prometheus.name}",
+        "group": "${routeros_system_user_group.sw2_prometheus.name}",
         "name": "prometheus",
         "password": "${random_password.routeros_exporter.result}",
-        "provider": "routeros.zephyr"
+        "provider": "routeros.sw2"
       }
     },
     "routeros_system_user_group": {
-      "axon_prometheus": {
+      "ap1_prometheus": {
         "comment": "Prometheus read-only API — Managed by Terraform",
         "name": "prometheus",
         "policy": [
           "api",
           "read"
         ],
-        "provider": "routeros.axon"
+        "provider": "routeros.ap1"
       },
-      "nexus_prometheus": {
+      "ap2_prometheus": {
         "comment": "Prometheus read-only API — Managed by Terraform",
         "name": "prometheus",
         "policy": [
           "api",
           "read"
         ],
-        "provider": "routeros.nexus"
+        "provider": "routeros.ap2"
       },
-      "nimbus_prometheus": {
+      "sw1_prometheus": {
         "comment": "Prometheus read-only API — Managed by Terraform",
         "name": "prometheus",
         "policy": [
           "api",
           "read"
         ],
-        "provider": "routeros.nimbus"
+        "provider": "routeros.sw1"
       },
-      "zephyr_prometheus": {
+      "sw2_prometheus": {
         "comment": "Prometheus read-only API — Managed by Terraform",
         "name": "prometheus",
         "policy": [
           "api",
           "read"
         ],
-        "provider": "routeros.zephyr"
+        "provider": "routeros.sw2"
       }
     },
     "routeros_tool_bandwidth_server": {
-      "axon": {
+      "ap1": {
         "enabled": false,
-        "provider": "routeros.axon"
+        "provider": "routeros.ap1"
       },
-      "nexus": {
+      "ap2": {
         "enabled": false,
-        "provider": "routeros.nexus"
+        "provider": "routeros.ap2"
       },
-      "nimbus": {
+      "sw1": {
         "enabled": false,
-        "provider": "routeros.nimbus"
+        "provider": "routeros.sw1"
       },
-      "zephyr": {
+      "sw2": {
         "enabled": false,
-        "provider": "routeros.zephyr"
+        "provider": "routeros.sw2"
       }
     },
     "routeros_tool_mac_server": {
-      "axon": {
+      "ap1": {
         "allowed_interface_list": "none",
-        "provider": "routeros.axon"
+        "provider": "routeros.ap1"
       },
-      "nexus": {
+      "ap2": {
         "allowed_interface_list": "none",
-        "provider": "routeros.nexus"
+        "provider": "routeros.ap2"
       },
-      "nimbus": {
+      "sw1": {
         "allowed_interface_list": "none",
-        "provider": "routeros.nimbus"
+        "provider": "routeros.sw1"
       },
-      "zephyr": {
+      "sw2": {
         "allowed_interface_list": "none",
-        "provider": "routeros.zephyr"
+        "provider": "routeros.sw2"
       }
     },
     "routeros_tool_mac_server_ping": {
-      "axon": {
+      "ap1": {
         "enabled": false,
-        "provider": "routeros.axon"
+        "provider": "routeros.ap1"
       },
-      "nexus": {
+      "ap2": {
         "enabled": false,
-        "provider": "routeros.nexus"
+        "provider": "routeros.ap2"
       },
-      "nimbus": {
+      "sw1": {
         "enabled": false,
-        "provider": "routeros.nimbus"
+        "provider": "routeros.sw1"
       },
-      "zephyr": {
+      "sw2": {
         "enabled": false,
-        "provider": "routeros.zephyr"
+        "provider": "routeros.sw2"
       }
     },
     "routeros_tool_mac_server_winbox": {
-      "axon": {
+      "ap1": {
         "allowed_interface_list": "none",
-        "provider": "routeros.axon"
+        "provider": "routeros.ap1"
       },
-      "nexus": {
+      "ap2": {
         "allowed_interface_list": "none",
-        "provider": "routeros.nexus"
+        "provider": "routeros.ap2"
       },
-      "nimbus": {
+      "sw1": {
         "allowed_interface_list": "none",
-        "provider": "routeros.nimbus"
+        "provider": "routeros.sw1"
       },
-      "zephyr": {
+      "sw2": {
         "allowed_interface_list": "none",
-        "provider": "routeros.zephyr"
+        "provider": "routeros.sw2"
       }
     },
     "routeros_wifi": {
-      "nimbus_wifi1": {
+      "ap1_wifi1": {
         "configuration": {
-          "config": "${routeros_wifi_configuration.nimbus_main.name}"
+          "config": "${routeros_wifi_configuration.ap1_main.name}"
         },
         "datapath": {
-          "config": "${routeros_wifi_datapath.nimbus_main.name}"
+          "config": "${routeros_wifi_datapath.ap1_main.name}"
         },
         "disabled": false,
         "name": "wifi1",
-        "provider": "routeros.nimbus",
+        "provider": "routeros.ap1",
         "security": {
           "authentication_types": "wpa2-psk,wpa3-psk",
-          "config": "${routeros_wifi_security.nimbus_main.name}",
+          "config": "${routeros_wifi_security.ap1_main.name}",
           "passphrase": "${sensitive(data.external.wifi-home.result.secret)}"
         }
       },
-      "nimbus_wifi1_guest": {
+      "ap1_wifi1_guest": {
         "configuration": {
-          "config": "${routeros_wifi_configuration.nimbus_guest.name}"
+          "config": "${routeros_wifi_configuration.ap1_guest.name}"
         },
         "disabled": false,
-        "master_interface": "${routeros_wifi.nimbus_wifi1.name}",
+        "master_interface": "${routeros_wifi.ap1_wifi1.name}",
         "name": "wifi1-guest",
-        "provider": "routeros.nimbus"
+        "provider": "routeros.ap1"
       },
-      "nimbus_wifi1_iot": {
+      "ap1_wifi1_iot": {
         "configuration": {
-          "config": "${routeros_wifi_configuration.nimbus_iot.name}"
+          "config": "${routeros_wifi_configuration.ap1_iot.name}"
         },
         "disabled": false,
-        "master_interface": "${routeros_wifi.nimbus_wifi1.name}",
+        "master_interface": "${routeros_wifi.ap1_wifi1.name}",
         "name": "wifi1-iot",
-        "provider": "routeros.nimbus"
+        "provider": "routeros.ap1"
       },
-      "nimbus_wifi2": {
+      "ap1_wifi2": {
         "configuration": {
-          "config": "${routeros_wifi_configuration.nimbus_main.name}"
+          "config": "${routeros_wifi_configuration.ap1_main.name}"
         },
         "datapath": {
-          "config": "${routeros_wifi_datapath.nimbus_main.name}"
+          "config": "${routeros_wifi_datapath.ap1_main.name}"
         },
         "disabled": false,
         "name": "wifi2",
-        "provider": "routeros.nimbus",
+        "provider": "routeros.ap1",
         "security": {
           "authentication_types": "wpa2-psk,wpa3-psk",
-          "config": "${routeros_wifi_security.nimbus_main.name}",
+          "config": "${routeros_wifi_security.ap1_main.name}",
           "passphrase": "${sensitive(data.external.wifi-home.result.secret)}"
         }
       },
-      "nimbus_wifi2_guest": {
+      "ap1_wifi2_guest": {
         "configuration": {
-          "config": "${routeros_wifi_configuration.nimbus_guest.name}"
+          "config": "${routeros_wifi_configuration.ap1_guest.name}"
         },
         "disabled": false,
-        "master_interface": "${routeros_wifi.nimbus_wifi2.name}",
+        "master_interface": "${routeros_wifi.ap1_wifi2.name}",
         "name": "wifi2-guest",
-        "provider": "routeros.nimbus"
+        "provider": "routeros.ap1"
       },
-      "nimbus_wifi2_iot": {
+      "ap1_wifi2_iot": {
         "configuration": {
-          "config": "${routeros_wifi_configuration.nimbus_iot.name}"
+          "config": "${routeros_wifi_configuration.ap1_iot.name}"
         },
         "disabled": false,
-        "master_interface": "${routeros_wifi.nimbus_wifi2.name}",
+        "master_interface": "${routeros_wifi.ap1_wifi2.name}",
         "name": "wifi2-iot",
-        "provider": "routeros.nimbus"
+        "provider": "routeros.ap1"
       },
-      "zephyr_wifi1": {
+      "ap2_wifi1": {
         "configuration": {
-          "config": "${routeros_wifi_configuration.zephyr_main.name}"
+          "config": "${routeros_wifi_configuration.ap2_main.name}"
         },
         "datapath": {
-          "config": "${routeros_wifi_datapath.zephyr_main.name}"
+          "config": "${routeros_wifi_datapath.ap2_main.name}"
         },
         "disabled": false,
         "name": "wifi1",
-        "provider": "routeros.zephyr",
+        "provider": "routeros.ap2",
         "security": {
           "authentication_types": "wpa2-psk,wpa3-psk",
-          "config": "${routeros_wifi_security.zephyr_main.name}",
+          "config": "${routeros_wifi_security.ap2_main.name}",
           "passphrase": "${sensitive(data.external.wifi-home.result.secret)}"
         }
       },
-      "zephyr_wifi1_guest": {
+      "ap2_wifi1_guest": {
         "configuration": {
-          "config": "${routeros_wifi_configuration.zephyr_guest.name}"
+          "config": "${routeros_wifi_configuration.ap2_guest.name}"
         },
         "disabled": false,
-        "master_interface": "${routeros_wifi.zephyr_wifi1.name}",
+        "master_interface": "${routeros_wifi.ap2_wifi1.name}",
         "name": "wifi1-guest",
-        "provider": "routeros.zephyr"
+        "provider": "routeros.ap2"
       },
-      "zephyr_wifi1_iot": {
+      "ap2_wifi1_iot": {
         "configuration": {
-          "config": "${routeros_wifi_configuration.zephyr_iot.name}"
+          "config": "${routeros_wifi_configuration.ap2_iot.name}"
         },
         "disabled": false,
-        "master_interface": "${routeros_wifi.zephyr_wifi1.name}",
+        "master_interface": "${routeros_wifi.ap2_wifi1.name}",
         "name": "wifi1-iot",
-        "provider": "routeros.zephyr"
+        "provider": "routeros.ap2"
       },
-      "zephyr_wifi2": {
+      "ap2_wifi2": {
         "configuration": {
-          "config": "${routeros_wifi_configuration.zephyr_main.name}"
+          "config": "${routeros_wifi_configuration.ap2_main.name}"
         },
         "datapath": {
-          "config": "${routeros_wifi_datapath.zephyr_main.name}"
+          "config": "${routeros_wifi_datapath.ap2_main.name}"
         },
         "disabled": false,
         "name": "wifi2",
-        "provider": "routeros.zephyr",
+        "provider": "routeros.ap2",
         "security": {
           "authentication_types": "wpa2-psk,wpa3-psk",
-          "config": "${routeros_wifi_security.zephyr_main.name}",
+          "config": "${routeros_wifi_security.ap2_main.name}",
           "passphrase": "${sensitive(data.external.wifi-home.result.secret)}"
         }
       },
-      "zephyr_wifi2_guest": {
+      "ap2_wifi2_guest": {
         "configuration": {
-          "config": "${routeros_wifi_configuration.zephyr_guest.name}"
+          "config": "${routeros_wifi_configuration.ap2_guest.name}"
         },
         "disabled": false,
-        "master_interface": "${routeros_wifi.zephyr_wifi2.name}",
+        "master_interface": "${routeros_wifi.ap2_wifi2.name}",
         "name": "wifi2-guest",
-        "provider": "routeros.zephyr"
+        "provider": "routeros.ap2"
       },
-      "zephyr_wifi2_iot": {
+      "ap2_wifi2_iot": {
         "configuration": {
-          "config": "${routeros_wifi_configuration.zephyr_iot.name}"
+          "config": "${routeros_wifi_configuration.ap2_iot.name}"
         },
         "disabled": false,
-        "master_interface": "${routeros_wifi.zephyr_wifi2.name}",
+        "master_interface": "${routeros_wifi.ap2_wifi2.name}",
         "name": "wifi2-iot",
-        "provider": "routeros.zephyr"
+        "provider": "routeros.ap2"
       }
     },
     "routeros_wifi_access_list": {
-      "nimbus_52_54_00_00_00_0a": {
+      "ap1_52_54_00_00_00_0a": {
         "action": "reject",
         "comment": "Blocked — Managed by Terraform",
         "mac_address": "52:54:00:00:00:0A",
-        "provider": "routeros.nimbus"
+        "provider": "routeros.ap1"
       },
-      "zephyr_52_54_00_00_00_0a": {
+      "ap2_52_54_00_00_00_0a": {
         "action": "reject",
         "comment": "Blocked — Managed by Terraform",
         "mac_address": "52:54:00:00:00:0A",
-        "provider": "routeros.zephyr"
+        "provider": "routeros.ap2"
       }
     },
     "routeros_wifi_configuration": {
-      "nimbus_guest": {
+      "ap1_guest": {
         "country": "United States",
         "datapath": {
-          "config": "${routeros_wifi_datapath.nimbus_guest.name}"
+          "config": "${routeros_wifi_datapath.ap1_guest.name}"
         },
         "hide_ssid": false,
         "mode": "ap",
-        "name": "nimbus-guest",
-        "provider": "routeros.nimbus",
+        "name": "ap1-guest",
+        "provider": "routeros.ap1",
         "security": {
-          "config": "${routeros_wifi_security.nimbus_guest.name}"
+          "config": "${routeros_wifi_security.ap1_guest.name}"
         },
         "ssid": "Guests"
       },
-      "nimbus_iot": {
+      "ap1_iot": {
         "country": "United States",
         "datapath": {
-          "config": "${routeros_wifi_datapath.nimbus_iot.name}"
+          "config": "${routeros_wifi_datapath.ap1_iot.name}"
         },
         "hide_ssid": true,
         "mode": "ap",
-        "name": "nimbus-iot",
-        "provider": "routeros.nimbus",
+        "name": "ap1-iot",
+        "provider": "routeros.ap1",
         "security": {
-          "config": "${routeros_wifi_security.nimbus_iot.name}"
+          "config": "${routeros_wifi_security.ap1_iot.name}"
         },
         "ssid": "Things"
       },
-      "nimbus_main": {
+      "ap1_main": {
         "country": "United States",
         "datapath": {
-          "config": "${routeros_wifi_datapath.nimbus_main.name}"
+          "config": "${routeros_wifi_datapath.ap1_main.name}"
         },
         "hide_ssid": false,
         "mode": "ap",
-        "name": "nimbus-main",
-        "provider": "routeros.nimbus",
+        "name": "ap1-main",
+        "provider": "routeros.ap1",
         "security": {
-          "config": "${routeros_wifi_security.nimbus_main.name}"
+          "config": "${routeros_wifi_security.ap1_main.name}"
         },
         "ssid": "Home"
       },
-      "zephyr_guest": {
+      "ap2_guest": {
         "country": "United States",
         "datapath": {
-          "config": "${routeros_wifi_datapath.zephyr_guest.name}"
+          "config": "${routeros_wifi_datapath.ap2_guest.name}"
         },
         "hide_ssid": false,
         "mode": "ap",
-        "name": "zephyr-guest",
-        "provider": "routeros.zephyr",
+        "name": "ap2-guest",
+        "provider": "routeros.ap2",
         "security": {
-          "config": "${routeros_wifi_security.zephyr_guest.name}"
+          "config": "${routeros_wifi_security.ap2_guest.name}"
         },
         "ssid": "Guests"
       },
-      "zephyr_iot": {
+      "ap2_iot": {
         "country": "United States",
         "datapath": {
-          "config": "${routeros_wifi_datapath.zephyr_iot.name}"
+          "config": "${routeros_wifi_datapath.ap2_iot.name}"
         },
         "hide_ssid": true,
         "mode": "ap",
-        "name": "zephyr-iot",
-        "provider": "routeros.zephyr",
+        "name": "ap2-iot",
+        "provider": "routeros.ap2",
         "security": {
-          "config": "${routeros_wifi_security.zephyr_iot.name}"
+          "config": "${routeros_wifi_security.ap2_iot.name}"
         },
         "ssid": "Things"
       },
-      "zephyr_main": {
+      "ap2_main": {
         "country": "United States",
         "datapath": {
-          "config": "${routeros_wifi_datapath.zephyr_main.name}"
+          "config": "${routeros_wifi_datapath.ap2_main.name}"
         },
         "hide_ssid": false,
         "mode": "ap",
-        "name": "zephyr-main",
-        "provider": "routeros.zephyr",
+        "name": "ap2-main",
+        "provider": "routeros.ap2",
         "security": {
-          "config": "${routeros_wifi_security.zephyr_main.name}"
+          "config": "${routeros_wifi_security.ap2_main.name}"
         },
         "ssid": "Home"
       }
     },
     "routeros_wifi_datapath": {
-      "nimbus_guest": {
-        "bridge": "${routeros_interface_bridge.nimbus_guest.name}",
-        "name": "nimbus-guest",
-        "provider": "routeros.nimbus"
+      "ap1_guest": {
+        "bridge": "${routeros_interface_bridge.ap1_guest.name}",
+        "name": "ap1-guest",
+        "provider": "routeros.ap1"
       },
-      "nimbus_iot": {
-        "bridge": "${routeros_interface_bridge.nimbus_iot.name}",
-        "name": "nimbus-iot",
-        "provider": "routeros.nimbus"
+      "ap1_iot": {
+        "bridge": "${routeros_interface_bridge.ap1_iot.name}",
+        "name": "ap1-iot",
+        "provider": "routeros.ap1"
       },
-      "nimbus_main": {
-        "bridge": "${routeros_interface_bridge.nimbus_trusted.name}",
-        "name": "nimbus-main",
-        "provider": "routeros.nimbus"
+      "ap1_main": {
+        "bridge": "${routeros_interface_bridge.ap1_trusted.name}",
+        "name": "ap1-main",
+        "provider": "routeros.ap1"
       },
-      "zephyr_guest": {
-        "bridge": "${routeros_interface_bridge.zephyr_guest.name}",
-        "name": "zephyr-guest",
-        "provider": "routeros.zephyr"
+      "ap2_guest": {
+        "bridge": "${routeros_interface_bridge.ap2_guest.name}",
+        "name": "ap2-guest",
+        "provider": "routeros.ap2"
       },
-      "zephyr_iot": {
-        "bridge": "${routeros_interface_bridge.zephyr_iot.name}",
-        "name": "zephyr-iot",
-        "provider": "routeros.zephyr"
+      "ap2_iot": {
+        "bridge": "${routeros_interface_bridge.ap2_iot.name}",
+        "name": "ap2-iot",
+        "provider": "routeros.ap2"
       },
-      "zephyr_main": {
-        "bridge": "${routeros_interface_bridge.zephyr_trusted.name}",
-        "name": "zephyr-main",
-        "provider": "routeros.zephyr"
+      "ap2_main": {
+        "bridge": "${routeros_interface_bridge.ap2_trusted.name}",
+        "name": "ap2-main",
+        "provider": "routeros.ap2"
       }
     },
     "routeros_wifi_security": {
-      "nimbus_guest": {
+      "ap1_guest": {
         "authentication_types": [
           "wpa2-psk",
           "wpa3-psk"
         ],
-        "name": "nimbus-guest",
+        "name": "ap1-guest",
         "passphrase": "${sensitive(data.external.wifi-guests.result.secret)}",
-        "provider": "routeros.nimbus"
+        "provider": "routeros.ap1"
       },
-      "nimbus_iot": {
+      "ap1_iot": {
         "authentication_types": [
           "wpa2-psk",
           "wpa3-psk"
         ],
-        "name": "nimbus-iot",
+        "name": "ap1-iot",
         "passphrase": "${sensitive(data.external.wifi-things.result.secret)}",
-        "provider": "routeros.nimbus"
+        "provider": "routeros.ap1"
       },
-      "nimbus_main": {
+      "ap1_main": {
         "authentication_types": [
           "wpa2-psk",
           "wpa3-psk"
         ],
-        "name": "nimbus-main",
+        "name": "ap1-main",
         "passphrase": "${sensitive(data.external.wifi-home.result.secret)}",
-        "provider": "routeros.nimbus"
+        "provider": "routeros.ap1"
       },
-      "zephyr_guest": {
+      "ap2_guest": {
         "authentication_types": [
           "wpa2-psk",
           "wpa3-psk"
         ],
-        "name": "zephyr-guest",
+        "name": "ap2-guest",
         "passphrase": "${sensitive(data.external.wifi-guests.result.secret)}",
-        "provider": "routeros.zephyr"
+        "provider": "routeros.ap2"
       },
-      "zephyr_iot": {
+      "ap2_iot": {
         "authentication_types": [
           "wpa2-psk",
           "wpa3-psk"
         ],
-        "name": "zephyr-iot",
+        "name": "ap2-iot",
         "passphrase": "${sensitive(data.external.wifi-things.result.secret)}",
-        "provider": "routeros.zephyr"
+        "provider": "routeros.ap2"
       },
-      "zephyr_main": {
+      "ap2_main": {
         "authentication_types": [
           "wpa2-psk",
           "wpa3-psk"
         ],
-        "name": "zephyr-main",
+        "name": "ap2-main",
         "passphrase": "${sensitive(data.external.wifi-home.result.secret)}",
-        "provider": "routeros.zephyr"
+        "provider": "routeros.ap2"
       }
     },
     "terraform_data": {

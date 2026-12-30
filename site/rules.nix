@@ -299,6 +299,9 @@ let
     )
     ++ lib.concatLists (
       lib.mapAttrsToList (name: record: [
+        (rule "lan.dns.${name}.host" (
+          !lib.any (host: record.host == "${host}.${config.lan.domain}") (lib.attrNames hosts)
+        ) "${record.host} is already a host's own name on the LAN")
         (rule "lan.dns.${name}" (record.lan != null || record.tailnet != null) "needs lan, tailnet or both")
         (rule "lan.dns.${name}.tailnet" (
           record.tailnet == null || config.tailnet.addresses ? ${record.tailnet}

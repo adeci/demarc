@@ -40,11 +40,11 @@
     "do-ip6": false,
     "domain-insecure": [
       "lan",
-      "atlas.example.org",
-      "mandate.example.org",
+      "auth.example.org",
+      "cloud.example.org",
+      "forum.example.org",
       "paperless.example.org",
-      "raidho.example.org",
-      "underclass.example.org"
+      "wiki.example.org"
     ],
     "interface": [
       "127.0.0.1",
@@ -57,49 +57,49 @@
     ],
     "ip-freebind": true,
     "local-data": [
-      "\"aero.lan. A 10.10.0.40\"",
-      "\"atropos.lan. A 10.10.0.60\"",
-      "\"axon.lan. A 10.99.0.3\"",
-      "\"charybdis.lan. A 10.50.0.11\"",
-      "\"clotho.lan. A 10.10.0.61\"",
-      "\"kat-laptop.lan. A 10.10.0.41\"",
-      "\"lachesis.lan. A 10.40.0.62\"",
-      "\"leviathan.lan. A 10.10.0.20\"",
-      "\"leviathan-idrac.lan. A 10.10.0.21\"",
-      "\"nexus.lan. A 10.99.0.2\"",
-      "\"nimbus.lan. A 10.99.0.6\"",
-      "\"scylla.lan. A 10.50.0.10\"",
-      "\"sequoia.lan. A 10.10.0.10\"",
-      "\"zephyr.lan. A 10.99.0.5\"",
-      "\"atlas.example.org. A 100.64.0.15\"",
-      "\"mandate.example.org. A 100.64.0.10\"",
+      "\"ap1.lan. A 10.99.0.5\"",
+      "\"ap2.lan. A 10.99.0.6\"",
+      "\"desktop.lan. A 10.10.0.40\"",
+      "\"hv.lan. A 10.10.0.20\"",
+      "\"hv-bmc.lan. A 10.10.0.21\"",
+      "\"laptop2.lan. A 10.10.0.41\"",
+      "\"nas.lan. A 10.10.0.10\"",
+      "\"node1.lan. A 10.10.0.60\"",
+      "\"node2.lan. A 10.10.0.61\"",
+      "\"node3.lan. A 10.40.0.62\"",
+      "\"sw1.lan. A 10.99.0.2\"",
+      "\"sw2.lan. A 10.99.0.3\"",
+      "\"vm1.lan. A 10.50.0.10\"",
+      "\"vm2.lan. A 10.50.0.11\"",
+      "\"auth.example.org. A 100.64.0.10\"",
+      "\"cloud.example.org. A 10.10.0.10\"",
+      "\"forum.example.org. A 100.64.0.15\"",
       "\"paperless.example.org. A 10.10.0.10\"",
-      "\"raidho.example.org. A 10.10.0.10\"",
-      "\"underclass.example.org. A 100.64.0.15\""
+      "\"wiki.example.org. A 100.64.0.15\""
     ],
     "local-data-ptr": [
-      "\"10.10.0.40 aero.lan\"",
-      "\"10.10.0.60 atropos.lan\"",
-      "\"10.99.0.3 axon.lan\"",
-      "\"10.50.0.11 charybdis.lan\"",
-      "\"10.10.0.61 clotho.lan\"",
-      "\"10.10.0.41 kat-laptop.lan\"",
-      "\"10.40.0.62 lachesis.lan\"",
-      "\"10.10.0.20 leviathan.lan\"",
-      "\"10.10.0.21 leviathan-idrac.lan\"",
-      "\"10.99.0.2 nexus.lan\"",
-      "\"10.99.0.6 nimbus.lan\"",
-      "\"10.50.0.10 scylla.lan\"",
-      "\"10.10.0.10 sequoia.lan\"",
-      "\"10.99.0.5 zephyr.lan\""
+      "\"10.99.0.5 ap1.lan\"",
+      "\"10.99.0.6 ap2.lan\"",
+      "\"10.10.0.40 desktop.lan\"",
+      "\"10.10.0.20 hv.lan\"",
+      "\"10.10.0.21 hv-bmc.lan\"",
+      "\"10.10.0.41 laptop2.lan\"",
+      "\"10.10.0.10 nas.lan\"",
+      "\"10.10.0.60 node1.lan\"",
+      "\"10.10.0.61 node2.lan\"",
+      "\"10.40.0.62 node3.lan\"",
+      "\"10.99.0.2 sw1.lan\"",
+      "\"10.99.0.3 sw2.lan\"",
+      "\"10.50.0.10 vm1.lan\"",
+      "\"10.50.0.11 vm2.lan\""
     ],
     "local-zone": [
       "\"lan.\" static",
-      "\"atlas.example.org.\" transparent",
-      "\"mandate.example.org.\" transparent",
+      "\"auth.example.org.\" transparent",
+      "\"cloud.example.org.\" transparent",
+      "\"forum.example.org.\" transparent",
       "\"paperless.example.org.\" transparent",
-      "\"raidho.example.org.\" transparent",
-      "\"underclass.example.org.\" transparent"
+      "\"wiki.example.org.\" transparent"
     ],
     "pidfile": "\"\"",
     "prefer-ip6": false,
@@ -109,10 +109,10 @@
   "view": [
     {
       "local-data": [
-        "\"raidho.example.org. A 100.64.0.15\""
+        "\"cloud.example.org. A 100.64.0.15\""
       ],
       "local-zone": [
-        "\"raidho.example.org.\" transparent"
+        "\"cloud.example.org.\" transparent"
       ],
       "name": "tailnet",
       "view-first": true

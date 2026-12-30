@@ -1,10 +1,10 @@
-# nexus, a CRS328-24P-4S+RM: its whole configuration, for a device with none.
-:if ([:len $"routeros-admin"] = 0) do={ :error "nexus: the variable routeros-admin is not set" }
-:if ([:len $"routeros-exporter"] = 0) do={ :error "nexus: the variable routeros-exporter is not set" }
-{ :local waited 0; :while (([:len [/interface ethernet find]] < 28)) do={ :if ($waited = 60) do={ :error "nexus: its interfaces did not appear" }; :delay 1s; :set waited ($waited + 1) } }
-/system identity set name="nexus"
+# sw1, a CRS328-24P-4S+RM: its whole configuration, for a device with none.
+:if ([:len $"routeros-admin"] = 0) do={ :error "sw1: the variable routeros-admin is not set" }
+:if ([:len $"routeros-exporter"] = 0) do={ :error "sw1: the variable routeros-exporter is not set" }
+{ :local waited 0; :while (([:len [/interface ethernet find]] < 28)) do={ :if ($waited = 60) do={ :error "sw1: its interfaces did not appear" }; :delay 1s; :set waited ($waited + 1) } }
+/system identity set name="sw1"
 /user set [find name="admin"] password=$"routeros-admin"
-/ip dhcp-client option add code=61 name="clientid_name" value="0x006e65787573"
+/ip dhcp-client option add code=61 name="clientid_name" value="0x00737731"
 /ip dhcp-client add dhcp-options="hostname,clientid_name" disabled=no interface="ether1"
 /ip service set [find name="ssh"] address="10.99.0.0/24" port=22
 /ip service set [find name="api"] address="10.99.0.0/24" port=8728
@@ -26,15 +26,15 @@
 /interface ethernet set [find default-name="ether2"] name="ether2" poe-out="auto-on"
 /interface ethernet set [find default-name="ether3"] name="ether3" poe-out="auto-on"
 /interface bridge add name="bridge" vlan-filtering=no
-/interface bridge port add bridge="bridge" comment="zephyr ether1" frame-types="admit-all" ingress-filtering=yes interface="ether2" pvid=99
-/interface bridge port add bridge="bridge" comment="nimbus ether1" frame-types="admit-all" ingress-filtering=yes interface="ether3" pvid=99
-/interface bridge port add bridge="bridge" comment="kat-laptop" frame-types="admit-only-untagged-and-priority-tagged" ingress-filtering=yes interface="ether4" pvid=10
+/interface bridge port add bridge="bridge" comment="ap1 ether1" frame-types="admit-all" ingress-filtering=yes interface="ether2" pvid=99
+/interface bridge port add bridge="bridge" comment="ap2 ether1" frame-types="admit-all" ingress-filtering=yes interface="ether3" pvid=99
+/interface bridge port add bridge="bridge" comment="laptop2" frame-types="admit-only-untagged-and-priority-tagged" ingress-filtering=yes interface="ether4" pvid=10
 /interface bridge port add bridge="bridge" frame-types="admit-only-untagged-and-priority-tagged" ingress-filtering=yes interface="ether5" pvid=10
-/interface bridge port add bridge="bridge" comment="sequoia" frame-types="admit-only-untagged-and-priority-tagged" ingress-filtering=yes interface="ether6" pvid=10
+/interface bridge port add bridge="bridge" comment="nas" frame-types="admit-only-untagged-and-priority-tagged" ingress-filtering=yes interface="ether6" pvid=10
 /interface bridge port add bridge="bridge" frame-types="admit-only-untagged-and-priority-tagged" ingress-filtering=yes interface="ether7" pvid=10
 /interface bridge port add bridge="bridge" frame-types="admit-only-untagged-and-priority-tagged" ingress-filtering=yes interface="ether8" pvid=10
 /interface bridge port add bridge="bridge" comment="printer" frame-types="admit-only-untagged-and-priority-tagged" ingress-filtering=yes interface="ether9" pvid=10
-/interface bridge port add bridge="bridge" comment="leviathan-idrac" frame-types="admit-only-untagged-and-priority-tagged" ingress-filtering=yes interface="ether10" pvid=10
+/interface bridge port add bridge="bridge" comment="hv-bmc" frame-types="admit-only-untagged-and-priority-tagged" ingress-filtering=yes interface="ether10" pvid=10
 /interface bridge port add bridge="bridge" frame-types="admit-only-untagged-and-priority-tagged" ingress-filtering=yes interface="ether11" pvid=10
 /interface bridge port add bridge="bridge" frame-types="admit-only-untagged-and-priority-tagged" ingress-filtering=yes interface="ether12" pvid=10
 /interface bridge port add bridge="bridge" frame-types="admit-only-untagged-and-priority-tagged" ingress-filtering=yes interface="ether13" pvid=10
@@ -42,17 +42,17 @@
 /interface bridge port add bridge="bridge" frame-types="admit-only-untagged-and-priority-tagged" ingress-filtering=yes interface="ether15" pvid=10
 /interface bridge port add bridge="bridge" frame-types="admit-only-untagged-and-priority-tagged" ingress-filtering=yes interface="ether16" pvid=10
 /interface bridge port add bridge="bridge" frame-types="admit-only-untagged-and-priority-tagged" ingress-filtering=yes interface="ether17" pvid=10
-/interface bridge port add bridge="bridge" comment="bramble" frame-types="admit-only-untagged-and-priority-tagged" ingress-filtering=yes interface="ether18" pvid=10
+/interface bridge port add bridge="bridge" comment="mini" frame-types="admit-only-untagged-and-priority-tagged" ingress-filtering=yes interface="ether18" pvid=10
 /interface bridge port add bridge="bridge" frame-types="admit-only-untagged-and-priority-tagged" ingress-filtering=yes interface="ether19" pvid=10
 /interface bridge port add bridge="bridge" frame-types="admit-only-untagged-and-priority-tagged" ingress-filtering=yes interface="ether20" pvid=10
 /interface bridge port add bridge="bridge" frame-types="admit-only-untagged-and-priority-tagged" ingress-filtering=yes interface="ether21" pvid=10
 /interface bridge port add bridge="bridge" frame-types="admit-only-untagged-and-priority-tagged" ingress-filtering=yes interface="ether22" pvid=10
 /interface bridge port add bridge="bridge" frame-types="admit-only-untagged-and-priority-tagged" ingress-filtering=yes interface="ether23" pvid=10
 /interface bridge port add bridge="bridge" frame-types="admit-only-untagged-and-priority-tagged" ingress-filtering=yes interface="ether24" pvid=10
-/interface bridge port add bridge="bridge" comment="janus sfpPlus2" frame-types="admit-only-vlan-tagged" ingress-filtering=yes interface="sfp-sfpplus1"
-/interface bridge port add bridge="bridge" comment="axon sfp-sfpplus1" frame-types="admit-all" ingress-filtering=yes interface="sfp-sfpplus2" pvid=99
-/interface bridge port add bridge="bridge" comment="leviathan eno12399np0" frame-types="admit-only-untagged-and-priority-tagged" ingress-filtering=yes interface="sfp-sfpplus3" pvid=10
-/interface bridge port add bridge="bridge" comment="leviathan eno12409np1" frame-types="admit-only-untagged-and-priority-tagged" ingress-filtering=yes interface="sfp-sfpplus4" pvid=50
+/interface bridge port add bridge="bridge" comment="edge sfpPlus2" frame-types="admit-only-vlan-tagged" ingress-filtering=yes interface="sfp-sfpplus1"
+/interface bridge port add bridge="bridge" comment="sw2 sfp-sfpplus1" frame-types="admit-all" ingress-filtering=yes interface="sfp-sfpplus2" pvid=99
+/interface bridge port add bridge="bridge" comment="hv eno12399np0" frame-types="admit-only-untagged-and-priority-tagged" ingress-filtering=yes interface="sfp-sfpplus3" pvid=10
+/interface bridge port add bridge="bridge" comment="hv eno12409np1" frame-types="admit-only-untagged-and-priority-tagged" ingress-filtering=yes interface="sfp-sfpplus4" pvid=50
 /interface bridge vlan add bridge="bridge" tagged="bridge,ether2,ether3,sfp-sfpplus1,sfp-sfpplus2" untagged="ether4,ether5,ether6,ether7,ether8,ether9,ether10,ether11,ether12,ether13,ether14,ether15,ether16,ether17,ether18,ether19,ether20,ether21,ether22,ether23,ether24,sfp-sfpplus3" vlan-ids="10"
 /interface bridge vlan add bridge="bridge" tagged="bridge,ether2,ether3,sfp-sfpplus1,sfp-sfpplus2" vlan-ids="20"
 /interface bridge vlan add bridge="bridge" tagged="bridge,ether2,ether3,sfp-sfpplus1,sfp-sfpplus2" vlan-ids="30"

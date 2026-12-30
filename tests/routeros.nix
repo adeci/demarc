@@ -65,7 +65,7 @@ let
   };
 
   # The tagged site with two entries of a menu that used to share a key, of which Terraform kept one: a rule to a
-  # host called wan beside the rule to the internet, and a name of the site's that a host has in the domain already.
+  # host called wan beside the rule to the internet, and a name of the site's spelled all but as a host's own.
   namesakes = demarc.routeros {
     site = demarc.evalSite (
       sites.tagged
@@ -78,7 +78,7 @@ let
           };
           lan.vlans.things.reaches.hosts.wan.tcp = [ 80 ];
           lan.dns.nas = {
-            host = "nas.home.arpa";
+            host = "nas-home.arpa";
             lan = "nas";
           };
         }

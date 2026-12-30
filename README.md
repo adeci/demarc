@@ -186,7 +186,7 @@ It does not see IPv6, connection states, or any nftables table but `inet demarc`
 
 Whether a UDP port on the router itself is open cannot be told from outside, since a service may stay silent; the simulation checks only that a closed one takes nothing.
 
-demarc's own tests run the simulation for three sites, and then against fifteen routers that each fail their site in one way, such as a moved reservation or a pinhole that also lets ssh through; it must notice every one. The firewall check is likewise run against the firewall with each of its accepting rules deleted and with twenty-five holes cut in it, and the site check against sixty-eight mistakes in a site.
+demarc's own tests run the simulation for three sites, and then against fifteen routers that each fail their site in one way, such as a moved reservation or a pinhole that also lets ssh through; it must notice every one. The firewall check is likewise run against the firewall with each of its accepting rules deleted and with twenty-five holes cut in it, and the site check against sixty-nine mistakes in a site.
 
 The tailnet in a simulation is a wire with Tailscale's interface name on it, not Tailscale.
 

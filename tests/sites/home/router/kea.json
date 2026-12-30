@@ -89,24 +89,24 @@
       ],
       "reservations": [
         {
-          "client-id": "00:61:78:6f:6e",
-          "hostname": "axon",
-          "ip-address": "10.99.0.3"
+          "client-id": "00:61:70:31",
+          "hostname": "ap1",
+          "ip-address": "10.99.0.5"
         },
         {
-          "client-id": "00:6e:65:78:75:73",
-          "hostname": "nexus",
-          "ip-address": "10.99.0.2"
-        },
-        {
-          "client-id": "00:6e:69:6d:62:75:73",
-          "hostname": "nimbus",
+          "client-id": "00:61:70:32",
+          "hostname": "ap2",
           "ip-address": "10.99.0.6"
         },
         {
-          "client-id": "00:7a:65:70:68:79:72",
-          "hostname": "zephyr",
-          "ip-address": "10.99.0.5"
+          "client-id": "00:73:77:31",
+          "hostname": "sw1",
+          "ip-address": "10.99.0.2"
+        },
+        {
+          "client-id": "00:73:77:32",
+          "hostname": "sw2",
+          "ip-address": "10.99.0.3"
         }
       ],
       "subnet": "10.99.0.0/24"
@@ -135,14 +135,14 @@
       ],
       "reservations": [
         {
-          "hostname": "charybdis",
-          "hw-address": "02:00:00:32:00:0b",
-          "ip-address": "10.50.0.11"
-        },
-        {
-          "hostname": "scylla",
+          "hostname": "vm1",
           "hw-address": "02:00:00:32:00:0a",
           "ip-address": "10.50.0.10"
+        },
+        {
+          "hostname": "vm2",
+          "hw-address": "02:00:00:32:00:0b",
+          "ip-address": "10.50.0.11"
         }
       ],
       "subnet": "10.50.0.0/24"
@@ -171,44 +171,44 @@
       ],
       "reservations": [
         {
-          "hostname": "aero",
+          "hostname": "desktop",
           "hw-address": "52:54:00:00:00:07",
           "ip-address": "10.10.0.40"
         },
         {
-          "client-id": "ff:00:00:00:00:00:02:00:00:ab:11:00:00:00:00:00:00:00:01",
-          "hostname": "atropos",
-          "ip-address": "10.10.0.60"
-        },
-        {
-          "client-id": "ff:00:00:00:00:00:02:00:00:ab:11:00:00:00:00:00:00:00:02",
-          "hostname": "clotho",
-          "ip-address": "10.10.0.61"
-        },
-        {
-          "hostname": "kat-laptop",
-          "hw-address": "52:54:00:00:00:08",
-          "ip-address": "10.10.0.41"
-        },
-        {
-          "hostname": "leviathan",
+          "hostname": "hv",
           "hw-address": "52:54:00:00:00:04",
           "ip-address": "10.10.0.20"
         },
         {
-          "hostname": "leviathan-idrac",
+          "hostname": "hv-bmc",
           "hw-address": "52:54:00:00:00:05",
           "ip-address": "10.10.0.21"
+        },
+        {
+          "hostname": "laptop2",
+          "hw-address": "52:54:00:00:00:08",
+          "ip-address": "10.10.0.41"
+        },
+        {
+          "hostname": "nas",
+          "hw-address": "52:54:00:00:00:06",
+          "ip-address": "10.10.0.10"
+        },
+        {
+          "client-id": "ff:00:00:00:00:00:02:00:00:ab:11:00:00:00:00:00:00:00:01",
+          "hostname": "node1",
+          "ip-address": "10.10.0.60"
+        },
+        {
+          "client-id": "ff:00:00:00:00:00:02:00:00:ab:11:00:00:00:00:00:00:00:02",
+          "hostname": "node2",
+          "ip-address": "10.10.0.61"
         },
         {
           "hostname": "printer",
           "hw-address": "52:54:00:00:00:09",
           "ip-address": "10.10.0.50"
-        },
-        {
-          "hostname": "sequoia",
-          "hw-address": "52:54:00:00:00:06",
-          "ip-address": "10.10.0.10"
         }
       ],
       "subnet": "10.10.0.0/24"
@@ -238,7 +238,7 @@
       "reservations": [
         {
           "client-id": "ff:00:00:00:00:00:02:00:00:ab:11:00:00:00:00:00:00:00:03",
-          "hostname": "lachesis",
+          "hostname": "node3",
           "ip-address": "10.40.0.62"
         }
       ],

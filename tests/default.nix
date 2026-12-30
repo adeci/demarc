@@ -38,32 +38,77 @@ let
   # A router given something other than the site.
   given = change: { demarc.site = lib.mkForce (lib.recursiveUpdate home change); };
 
-  # Ways a router can fail the home site, each of which its simulation must notice.
+  # Ways a router can fail the home site, each with the problem its simulation must report.
   failures = {
-    forwards-nothing.boot.kernel.sysctl."net.ipv4.ip_forward" = lib.mkForce 0;
-    hands-out-no-addresses.services.kea.dhcp4.settings.subnet4 = lib.mkForce [ ];
-    answers-only-itself.services.unbound.settings.server.interface = lib.mkForce [ "127.0.0.1" ];
-    moves-a-reservation = given { lan.hosts.sequoia.ip = "10.10.0.11"; };
-    forgets-a-reservation = given { lan.hosts.aero.mac = null; };
-    publishes-a-hidden-host = given { lan.hosts.printer.publishDns = true; };
-    points-a-name-elsewhere = given { lan.dns.paperless.lan = "leviathan"; };
-    answers-the-tailnet-as-the-lan = given { lan.dns.raidho.tailnet = null; };
-    gives-guests-the-time = given { lan.vlans.guest.ntp = true; };
-    gives-appliances-no-time = given { lan.vlans.mgmt.ntp = false; };
-    leaves-a-vlan-off-the-trunk = given {
-      router.ports.sfpPlus2.carries.tagged = lib.remove "guest" home.router.ports.sfpPlus2.carries.tagged;
+    forwards-nothing = {
+      router.boot.kernel.sysctl."net.ipv4.ip_forward" = lib.mkForce 0;
+      noticed = "guest reaches the internet from the router's address: should, but did not";
     };
-    widens-a-pinhole = given {
-      lan.vlans.guest.reaches.hosts.printer.tcp = [
-        22
-        515
-        631
-        9100
-      ];
+    hands-out-no-addresses = {
+      router.services.kea.dhcp4.settings.subnet4 = lib.mkForce [ ];
+      noticed = "desktop gets its address: should, but did not";
     };
-    routes-the-tailnet-to-the-vault = given { lan.vlans.vault.tailnet = true; };
-    lets-guests-ssh-in = given { lan.vlans.guest.admin = true; };
-    keeps-iot-offline = given { lan.vlans.iot.reaches.wan = false; };
+    answers-only-itself = {
+      router.services.unbound.settings.server.interface = lib.mkForce [ "127.0.0.1" ];
+      noticed = "guest asks for desktop.lan: should, but did not";
+    };
+    moves-a-reservation = {
+      router = given { lan.hosts.nas.ip = "10.10.0.11"; };
+      noticed = "nas gets its address: should give 10.10.0.10 10.10.0.1 10.10.0.1 lan, gave 10.10.0.11";
+    };
+    forgets-a-reservation = {
+      router = given { lan.hosts.desktop.mac = null; };
+      noticed = "desktop gets its address: should give 10.10.0.40";
+    };
+    publishes-a-hidden-host = {
+      router = given { lan.hosts.printer.publishDns = true; };
+      noticed = "guest asks for printer.lan: should give nothing, gave 10.10.0.50";
+    };
+    points-a-name-elsewhere = {
+      router = given { lan.dns.paperless.lan = "hv"; };
+      noticed = "guest asks for paperless.example.org: should give 10.10.0.10, gave 10.10.0.20";
+    };
+    answers-the-tailnet-as-the-lan = {
+      router = given { lan.dns.cloud.tailnet = null; };
+      noticed = "the tailnet asks for cloud.example.org: should give 100.64.0.15, gave 10.10.0.10";
+    };
+    gives-guests-the-time = {
+      router = given { lan.vlans.guest.ntp = true; };
+      noticed = "guest gets the time from the router: should not, but did";
+    };
+    gives-appliances-no-time = {
+      router = given { lan.vlans.mgmt.ntp = false; };
+      noticed = "mgmt gets the time from the router: should, but did not";
+    };
+    leaves-a-vlan-off-the-trunk = {
+      router = given {
+        router.ports.sfpPlus2.carries.tagged = lib.remove "guest" home.router.ports.sfpPlus2.carries.tagged;
+      };
+      noticed = "guest.new gets an address from 10.30.0.100 to 10.30.0.250: got 0.0.0.0";
+    };
+    widens-a-pinhole = {
+      router = given {
+        lan.vlans.guest.reaches.hosts.printer.tcp = [
+          22
+          515
+          631
+          9100
+        ];
+      };
+      noticed = "guest reaches printer on tcp 22: should not, but did";
+    };
+    routes-the-tailnet-to-the-vault = {
+      router = given { lan.vlans.vault.tailnet = true; };
+      noticed = "the tailnet reaches vault: should not, but did";
+    };
+    lets-guests-ssh-in = {
+      router = given { lan.vlans.guest.admin = true; };
+      noticed = "guest reaches the router's admin port 22: should not, but did";
+    };
+    keeps-iot-offline = {
+      router = given { lan.vlans.iot.reaches.wan = false; };
+      noticed = "iot reaches the internet from the router's address: should, but did not";
+    };
   };
 
   # Each site evaluates to what its evaluated.json records; regenerate.sh rewrites those.
@@ -87,7 +132,7 @@ let
       ../nixos
       {
         demarc.site = home;
-        networking.hostName = "janus";
+        networking.hostName = "edge";
         system.stateVersion = lib.trivial.release;
       }
       services
@@ -126,8 +171,7 @@ let
       '';
 
   firewallOf =
-    router:
-    lib.findSingle (check: check.name == "demarc-firewall-janus") null null router.system.checks;
+    router: lib.findSingle (check: check.name == "demarc-firewall-edge") null null router.system.checks;
   firewall = firewallOf router;
 
   source = lib.fileset.toSource {
@@ -153,9 +197,9 @@ import ./routeros.nix { inherit pkgs demarc sites; }
     name = "demarc-simulation-of-a-router-that-${name}";
     modules = [
       services
-      failure
+      failure.router
     ];
-    broken = true;
+    broken = failure.noticed;
   })
 ) failures
 // {

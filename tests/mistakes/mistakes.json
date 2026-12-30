@@ -13,8 +13,8 @@
   },
   {
     "id": "rule-host-name-twice",
-    "description": "Added sequoia's second NIC as a device named sequoia, the name the machine already reserves.",
-    "path": "devices.sequoia",
+    "description": "Added nas's second NIC as a device named nas, the name the machine already reserves.",
+    "path": "devices.nas",
     "op": "set",
     "value": {
       "lan": {
@@ -23,19 +23,19 @@
         "vlan": "trusted"
       }
     },
-    "expectLocation": "devices.sequoia",
+    "expectLocation": "devices.nas",
     "expectWords": [
-      "sequoia",
-      "machines.sequoia"
+      "nas",
+      "machines.nas"
     ]
   },
   {
     "id": "rule-address-outside-vlan",
-    "description": "Left a trusted address on lachesis, which is on vault.",
-    "path": "machines.lachesis.lan.ip",
+    "description": "Left a trusted address on node3, which is on vault.",
+    "path": "machines.node3.lan.ip",
     "op": "set",
     "value": "10.10.0.62",
-    "expectLocation": "machines.lachesis.lan.ip",
+    "expectLocation": "machines.node3.lan.ip",
     "expectWords": [
       "10.10.0.62",
       "vault",
@@ -44,11 +44,11 @@
   },
   {
     "id": "rule-address-inside-pool",
-    "description": "Reserved an address for aero inside trusted's DHCP pool.",
-    "path": "devices.aero.lan.ip",
+    "description": "Reserved an address for desktop inside trusted's DHCP pool.",
+    "path": "devices.desktop.lan.ip",
     "op": "set",
     "value": "10.10.0.140",
-    "expectLocation": "devices.aero.lan.ip",
+    "expectLocation": "devices.desktop.lan.ip",
     "expectWords": [
       "10.10.0.140",
       "pool"
@@ -56,26 +56,26 @@
   },
   {
     "id": "rule-address-twice",
-    "description": "Gave kat-laptop the address sequoia holds.",
-    "path": "devices.kat-laptop.lan.ip",
+    "description": "Gave laptop2 the address nas holds.",
+    "path": "devices.laptop2.lan.ip",
     "op": "set",
     "value": "10.10.0.10",
-    "expectLocation": "devices.kat-laptop.lan.ip",
+    "expectLocation": "devices.laptop2.lan.ip",
     "expectWords": [
       "10.10.0.10",
-      "sequoia"
+      "nas"
     ]
   },
   {
     "id": "rule-mac-twice",
-    "description": "Copied scylla's entry for charybdis and kept its MAC.",
-    "path": "vms.charybdis.lan.mac",
+    "description": "Copied vm1's entry for vm2 and kept its MAC.",
+    "path": "vms.vm2.lan.mac",
     "op": "set",
     "value": "02:00:00:32:00:0a",
-    "expectLocation": "vms.charybdis.lan.mac",
+    "expectLocation": "vms.vm2.lan.mac",
     "expectWords": [
       "02:00:00:32:00:0a",
-      "scylla"
+      "vm1"
     ]
   },
   {
@@ -95,26 +95,26 @@
   },
   {
     "id": "rule-client-id-twice",
-    "description": "Copied atropos's DHCP client id onto clotho.",
-    "path": "machines.clotho.lan.clientId",
+    "description": "Copied node1's DHCP client id onto node2.",
+    "path": "machines.node2.lan.clientId",
     "op": "set",
     "value": "ff:00:00:00:00:00:02:00:00:ab:11:00:00:00:00:00:00:00:01",
-    "expectLocation": "machines.clotho.lan.clientId",
+    "expectLocation": "machines.node2.lan.clientId",
     "expectWords": [
       "ff:00:00:00:00:00:02:00:00:ab:11:00:00:00:00:00:00:00:01",
-      "atropos"
+      "node1"
     ]
   },
   {
     "id": "rule-tailnet-address-twice",
-    "description": "Gave bramble the tailnet address atropos has.",
-    "path": "machines.bramble.tailnet",
+    "description": "Gave mini the tailnet address node1 has.",
+    "path": "machines.mini.tailnet",
     "op": "set",
     "value": "100.64.0.2",
-    "expectLocation": "machines.bramble.tailnet",
+    "expectLocation": "machines.mini.tailnet",
     "expectWords": [
       "100.64.0.2",
-      "atropos"
+      "node1"
     ]
   },
   {
@@ -131,35 +131,35 @@
   },
   {
     "id": "rule-dns-name-twice",
-    "description": "Copied the atlas record for underclass and kept its full name.",
-    "path": "lan.dns.underclass.host",
+    "description": "Copied the wiki record for forum and kept its full name.",
+    "path": "lan.dns.forum.host",
     "op": "set",
-    "value": "atlas.example.org",
-    "expectLocation": "lan.dns.underclass.host",
+    "value": "wiki.example.org",
+    "expectLocation": "lan.dns.forum.host",
     "expectWords": [
-      "atlas.example.org",
-      "lan.dns.atlas"
+      "wiki.example.org",
+      "lan.dns.wiki"
     ]
   },
   {
     "id": "rule-dns-tailnet-without-address",
-    "description": "Pointed a tailnet DNS name at chrysalis, which has no tailnet address.",
-    "path": "lan.dns.atlas.tailnet",
+    "description": "Pointed a tailnet DNS name at installer, which has no tailnet address.",
+    "path": "lan.dns.wiki.tailnet",
     "op": "set",
-    "value": "chrysalis",
-    "expectLocation": "lan.dns.atlas.tailnet",
+    "value": "installer",
+    "expectLocation": "lan.dns.wiki.tailnet",
     "expectWords": [
-      "chrysalis",
+      "installer",
       "address"
     ]
   },
   {
     "id": "rule-port-not-on-model",
-    "description": "Configured ether9 on axon, a switch with eight copper ports.",
-    "path": "appliances.axon.ports.ether9.vlan",
+    "description": "Configured ether9 on sw2, a switch with eight copper ports.",
+    "path": "appliances.sw2.ports.ether9.vlan",
     "op": "set",
     "value": "iot",
-    "expectLocation": "appliances.axon.ports.ether9",
+    "expectLocation": "appliances.sw2.ports.ether9",
     "expectWords": [
       "ether9",
       "CRS310-8G+2S+IN"
@@ -167,83 +167,83 @@
   },
   {
     "id": "rule-cable-to-missing-appliance-port",
-    "description": "Cabled nexus to a third SFP+ port on axon, which has two.",
-    "path": "appliances.nexus.ports.sfp-sfpplus2.cable",
+    "description": "Cabled sw1 to a third SFP+ port on sw2, which has two.",
+    "path": "appliances.sw1.ports.sfp-sfpplus2.cable",
     "op": "set",
-    "value": "axon:sfp-sfpplus3",
-    "expectLocation": "appliances.nexus.ports.sfp-sfpplus2.cable",
+    "value": "sw2:sfp-sfpplus3",
+    "expectLocation": "appliances.sw1.ports.sfp-sfpplus2.cable",
     "expectWords": [
-      "axon",
+      "sw2",
       "sfp-sfpplus3",
       "CRS310-8G+2S+IN"
     ]
   },
   {
     "id": "rule-cable-to-missing-router-port",
-    "description": "Cabled nexus to a router port label that is not on the router's case.",
-    "path": "appliances.nexus.ports.ether1.cable",
+    "description": "Cabled sw1 to a router port label that is not on the router's case.",
+    "path": "appliances.sw1.ports.ether1.cable",
     "op": "set",
-    "value": "janus:eth9",
-    "expectLocation": "appliances.nexus.ports.ether1.cable",
+    "value": "edge:eth9",
+    "expectLocation": "appliances.sw1.ports.ether1.cable",
     "expectWords": [
-      "janus",
+      "edge",
       "eth9",
       "router.ports"
     ]
   },
   {
     "id": "rule-port-plugged-twice",
-    "description": "Recorded a second cable into axon's sfp-sfpplus1, which nexus sfp-sfpplus2 already uses.",
-    "path": "appliances.nexus.ports.ether5.cable",
+    "description": "Recorded a second cable into sw2's sfp-sfpplus1, which sw1 sfp-sfpplus2 already uses.",
+    "path": "appliances.sw1.ports.ether5.cable",
     "op": "set",
-    "value": "axon:sfp-sfpplus1",
-    "expectLocation": "appliances.nexus.ports.ether5.cable",
+    "value": "sw2:sfp-sfpplus1",
+    "expectLocation": "appliances.sw1.ports.ether5.cable",
     "expectWords": [
-      "axon:sfp-sfpplus1",
-      "appliances.nexus.ports.sfp-sfpplus2"
+      "sw2:sfp-sfpplus1",
+      "appliances.sw1.ports.sfp-sfpplus2"
     ]
   },
   {
     "id": "rule-host-cabled-twice-without-nic",
-    "description": "Recorded a second cable to sequoia without naming either NIC.",
-    "path": "appliances.axon.ports.ether6.cable",
+    "description": "Recorded a second cable to nas without naming either NIC.",
+    "path": "appliances.sw2.ports.ether6.cable",
     "op": "set",
-    "value": "sequoia",
-    "expectLocation": "appliances.axon.ports.ether6.cable",
+    "value": "nas",
+    "expectLocation": "appliances.sw2.ports.ether6.cable",
     "expectWords": [
-      "sequoia",
-      "appliances.nexus.ports.ether6"
+      "nas",
+      "appliances.sw1.ports.ether6"
     ]
   },
   {
     "id": "rule-router-role-uncabled",
-    "description": "Deleted the cable from nexus to the router's mgmt port.",
-    "path": "appliances.nexus.ports.ether1.cable",
+    "description": "Deleted the cable from sw1 to the router's mgmt port.",
+    "path": "appliances.sw1.ports.ether1.cable",
     "op": "remove",
     "value": null,
     "expectLocation": "router.ports.eth5",
     "expectWords": [
-      "janus:eth5",
+      "edge:eth5",
       "cable"
     ]
   },
   {
     "id": "rule-cable-vlan-mismatch",
-    "description": "Put lachesis's switch port on trusted while lachesis is reserved on vault.",
-    "path": "appliances.axon.ports.ether1.vlan",
+    "description": "Put node3's switch port on trusted while node3 is reserved on vault.",
+    "path": "appliances.sw2.ports.ether1.vlan",
     "op": "set",
     "value": "trusted",
-    "expectLocation": "appliances.axon.ports.ether1",
+    "expectLocation": "appliances.sw2.ports.ether1",
     "expectWords": [
       "trusted",
       "vault",
-      "lachesis"
+      "node3"
     ]
   },
   {
     "id": "rule-switch-stops-bridging-vlan",
-    "description": "Dropped vault from the VLANs axon bridges while its uplink and lachesis's port still carry it.",
-    "path": "appliances.axon.vlans",
+    "description": "Dropped vault from the VLANs sw2 bridges while its uplink and node3's port still carry it.",
+    "path": "appliances.sw2.vlans",
     "op": "set",
     "value": [
       "trusted",
@@ -251,10 +251,10 @@
       "guest",
       "mgmt"
     ],
-    "expectLocation": "appliances.axon.vlans",
+    "expectLocation": "appliances.sw2.vlans",
     "expectWords": [
       "vault",
-      "lachesis"
+      "node3"
     ]
   },
   {
@@ -268,7 +268,7 @@
       "vlan": "iot",
       "publishDns": false
     },
-    "expectLocation": "appliances.nexus.ports.ether9",
+    "expectLocation": "appliances.sw1.ports.ether9",
     "expectWords": [
       "printer",
       "iot",
@@ -289,11 +289,11 @@
   },
   {
     "id": "type-mac-short",
-    "description": "Dropped the last byte of sequoia's MAC.",
-    "path": "machines.sequoia.lan.mac",
+    "description": "Dropped the last byte of nas's MAC.",
+    "path": "machines.nas.lan.mac",
     "op": "set",
     "value": "52:54:00:00:00",
-    "expectLocation": "machines.sequoia.lan.mac",
+    "expectLocation": "machines.nas.lan.mac",
     "expectWords": [
       "52:54:00:00:00",
       "MAC address"
@@ -301,11 +301,11 @@
   },
   {
     "id": "type-client-id-odd",
-    "description": "Dropped the last hex digit of atropos's DHCP client id.",
-    "path": "machines.atropos.lan.clientId",
+    "description": "Dropped the last hex digit of node1's DHCP client id.",
+    "path": "machines.node1.lan.clientId",
     "op": "set",
     "value": "ff:00:00:00:00:00:02:00:00:ab:11:00:00:00:00:00:00:00:0",
-    "expectLocation": "machines.atropos.lan.clientId",
+    "expectLocation": "machines.node1.lan.clientId",
     "expectWords": [
       "ff:00:00:00:00:00:02:00:00:ab:11:00:00:00:00:00:00:00:0",
       "hex"
@@ -338,14 +338,14 @@
   {
     "id": "type-vlan-name-in-list",
     "description": "Misspelt one of the tagged VLANs on an access point's switch port.",
-    "path": "appliances.nexus.ports.ether2.tagged",
+    "path": "appliances.sw1.ports.ether2.tagged",
     "op": "set",
     "value": [
       "trusted",
       "iot",
       "gest"
     ],
-    "expectLocation": "appliances.nexus.ports.ether2.tagged",
+    "expectLocation": "appliances.sw1.ports.ether2.tagged",
     "expectWords": [
       "gest",
       "guest"
@@ -356,11 +356,11 @@
     "description": "Misspelt the LAN host a DNS name points at.",
     "path": "lan.dns.paperless.lan",
     "op": "set",
-    "value": "sequia",
+    "value": "nsa",
     "expectLocation": "lan.dns.paperless.lan",
     "expectWords": [
-      "sequia",
-      "sequoia"
+      "nsa",
+      "nas"
     ]
   },
   {
@@ -368,11 +368,11 @@
     "description": "Misspelt the machine that routes.",
     "path": "router.machine",
     "op": "set",
-    "value": "janis",
+    "value": "egde",
     "expectLocation": "router.machine",
     "expectWords": [
-      "janis",
-      "janus"
+      "egde",
+      "edge"
     ]
   },
   {
@@ -390,34 +390,34 @@
   {
     "id": "rule-cable-to-unknown-host",
     "description": "Misspelt the host a cable leads to.",
-    "path": "appliances.nexus.ports.ether6.cable",
+    "path": "appliances.sw1.ports.ether6.cable",
     "op": "set",
-    "value": "sequia",
-    "expectLocation": "appliances.nexus.ports.ether6.cable",
+    "value": "nsa",
+    "expectLocation": "appliances.sw1.ports.ether6.cable",
     "expectWords": [
-      "sequia",
+      "nsa",
       "host"
     ]
   },
   {
     "id": "type-cable-end-separator",
     "description": "Wrote a cable end with a slash between name and port instead of a colon.",
-    "path": "appliances.nexus.ports.ether1.cable",
+    "path": "appliances.sw1.ports.ether1.cable",
     "op": "set",
-    "value": "janus/eth5",
-    "expectLocation": "appliances.nexus.ports.ether1.cable",
+    "value": "edge/eth5",
+    "expectLocation": "appliances.sw1.ports.ether1.cable",
     "expectWords": [
-      "janus/eth5",
+      "edge/eth5",
       "cable"
     ]
   },
   {
     "id": "type-model-name",
-    "description": "Mistyped axon's model, a minus for a plus.",
-    "path": "appliances.axon.model",
+    "description": "Mistyped sw2's model, a minus for a plus.",
+    "path": "appliances.sw2.model",
     "op": "set",
     "value": "CRS310-8G-2S+IN",
-    "expectLocation": "appliances.axon.model",
+    "expectLocation": "appliances.sw2.model",
     "expectWords": [
       "CRS310-8G-2S+IN",
       "CRS310-8G+2S+IN"
@@ -426,10 +426,10 @@
   {
     "id": "type-enum-poe",
     "description": "Wrote a PoE mode RouterOS does not have.",
-    "path": "appliances.nexus.ports.ether2.poe",
+    "path": "appliances.sw1.ports.ether2.poe",
     "op": "set",
     "value": "auto",
-    "expectLocation": "appliances.nexus.ports.ether2.poe",
+    "expectLocation": "appliances.sw1.ports.ether2.poe",
     "expectWords": [
       "auto-on",
       "forced-on",
@@ -439,10 +439,10 @@
   {
     "id": "type-enum-class",
     "description": "Called a Mac's class macos rather than darwin.",
-    "path": "machines.daedalus.class",
+    "path": "machines.mac.class",
     "op": "set",
     "value": "macos",
-    "expectLocation": "machines.daedalus.class",
+    "expectLocation": "machines.mac.class",
     "expectWords": [
       "macos",
       "darwin",
@@ -466,10 +466,10 @@
   {
     "id": "field-typo-depth-3",
     "description": "Misspelt a machine's field: tailnt for tailnet.",
-    "path": "machines.chrysalis.tailnt",
+    "path": "machines.installer.tailnt",
     "op": "set",
     "value": "100.101.102.103",
-    "expectLocation": "machines.chrysalis.tailnt",
+    "expectLocation": "machines.installer.tailnt",
     "expectWords": [
       "tailnt",
       "tailnet"
@@ -478,10 +478,10 @@
   {
     "id": "field-typo-depth-5",
     "description": "Misspelt a switch port's field: cabel for cable.",
-    "path": "appliances.nexus.ports.ether10.cabel",
+    "path": "appliances.sw1.ports.ether10.cabel",
     "op": "set",
-    "value": "leviathan-idrac",
-    "expectLocation": "appliances.nexus.ports.ether10.cabel",
+    "value": "hv-bmc",
+    "expectLocation": "appliances.sw1.ports.ether10.cabel",
     "expectWords": [
       "cabel",
       "cable"
@@ -508,12 +508,12 @@
   {
     "id": "missing-required-mac",
     "description": "Left the MAC out of a machine's reservation.",
-    "path": "machines.sequoia.lan.mac",
+    "path": "machines.nas.lan.mac",
     "op": "remove",
     "value": null,
-    "expectLocation": "machines.sequoia.lan.mac",
+    "expectLocation": "machines.nas.lan.mac",
     "expectWords": [
-      "sequoia",
+      "nas",
       "mac"
     ]
   },
@@ -523,7 +523,7 @@
     "path": "router.ports.eth5",
     "op": "remove",
     "value": null,
-    "expectLocation": "appliances.nexus.ports.ether1.cable",
+    "expectLocation": "appliances.sw1.ports.ether1.cable",
     "expectWords": [
       "eth5",
       "router.ports"
@@ -699,7 +699,7 @@
     "description": "Named an appliance as the router beside the machine that already is.",
     "path": "router.appliance",
     "op": "set",
-    "value": "nexus",
+    "value": "sw1",
     "expectLocation": "router.appliance",
     "expectWords": [
       "machine",
@@ -772,7 +772,7 @@
     "expectLocation": "lan.vlans.vault",
     "expectWords": [
       "vault",
-      "janus",
+      "edge",
       "no router port"
     ]
   },
@@ -804,11 +804,11 @@
   },
   {
     "id": "rule-host-on-the-gateway",
-    "description": "Reserved trusted's gateway address for aero.",
-    "path": "devices.aero.lan.ip",
+    "description": "Reserved trusted's gateway address for desktop.",
+    "path": "devices.desktop.lan.ip",
     "op": "set",
     "value": "10.10.0.1",
-    "expectLocation": "devices.aero.lan.ip",
+    "expectLocation": "devices.desktop.lan.ip",
     "expectWords": [
       "10.10.0.1",
       "gateway"
@@ -816,11 +816,11 @@
   },
   {
     "id": "rule-tailnet-address-outside-range",
-    "description": "Gave bramble a LAN address as its tailnet address.",
-    "path": "machines.bramble.tailnet",
+    "description": "Gave mini a LAN address as its tailnet address.",
+    "path": "machines.mini.tailnet",
     "op": "set",
     "value": "10.10.0.99",
-    "expectLocation": "machines.bramble.tailnet",
+    "expectLocation": "machines.mini.tailnet",
     "expectWords": [
       "10.10.0.99",
       "100.64.0.0/10"
@@ -842,21 +842,21 @@
   },
   {
     "id": "rule-forward-names-no-port",
-    "description": "Passed something on to sequoia and named no port.",
+    "description": "Passed something on to nas and named no port.",
     "path": "router.forwards.web",
     "op": "set",
     "value": {
-      "host": "sequoia"
+      "host": "nas"
     },
     "expectLocation": "router.forwards.web",
     "expectWords": [
-      "sequoia",
+      "nas",
       "no port"
     ]
   },
   {
     "id": "rule-port-open-and-forwarded",
-    "description": "Opened on the router a port it already passes on to sequoia.",
+    "description": "Opened on the router a port it already passes on to nas.",
     "path": "router.open.tcp",
     "op": "set",
     "value": [
@@ -873,11 +873,11 @@
     "description": "Misspelt the host a forward leads to.",
     "path": "router.forwards.game.host",
     "op": "set",
-    "value": "sequia",
+    "value": "nsa",
     "expectLocation": "router.forwards.game.host",
     "expectWords": [
-      "sequia",
-      "sequoia"
+      "nsa",
+      "nas"
     ]
   },
   {
@@ -909,6 +909,18 @@
     "expectLocation": "devices.-tv",
     "expectWords": [
       "letters"
+    ]
+  },
+  {
+    "id": "rule-dns-name-is-a-hosts-own",
+    "description": "Gave an extra name the name the printer already has on the LAN.",
+    "path": "lan.dns.wiki.host",
+    "op": "set",
+    "value": "printer.lan",
+    "expectLocation": "lan.dns.wiki.host",
+    "expectWords": [
+      "printer.lan",
+      "already"
     ]
   }
 ]

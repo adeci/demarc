@@ -1,10 +1,10 @@
-# axon, a CRS310-8G+2S+IN: its whole configuration, for a device with none.
-:if ([:len $"routeros-admin"] = 0) do={ :error "axon: the variable routeros-admin is not set" }
-:if ([:len $"routeros-exporter"] = 0) do={ :error "axon: the variable routeros-exporter is not set" }
-{ :local waited 0; :while (([:len [/interface ethernet find]] < 10)) do={ :if ($waited = 60) do={ :error "axon: its interfaces did not appear" }; :delay 1s; :set waited ($waited + 1) } }
-/system identity set name="axon"
+# sw2, a CRS310-8G+2S+IN: its whole configuration, for a device with none.
+:if ([:len $"routeros-admin"] = 0) do={ :error "sw2: the variable routeros-admin is not set" }
+:if ([:len $"routeros-exporter"] = 0) do={ :error "sw2: the variable routeros-exporter is not set" }
+{ :local waited 0; :while (([:len [/interface ethernet find]] < 10)) do={ :if ($waited = 60) do={ :error "sw2: its interfaces did not appear" }; :delay 1s; :set waited ($waited + 1) } }
+/system identity set name="sw2"
 /user set [find name="admin"] password=$"routeros-admin"
-/ip dhcp-client option add code=61 name="clientid_name" value="0x0061786f6e"
+/ip dhcp-client option add code=61 name="clientid_name" value="0x00737732"
 /ip dhcp-client add dhcp-options="hostname,clientid_name" disabled=no interface="sfp-sfpplus1"
 /ip service set [find name="ssh"] address="10.99.0.0/24" port=22
 /ip service set [find name="api"] address="10.99.0.0/24" port=8728
@@ -28,13 +28,13 @@
 /interface vlan add interface="sfp-sfpplus1" name="sfp-sfpplus1-v20" vlan-id=20
 /interface vlan add interface="sfp-sfpplus1" name="sfp-sfpplus1-v10" vlan-id=10
 /interface vlan add interface="sfp-sfpplus1" name="sfp-sfpplus1-v40" vlan-id=40
-/interface bridge port add bridge="bridge" comment="lachesis" frame-types="admit-only-untagged-and-priority-tagged" ingress-filtering=yes interface="ether1" pvid=40
-/interface bridge port add bridge="bridge" comment="aero" frame-types="admit-only-untagged-and-priority-tagged" ingress-filtering=yes interface="ether2" pvid=10
-/interface bridge port add bridge="bridge" comment="clotho" frame-types="admit-only-untagged-and-priority-tagged" ingress-filtering=yes interface="ether3" pvid=10
-/interface bridge port add bridge="bridge" comment="malum dock" frame-types="admit-only-untagged-and-priority-tagged" ingress-filtering=yes interface="ether4" pvid=30
-/interface bridge port add bridge="bridge" comment="atropos" frame-types="admit-only-untagged-and-priority-tagged" ingress-filtering=yes interface="ether5" pvid=10
+/interface bridge port add bridge="bridge" comment="node3" frame-types="admit-only-untagged-and-priority-tagged" ingress-filtering=yes interface="ether1" pvid=40
+/interface bridge port add bridge="bridge" comment="desktop" frame-types="admit-only-untagged-and-priority-tagged" ingress-filtering=yes interface="ether2" pvid=10
+/interface bridge port add bridge="bridge" comment="node2" frame-types="admit-only-untagged-and-priority-tagged" ingress-filtering=yes interface="ether3" pvid=10
+/interface bridge port add bridge="bridge" comment="desk dock" frame-types="admit-only-untagged-and-priority-tagged" ingress-filtering=yes interface="ether4" pvid=30
+/interface bridge port add bridge="bridge" comment="node1" frame-types="admit-only-untagged-and-priority-tagged" ingress-filtering=yes interface="ether5" pvid=10
 /interface bridge port add bridge="bridge" frame-types="admit-only-untagged-and-priority-tagged" ingress-filtering=yes interface="ether6" pvid=10
-/interface bridge port add bridge="bridge" comment="praxis" frame-types="admit-only-untagged-and-priority-tagged" ingress-filtering=yes interface="ether7" pvid=10
+/interface bridge port add bridge="bridge" comment="laptop" frame-types="admit-only-untagged-and-priority-tagged" ingress-filtering=yes interface="ether7" pvid=10
 /interface bridge port add bridge="bridge" frame-types="admit-only-untagged-and-priority-tagged" ingress-filtering=yes interface="ether8" pvid=10
 /interface bridge port add bridge="bridge" frame-types="admit-only-untagged-and-priority-tagged" ingress-filtering=yes interface="sfp-sfpplus2" pvid=10
 /interface bridge port add bridge="bridge" frame-types="admit-only-untagged-and-priority-tagged" ingress-filtering=yes interface="sfp-sfpplus1-v30" pvid=30

@@ -82,7 +82,7 @@ chain forward {
   iifname "vlan40" jump from-vault
   fib daddr type { broadcast, multicast } counter name forward_drop_default drop
   udp dport { 1900, 5351, 5678, 15252, 21027, 27036 } counter name forward_drop_default drop
-  limit rate 6/minute burst 12 packets log prefix "janus-fw forward-drop " level info
+  limit rate 6/minute burst 12 packets log prefix "edge-fw forward-drop " level info
   counter name forward_drop_default drop
 }
 chain from-guest {
@@ -120,7 +120,7 @@ chain input {
   iifname "enp5s0" udp dport 51820 counter name input_accept_open accept
   fib daddr type { broadcast, multicast } counter name input_drop_default drop
   udp dport { 1900, 5351, 5678, 15252, 21027, 27036 } counter name input_drop_default drop
-  limit rate 6/minute burst 12 packets log prefix "janus-fw input-drop " level info
+  limit rate 6/minute burst 12 packets log prefix "edge-fw input-drop " level info
   counter name input_drop_default drop
 }
 chain postrouting {
