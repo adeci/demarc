@@ -827,14 +827,88 @@
     ]
   },
   {
-    "id": "type-port-list-empty",
-    "description": "Opened a pinhole to the printer and listed no ports.",
-    "path": "lan.vlans.guest.reaches.hosts.printer.tcp",
+    "id": "rule-pinhole-names-no-port",
+    "description": "Opened a pinhole to the printer and named no port.",
+    "path": "lan.vlans.guest.reaches.hosts.printer",
     "op": "set",
-    "value": [],
-    "expectLocation": "lan.vlans.guest.reaches.hosts.printer.tcp",
+    "value": {
+      "tcp": []
+    },
+    "expectLocation": "lan.vlans.guest.reaches.hosts.printer",
     "expectWords": [
-      "non-empty"
+      "printer",
+      "no port"
+    ]
+  },
+  {
+    "id": "rule-forward-names-no-port",
+    "description": "Passed something on to sequoia and named no port.",
+    "path": "router.forwards.web",
+    "op": "set",
+    "value": {
+      "host": "sequoia"
+    },
+    "expectLocation": "router.forwards.web",
+    "expectWords": [
+      "sequoia",
+      "no port"
+    ]
+  },
+  {
+    "id": "rule-port-open-and-forwarded",
+    "description": "Opened on the router a port it already passes on to sequoia.",
+    "path": "router.open.tcp",
+    "op": "set",
+    "value": [
+      25565
+    ],
+    "expectLocation": "router.open.tcp",
+    "expectWords": [
+      "tcp 25565",
+      "router.forwards.game.tcp"
+    ]
+  },
+  {
+    "id": "type-forward-host",
+    "description": "Misspelt the host a forward leads to.",
+    "path": "router.forwards.game.host",
+    "op": "set",
+    "value": "sequia",
+    "expectLocation": "router.forwards.game.host",
+    "expectWords": [
+      "sequia",
+      "sequoia"
+    ]
+  },
+  {
+    "id": "rule-vlan-name-with-a-space",
+    "description": "Named a VLAN with a space in it.",
+    "path": "lan.vlans.kids room",
+    "op": "set",
+    "value": {
+      "id": 60,
+      "cidr": "10.60.0.0/24"
+    },
+    "expectLocation": "lan.vlans.kids room",
+    "expectWords": [
+      "letters"
+    ]
+  },
+  {
+    "id": "rule-host-name-starts-with-a-dash",
+    "description": "Named a device with a leading dash.",
+    "path": "devices.-tv",
+    "op": "set",
+    "value": {
+      "lan": {
+        "ip": "10.20.0.30",
+        "mac": "52:54:00:00:00:30",
+        "vlan": "iot"
+      }
+    },
+    "expectLocation": "devices.-tv",
+    "expectWords": [
+      "letters"
     ]
   }
 ]

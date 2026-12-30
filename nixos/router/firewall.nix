@@ -7,6 +7,8 @@
 let
   inherit (config.demarc) site;
   inherit (site.lan) vlans hosts;
+  inherit (site.router) open forwards;
+  cfg = config.demarc.router;
   inherit (config.services) tailscale openssh;
   wan = (lib.head (lib.attrValues site.router.uplinks)).interface;
 
@@ -18,6 +20,14 @@ let
   timed = gatewaysOf (vlan: vlan.ntp);
   admin = gatewaysOf (vlan: vlan.admin);
   routed = gatewaysOf (vlan: vlan.tailnet);
+
+  # One match for each protocol the set names ports of.
+  portsOf =
+    allowed:
+    lib.optional (allowed.tcp != [ ]) "tcp dport ${oneOf (map toString allowed.tcp)}"
+    ++ lib.optional (allowed.udp != [ ]) "udp dport ${oneOf (map toString allowed.udp)}";
+  toHost = name: ''oifname "${vlans.${hosts.${name}.vlan}.interface}" ip daddr ${hosts.${name}.ip}'';
+  lines = text: lib.filter (line: line != "") (lib.splitString "\n" text);
 
   # Dropped without a log line: SSDP, NAT-PMP/PCP, MikroTik MNDP and IP Cloud, Syncthing, Steam.
   chatter = "{ 1900, 5351, 5678, 15252, 21027, 27036 }";
@@ -48,14 +58,12 @@ let
       )
     )
     ++ lib.optional vlan.reaches.wan (forward "accept" "${name}_to_wan" ''oifname "${wan}"'')
-    ++ lib.mapAttrsToList (
-      hostName: allowed:
-      let
-        host = hosts.${hostName};
-      in
-      forward "accept" "${name}_to_${hostName}"
-        ''oifname "${vlans.${host.vlan}.interface}" ip daddr ${host.ip} tcp dport ${oneOf (map toString allowed.tcp)}''
-    ) vlan.reaches.hosts;
+    ++ lib.concatLists (
+      lib.mapAttrsToList (
+        host: allowed:
+        map (ports: forward "accept" "${name}_to_${host}" "${toHost host} ${ports}") (portsOf allowed)
+      ) vlan.reaches.hosts
+    );
 
   chains = {
     input = [
@@ -76,6 +84,16 @@ let
       input "accept" "ssh_admin"
         "iifname ${interfaces admin} tcp dport ${oneOf (map toString openssh.ports)}"
     )
+    ++ lib.concatLists (
+      lib.mapAttrsToList (
+        name: vlan:
+        map (ports: input "accept" "${name}_to_router" ''iifname "${vlan.interface}" ${ports}'') (
+          portsOf vlan.reaches.router
+        )
+      ) vlans
+    )
+    ++ map (ports: input "accept" "open" ''iifname "${wan}" ${ports}'') (portsOf open)
+    ++ lines cfg.extraInputRules
     ++ dropRest "input";
 
     forward = [
@@ -87,13 +105,37 @@ let
       forward "accept" "tailscale_to_local"
         ''iifname "${tailscale.interfaceName}" oifname ${interfaces routed}''
     )
+    ++ lib.concatLists (
+      lib.mapAttrsToList (
+        name: passed:
+        map (
+          ports:
+          forward "accept" "forwarded_${name}"
+            ''iifname "${wan}" ct status dnat ${toHost passed.host} ${ports}''
+        ) (portsOf passed)
+      ) forwards
+    )
     ++ lib.mapAttrsToList (name: vlan: ''iifname "${vlan.interface}" jump from-${name}'') vlans
+    ++ lines cfg.extraForwardRules
     ++ dropRest "forward";
 
     postrouting = [
       "type nat hook postrouting priority srcnat;"
       ''oifname "${wan}" masquerade''
     ];
+  }
+  // lib.optionalAttrs (forwards != { }) {
+    prerouting = [
+      "type nat hook prerouting priority dstnat;"
+    ]
+    ++ lib.concatLists (
+      lib.mapAttrsToList (
+        _: passed:
+        map (
+          ports: ''iifname "${wan}" fib daddr type local ${ports} dnat ip to ${hosts.${passed.host}.ip}''
+        ) (portsOf passed)
+      ) forwards
+    );
   }
   // lib.mapAttrs' (name: vlan: lib.nameValuePair "from-${name}" (zone name vlan)) vlans;
 
@@ -130,6 +172,20 @@ in
     description = "The named counters the router's firewall keeps, each as `{ family, table, name, chain, action }`, for an exporter to read.";
   };
 
+  options.demarc.router.extraInputRules = lib.mkOption {
+    type = lib.types.lines;
+    default = "";
+    example = ''iifname "wg0" udp dport 53 accept'';
+    description = "nftables rules for traffic to the router itself, tried after the site's rules and before what is left is dropped. The site knows nothing of them, so the firewall check and the simulation still hold the router to what the site says.";
+  };
+
+  options.demarc.router.extraForwardRules = lib.mkOption {
+    type = lib.types.lines;
+    default = "";
+    example = ''iifname "wg0" oifname "vlan10" accept'';
+    description = "nftables rules for traffic through the router, tried after the site's rules and before what is left is dropped. The site knows nothing of them, so the firewall check and the simulation still hold the router to what the site says.";
+  };
+
   options.demarc.router.checkFirewall = lib.mkOption {
     type = lib.types.bool;
     default = true;
@@ -156,7 +212,7 @@ in
         # Only what the check reads: a site may hold fields of its own that are not data.
         site = {
           lan = { inherit (site.lan) vlans hosts; };
-          router = { inherit (site.router) uplinks; };
+          router = { inherit (site.router) uplinks open forwards; };
           tailnet = { inherit (site.tailnet) cidr; };
         };
         inherit (config.networking) hostName;

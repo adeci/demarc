@@ -77,6 +77,20 @@ let
     else
       null;
 
+  # Each port the set at a path names, as a use of "tcp 443" and the like.
+  portUses =
+    at: set:
+    map (port: use "${at}.tcp" "tcp ${toString port}") set.tcp
+    ++ map (port: use "${at}.udp" "udp ${toString port}") set.udp;
+  namesNoPort = set: set.tcp == [ ] && set.udp == [ ];
+
+  # Names that become part of an interface, a chain or a DNS name.
+  plainName =
+    at: name:
+    rule at (
+      builtins.match "[A-Za-z0-9]([A-Za-z0-9_-]*[A-Za-z0-9])?" name != null
+    ) "a name here is letters, digits, - and _, and starts and ends with a letter or digit";
+
   # A rule that binds only a NixOS router, for what one does not do yet.
   onMachine = ok: router.machine == null || ok;
   routerPortsTagging =
@@ -186,10 +200,34 @@ let
     ++ lib.concatLists (
       lib.mapAttrsToList (
         name: vlan:
-        map (
-          host: rule "lan.vlans.${name}.reaches.hosts.${host}" (hosts ? ${host}) "${host} is not a LAN host"
-        ) (lib.attrNames vlan.reaches.hosts)
+        lib.concatLists (
+          lib.mapAttrsToList (
+            host: reached:
+            let
+              at = "lan.vlans.${name}.reaches.hosts.${host}";
+            in
+            [
+              (rule at (hosts ? ${host}) "${host} is not a LAN host")
+              (rule at (!namesNoPort reached) "names no port of ${host} to reach")
+            ]
+          ) vlan.reaches.hosts
+        )
       ) vlans
+    )
+    ++ lib.mapAttrsToList (name: _: plainName "lan.vlans.${name}" name) vlans;
+
+  fromTheInternet =
+    lib.concatLists (
+      lib.mapAttrsToList (name: forward: [
+        (plainName "router.forwards.${name}" name)
+        (rule "router.forwards.${name}" (
+          !namesNoPort forward
+        ) "names no port to pass on to ${forward.host}")
+      ]) router.forwards
+    )
+    ++ usedOnce "port" (
+      portUses "router.open" router.open
+      ++ lib.concatLists (lib.mapAttrsToList (name: portUses "router.forwards.${name}") router.forwards)
     );
 
   theHosts =
@@ -207,6 +245,7 @@ let
         ) config.machines
       )
     )
+    ++ lib.mapAttrsToList (name: _: plainName (lib.removeSuffix ".lan" reservedAt.${name}) name) hosts
     ++ everyHost (
       at: host:
       rule "${at}.ip" (net.inBlock vlans.${host.vlan}.cidr
@@ -396,6 +435,7 @@ in
     theRouter
     aMikroTikRouter
     theVlans
+    fromTheInternet
     theHosts
     theTailnet
     theDnsNames

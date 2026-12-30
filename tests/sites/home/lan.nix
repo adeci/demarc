@@ -8,7 +8,10 @@
         cidr = "10.10.0.0/24";
         tailnet = true;
         admin = true;
-        reaches.everythingBut = [ "mgmt" ];
+        reaches = {
+          everythingBut = [ "mgmt" ];
+          router.tcp = [ 9100 ];
+        };
       };
       iot = {
         id = 20;
@@ -21,11 +24,14 @@
         ownDevices = false;
         reaches = {
           wan = true;
-          hosts.printer.tcp = [
-            515
-            631
-            9100
-          ];
+          hosts.printer = {
+            tcp = [
+              515
+              631
+              9100
+            ];
+            udp = [ 161 ];
+          };
         };
       };
       vault = {
@@ -74,6 +80,12 @@
   router = {
     machine = "janus";
     uplinks.wan.port = "eth4";
+    open.udp = [ 51820 ];
+    forwards.game = {
+      host = "sequoia";
+      tcp = [ 25565 ];
+      udp = [ 25565 ];
+    };
     ports = {
       eth1.interface = "enp6s0";
       eth2.interface = "enp7s0";

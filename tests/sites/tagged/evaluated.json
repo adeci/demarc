@@ -163,8 +163,15 @@
             "printer": {
               "tcp": [
                 631
+              ],
+              "udp": [
+                161
               ]
             }
+          },
+          "router": {
+            "tcp": [],
+            "udp": []
           },
           "wan": true
         },
@@ -186,6 +193,12 @@
         "reaches": {
           "everythingBut": [],
           "hosts": {},
+          "router": {
+            "tcp": [
+              8291
+            ],
+            "udp": []
+          },
           "wan": false
         },
         "tailnet": false
@@ -206,6 +219,10 @@
         "reaches": {
           "everythingBut": null,
           "hosts": {},
+          "router": {
+            "tcp": [],
+            "udp": []
+          },
           "wan": true
         },
         "tailnet": false
@@ -378,8 +395,23 @@
   },
   "router": {
     "appliance": "gate",
+    "forwards": {
+      "wiki": {
+        "host": "nas",
+        "tcp": [
+          443
+        ],
+        "udp": []
+      }
+    },
     "machine": null,
     "name": "gate",
+    "open": {
+      "tcp": [],
+      "udp": [
+        13231
+      ]
+    },
     "ports": {},
     "uplinks": {
       "isp": {

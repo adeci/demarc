@@ -56,7 +56,10 @@ This file is written by `tests/regenerate.sh` from the schema in `site/`.
 - `lan.vlans.<name>.ownDevices` (boolean; `true` unless written): Whether its devices are the household's own. Off for guests and tenants: the router publishes none of the names they ask for.
 - `lan.vlans.<name>.reaches.everythingBut` (null or (list of VLAN name); `null` unless written): The VLANs its clients do not reach, when they reach everything else through the router: the internet, the tailnet and every other VLAN. Null when they reach only what wan and hosts say.
 - `lan.vlans.<name>.reaches.hosts`: The LAN hosts on other VLANs its clients reach, by host name.
-- `lan.vlans.<name>.reaches.hosts.<name>.tcp` (non-empty (list of integer between 1 and 65535 (both inclusive)); required): The TCP ports its clients reach on the host.
+- `lan.vlans.<name>.reaches.hosts.<name>.tcp` (list of integer between 1 and 65535 (both inclusive); `[ ]` unless written): The TCP ports its clients reach on the host.
+- `lan.vlans.<name>.reaches.hosts.<name>.udp` (list of integer between 1 and 65535 (both inclusive); `[ ]` unless written): The UDP ports its clients reach on the host.
+- `lan.vlans.<name>.reaches.router.tcp` (list of integer between 1 and 65535 (both inclusive); `[ ]` unless written): The TCP ports its clients reach on the router itself, beside its DNS and DHCP.
+- `lan.vlans.<name>.reaches.router.udp` (list of integer between 1 and 65535 (both inclusive); `[ ]` unless written): The UDP ports its clients reach on the router itself, beside its DNS and DHCP.
 - `lan.vlans.<name>.reaches.wan` (boolean; `false` unless written): Whether its clients reach the internet.
 - `lan.vlans.<name>.tailnet` (boolean; `false` unless written): Whether the router advertises it to the tailnet as a subnet route.
 
@@ -82,8 +85,14 @@ This file is written by `tests/regenerate.sh` from the schema in `site/`.
 ## router
 
 - `router.appliance` (null or appliance name; `null` unless written): The appliance that routes the LAN, when no machine does.
+- `router.forwards`: Ports the router passes on from the internet to a LAN host, by what they are for.
+- `router.forwards.<name>.host` (LAN host name; required): The LAN host the ports lead to.
+- `router.forwards.<name>.tcp` (list of integer between 1 and 65535 (both inclusive); `[ ]` unless written): The TCP ports passed on.
+- `router.forwards.<name>.udp` (list of integer between 1 and 65535 (both inclusive); `[ ]` unless written): The UDP ports passed on.
 - `router.machine` (null or machine name; `null` unless written): The NixOS machine that routes the LAN.
 - `router.name` (worked out, not written): The router's name, whichever it is.
+- `router.open.tcp` (list of integer between 1 and 65535 (both inclusive); `[ ]` unless written): The TCP ports on the router itself that the internet reaches.
+- `router.open.udp` (list of integer between 1 and 65535 (both inclusive); `[ ]` unless written): The UDP ports on the router itself that the internet reaches.
 - `router.ports`: A machine router's ports, by the label on its case.
 - `router.ports.<name>.carries` (worked out, not written): What it carries, as { untagged, tagged }; nothing on an uplink.
 - `router.ports.<name>.interface` (string; required): Its Linux interface name.

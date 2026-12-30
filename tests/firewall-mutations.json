@@ -73,5 +73,55 @@
     "id": "dns-udp-closed",
     "find": "udp dport { 53, 67 }",
     "replace": "udp dport 67"
+  },
+  {
+    "id": "printer-pinhole-gains-ssh",
+    "find": "tcp dport { 515, 631, 9100 }",
+    "replace": "tcp dport { 22, 515, 631, 9100 }"
+  },
+  {
+    "id": "printer-pinhole-gains-web",
+    "find": "tcp dport { 515, 631, 9100 }",
+    "replace": "tcp dport { 80, 515, 631, 9100 }"
+  },
+  {
+    "id": "printer-pinhole-gains-udp-port",
+    "find": "udp dport 161",
+    "replace": "udp dport { 53, 161 }"
+  },
+  {
+    "id": "internet-forwards-ssh-in",
+    "find": "  iifname \"vlan30\" jump from-guest\n",
+    "replace": "  iifname \"enp5s0\" tcp dport 22 accept\n  iifname \"vlan30\" jump from-guest\n"
+  },
+  {
+    "id": "internet-gets-the-time",
+    "find": "iifname \"br-mgmt\" udp dport 123",
+    "replace": "iifname { \"br-mgmt\", \"enp5s0\" } udp dport 123"
+  },
+  {
+    "id": "open-port-on-every-interface",
+    "find": "iifname \"enp5s0\" udp dport 51820",
+    "replace": "udp dport 51820"
+  },
+  {
+    "id": "router-port-for-every-vlan",
+    "find": "iifname \"vlan10\" tcp dport 9100",
+    "replace": "tcp dport 9100"
+  },
+  {
+    "id": "router-takes-anything-from-trusted",
+    "find": "iifname \"vlan10\" tcp dport 9100",
+    "replace": "iifname \"vlan10\""
+  },
+  {
+    "id": "forward-without-the-router-being-asked",
+    "find": "ct status dnat oifname \"vlan10\" ip daddr 10.10.0.10 tcp dport 25565",
+    "replace": "oifname \"vlan10\" ip daddr 10.10.0.10 tcp dport 25565"
+  },
+  {
+    "id": "forward-of-any-address",
+    "find": "fib daddr type local tcp dport 25565",
+    "replace": "tcp dport 25565"
   }
 ]

@@ -870,6 +870,10 @@
         "reaches": {
           "everythingBut": null,
           "hosts": {},
+          "router": {
+            "tcp": [],
+            "udp": []
+          },
           "wan": true
         },
         "tailnet": false
@@ -890,6 +894,10 @@
         "reaches": {
           "everythingBut": null,
           "hosts": {},
+          "router": {
+            "tcp": [],
+            "udp": []
+          },
           "wan": false
         },
         "tailnet": false
@@ -1128,8 +1136,13 @@
   },
   "router": {
     "appliance": "core",
+    "forwards": {},
     "machine": null,
     "name": "core",
+    "open": {
+      "tcp": [],
+      "udp": []
+    },
     "ports": {},
     "uplinks": {
       "backup": {

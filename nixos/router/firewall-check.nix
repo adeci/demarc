@@ -4,6 +4,7 @@
   python3,
   iproute2,
   nftables,
+  conntrack-tools,
   util-linux,
   site,
   table,
@@ -18,6 +19,7 @@ runCommand "demarc-firewall-${hostName}${lib.optionalString (mutations != null) 
       python3
       iproute2
       nftables
+      conntrack-tools
       util-linux
     ];
     router = builtins.toJSON {

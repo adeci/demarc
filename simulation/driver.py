@@ -75,8 +75,32 @@ def ping(address: str) -> str:
     return f"ping -c 1 -W 1 -q {address} > /dev/null"
 
 
-def knock(address: str, port: int) -> str:
-    return f"socat -u /dev/null TCP:{address}:{port},connect-timeout=1"
+def named(ports: dict) -> list[tuple[str, int]]:
+    """The ports a set of the site names, as (protocol, port)."""
+    return [(proto, port) for proto in ("tcp", "udp") for port in ports[proto]]
+
+
+def knock(address: str, port: int, proto: str = "tcp") -> str:
+    """Succeeds when a listener started below takes the connection, or echoes the datagram."""
+    if proto == "tcp":
+        return f"socat -u /dev/null TCP:{address}:{port},connect-timeout=1"
+    return f"echo knock | socat -t 1 - UDP:{address}:{port} | grep -q knock"
+
+
+def takes(space: str | None, address: str, ports: list[tuple[str, int]], allowed: list[tuple[str, int]]) -> dict:
+    """Probes of whether the router takes each port at the address, asked from the namespace or the internet."""
+    who = space.split(".")[0] if space else "the internet"
+    probes = {}
+    for proto, port in ports:
+        should = (proto, port) in allowed
+        # A UDP service may stay silent, so only that a closed UDP port takes nothing can be told from outside.
+        if proto == "tcp" or not should:
+            command = f"arrives {proto} {address} {port}"
+            probes[f"{who} reaches the router on {proto} {port}"] = (
+                inside(space, command) if space else command,
+                may(should),
+            )
+    return probes
 
 
 def time_from(address: str) -> str:
@@ -176,9 +200,15 @@ with subtest("the router answers for the LAN's names and validates the internet'
             probes[f"the tailnet asks for {r['host']}"] = (inside(peer, f"{dig} @{routed[0]} {r['host']}"), answer)
     check(clients, probes)
 
+forwards, opened = site["router"]["forwards"], named(site["router"]["open"])
+# Every port of the router some network reaches: each network is tried on all of them.
+served = sorted({pair for vlan in networks.values() for pair in named(vlan["reaches"]["router"])})
+
 with subtest("each network reaches what the site says and nothing else"):
     probes = {}
-    listeners: set[tuple[str, int]] = set()
+    listeners = {(passed["host"], proto, port) for passed in forwards.values() for proto, port in named(passed)}
+    # Where the internet will try ssh.
+    listeners |= {(group[0], "tcp", 22) for group in newcomers.values()}
     for name, (space, *others) in newcomers.items():
         vlan, reach = networks[name], networks[name]["reaches"]
         for other, (far, *_) in newcomers.items():
@@ -195,19 +225,20 @@ with subtest("each network reaches what the site says and nothing else"):
             [wan] if online(name) else None,
         )
         for host, allowed in reach["hosts"].items():
-            target, ports = hosts[host], allowed["tcp"]
+            target, ports = hosts[host], named(allowed)
             beside, through = newcomers[target["vlan"]][0], reaches(name, target["vlan"])
-            for port in ports:
-                listeners |= {(host, port), (host, port + 1)}
-                probes[f"{name} reaches {host} on {port}"] = (inside(space, knock(target["ip"], port)), [])
-                if port + 1 not in ports:
-                    probes[f"{name} reaches {host} on {port + 1}"] = (
-                        inside(space, knock(target["ip"], port + 1)),
-                        may(through),
-                    )
-            listeners.add((beside, ports[0]))
-            probes[f"{name} reaches {target['vlan']} on {ports[0]}"] = (
-                inside(space, knock(address[beside], ports[0])),
+            # The ports named, the one above each, where an off-by-one or a range would leak, and ssh.
+            above = [(proto, port + 1) for proto, port in ports if port < 65535]
+            for proto, port in sorted({*ports, *above, ("tcp", 22)}):
+                listeners.add((host, proto, port))
+                probes[f"{name} reaches {host} on {proto} {port}"] = (
+                    inside(space, knock(target["ip"], port, proto)),
+                    may(through or (proto, port) in ports),
+                )
+            proto, port = ports[0]
+            listeners.add((beside, proto, port))
+            probes[f"{name} reaches {target['vlan']} on {proto} {port}"] = (
+                inside(space, knock(address[beside], port, proto)),
                 may(through),
             )
         for port in facts["admin"]:
@@ -215,6 +246,7 @@ with subtest("each network reaches what the site says and nothing else"):
                 inside(space, knock(vlan["gateway"], port)),
                 may(vlan["admin"]),
             )
+        probes |= takes(space, vlan["gateway"], served, named(reach["router"]))
         probes[f"{name} gets the time from the router"] = (
             inside(space, time_from(vlan["gateway"])),
             ["36", "2"] if vlan["ntp"] else None,
@@ -222,16 +254,23 @@ with subtest("each network reaches what the site says and nothing else"):
         if peer:
             probes[f"the tailnet reaches {name}"] = (inside(peer, ping(address[space])), may(vlan["tailnet"]))
     if listeners:
-        listen = "socat -u TCP-LISTEN:{},fork,reuseaddr /dev/null > /dev/null 2>&1 &"
-        clients.succeed(*(inside(space, listen.format(port)) for space, port in listeners))
-        listening = (inside(space, f"ss -Hltn 'sport = :{port}' | grep -q .") for space, port in listeners)
+        listen = {
+            "tcp": "socat -u TCP-LISTEN:{},fork,reuseaddr /dev/null > /dev/null 2>&1 &",
+            "udp": "socat UDP-LISTEN:{},fork,reuseaddr PIPE > /dev/null 2>&1 &",
+        }
+        clients.succeed(*(inside(space, listen[proto].format(port)) for space, proto, port in listeners))
+        listening = (
+            inside(space, f"ss -Hln{proto[0]} 'sport = :{port}' | grep -q .") for space, proto, port in listeners
+        )
         clients.wait_until_succeeds(" && ".join(listening), timeout=30)
     check(clients, probes)
 
-with subtest("nothing gets in from the internet"):
+with subtest("only what the site opens gets in from the internet"):
     internet.succeed(*(f"ip route add {vlan['cidr']} via {wan}" for vlan in networks.values()))
     probes = {"the internet pings the router": (ping(wan), [])}
-    probes |= {f"the internet reaches {name}": (ping(address[space]), None) for name, (space, *_) in newcomers.items()}
+    for name, (space, *_) in newcomers.items():
+        probes[f"the internet reaches {name}"] = (ping(address[space]), None)
+        probes[f"the internet reaches {name} on tcp 22"] = (knock(address[space], 22), None)
     probes["the internet is answered by the router's name server"] = (
         f"dig +short +time=1 +tries=1 @{wan} {NAME}",
         None,
@@ -239,6 +278,11 @@ with subtest("nothing gets in from the internet"):
     probes |= {
         f"the internet reaches the router's admin port {port}": (knock(wan, port), None) for port in facts["admin"]
     }
+    probes |= takes(None, wan, sorted(set(served + opened)), opened)
+    for passed in forwards.values():
+        for proto, port in named(passed):
+            probes[f"the internet reaches {passed['host']} on {proto} {port}"] = (knock(wan, port, proto), [])
+            probes[f"the internet reaches {passed['host']} on {proto} {port + 1}"] = (knock(wan, port + 1, proto), None)
     check(internet, probes)
 
 if len(wans) > 1:

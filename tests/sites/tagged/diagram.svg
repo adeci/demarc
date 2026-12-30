@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 463 377" width="463" height="377">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 487 395" width="487" height="395">
 <style>
 text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;fill:#1f2328}
 .b{font-weight:600}
@@ -61,7 +61,7 @@ text{fill:#e6edf3}
 <text font-size="11" x="36" y="216">10</text>
 <text font-size="11" x="66" y="216">home</text>
 <text font-size="11" x="122" y="216">10.10.0.0/24</text>
-<text font-size="11" x="218" y="216">everything</text>
+<text font-size="11" x="218" y="216">everything, the router tcp 8291</text>
 <rect class="f1" height="8" width="8" x="24" y="226"/>
 <text font-size="11" x="36" y="234">20</text>
 <text font-size="11" x="66" y="234">things</text>
@@ -71,16 +71,18 @@ text{fill:#e6edf3}
 <text font-size="11" x="36" y="252">30</text>
 <text font-size="11" x="66" y="252">guest</text>
 <text font-size="11" x="122" y="252">10.30.0.0/24</text>
-<text font-size="11" x="218" y="252">the internet, printer tcp 631</text>
-<text class="b" font-size="13" x="24" y="299">Wi-Fi</text>
-<text font-size="11" x="24" y="329">Home</text>
-<rect class="f0" height="8" width="8" x="73" y="321"/>
-<text font-size="11" x="85" y="329">10</text>
-<text class="m" font-size="11" x="115" y="329">wpa2-wpa3</text>
-<text font-size="11" x="191" y="329">on gate</text>
-<text font-size="11" x="24" y="347">Guest</text>
-<rect class="f2" height="8" width="8" x="73" y="339"/>
-<text font-size="11" x="85" y="347">30</text>
+<text font-size="11" x="218" y="252">the internet, printer tcp 631 udp 161</text>
+<text class="m" font-size="11" x="122" y="270">the internet</text>
+<text font-size="11" x="218" y="270">the router udp 13231, nas tcp 443</text>
+<text class="b" font-size="13" x="24" y="317">Wi-Fi</text>
+<text font-size="11" x="24" y="347">Home</text>
+<rect class="f0" height="8" width="8" x="73" y="339"/>
+<text font-size="11" x="85" y="347">10</text>
 <text class="m" font-size="11" x="115" y="347">wpa2-wpa3</text>
 <text font-size="11" x="191" y="347">on gate</text>
+<text font-size="11" x="24" y="365">Guest</text>
+<rect class="f2" height="8" width="8" x="73" y="357"/>
+<text font-size="11" x="85" y="365">30</text>
+<text class="m" font-size="11" x="115" y="365">wpa2-wpa3</text>
+<text font-size="11" x="191" y="365">on gate</text>
 </svg>

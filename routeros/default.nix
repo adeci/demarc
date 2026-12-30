@@ -311,6 +311,31 @@ let
             dst_port = port;
           }
         );
+      # One { protocol, dst_port } for each protocol the set names ports of.
+      portsOf =
+        allowed:
+        lib.concatMap
+          (
+            protocol:
+            lib.optional (allowed.${protocol} != [ ]) {
+              inherit protocol;
+              dst_port = lib.concatMapStringsSep "," toString allowed.${protocol};
+            }
+          )
+          [
+            "tcp"
+            "udp"
+          ];
+      # An accept rule for each protocol the set names ports of.
+      acceptPorts =
+        chain: counter: allowed: attrs:
+        map (ports: filter chain "${counter}_${ports.protocol}" "accept" (attrs // ports)) (
+          portsOf allowed
+        );
+      toHost = host: {
+        out_interface = reference (gateway name hosts.${host}.vlan);
+        dst_address = hosts.${host}.ip;
+      };
       common = chain: [
         (filter chain "${chain}_accept_established_related" "accept" {
           connection_state = "established,related";
@@ -336,15 +361,11 @@ let
           inherit (vlans.${vlan}) reaches;
           to = what: "forward_accept_${vlan}_to_${what}";
         in
-        lib.mapAttrsToList (
-          host: allowed:
-          filter "from-${vlan}" (to host) "accept" {
-            out_interface = reference (gateway name hosts.${host}.vlan);
-            dst_address = hosts.${host}.ip;
-            protocol = "tcp";
-            dst_port = lib.concatMapStringsSep "," toString allowed.tcp;
-          }
-        ) reaches.hosts
+        lib.concatLists (
+          lib.mapAttrsToList (
+            host: allowed: acceptPorts "from-${vlan}" (to host) allowed (toHost host)
+          ) reaches.hosts
+        )
         ++ lib.optional reaches.wan (
           filter "from-${vlan}" (to "wan") "accept" { out_interface_list = reference list.wan; }
         )
@@ -449,8 +470,29 @@ let
     ++ accept "dns_tcp" "lan" "tcp" "53"
     ++ accept "ntp" "time" "udp" "123"
     ++ accept "admin" "admin" "tcp" "22,8728"
+    ++ lib.concatMap (
+      vlan:
+      acceptPorts "input" "input_accept_${vlan}_to_router" vlans.${vlan}.reaches.router {
+        in_interface = reference (gateway name vlan);
+      }
+    ) networks
+    ++ acceptPorts "input" "input_accept_open" site.router.open {
+      in_interface_list = reference list.wan;
+    }
     ++ dropRest "input"
     ++ common "forward"
+    ++ lib.concatLists (
+      lib.mapAttrsToList (
+        forward: passed:
+        acceptPorts "forward" "forward_accept_forwarded_${forward}" passed (
+          toHost passed.host
+          // {
+            in_interface_list = reference list.wan;
+            connection_nat_state = "dstnat";
+          }
+        )
+      ) site.router.forwards
+    )
     ++ map (
       vlan:
       filter "forward" "forward_jump_${vlan}" "jump" {
@@ -468,6 +510,25 @@ let
         comment = "postrouting_masquerade";
       })
     ]
+    ++ lib.concatLists (
+      lib.mapAttrsToList (
+        forward: passed:
+        map (
+          ports:
+          add "/ip firewall nat" "${name}_forward_${forward}_${ports.protocol}" (
+            {
+              chain = "dstnat";
+              action = "dst-nat";
+              in_interface_list = reference list.wan;
+              dst_address_type = "local";
+              to_addresses = hosts.${passed.host}.ip;
+              comment = "prerouting_forward_${forward}_${ports.protocol}";
+            }
+            // ports
+          )
+        ) (portsOf passed)
+      ) site.router.forwards
+    )
     # Each uplink's default route weighs its priority and lapses while its gateway stops answering pings.
     ++ lib.mapAttrsToList (
       uplink: settings:

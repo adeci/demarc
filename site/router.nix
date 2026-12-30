@@ -1,7 +1,7 @@
 { lib, config, ... }:
 let
   inherit (lib) mkOption types;
-  inherit (import ./types.nix { inherit lib site; }) names;
+  inherit (import ./types.nix { inherit lib site; }) ports names;
   net = import ../lib/net.nix { inherit lib; };
   site = config;
   inherit (config) router;
@@ -96,6 +96,23 @@ in
       type = types.attrsOf (types.submodule uplink);
       default = { };
       description = "The router's ways out to the internet, by name.";
+    };
+
+    open = ports "on the router itself that the internet reaches";
+
+    forwards = mkOption {
+      type = types.attrsOf (
+        types.submodule {
+          options = ports "passed on" // {
+            host = mkOption {
+              type = names.host;
+              description = "The LAN host the ports lead to.";
+            };
+          };
+        }
+      );
+      default = { };
+      description = "Ports the router passes on from the internet to a LAN host, by what they are for.";
     };
   };
 }

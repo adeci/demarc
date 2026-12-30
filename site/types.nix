@@ -2,6 +2,7 @@
 { lib, site }:
 let
   net = import ../lib/net.nix { inherit lib; };
+  port = lib.types.ints.between 1 65535;
 
   text = description: check: lib.types.addCheck lib.types.str check // { inherit description; };
   matches = pattern: value: builtins.match pattern value != null;
@@ -23,6 +24,20 @@ in
     matches "[0-9a-fA-F]{2}(:[0-9a-fA-F]{2})*"
   );
   cableEnd = text "cable end, written <name> or <name>:<port>" (end: net.parseCableEnd end != null);
+
+  # The two options of a set that names TCP and UDP ports; `what` ends the sentence "The TCP ports ...".
+  ports = what: {
+    tcp = lib.mkOption {
+      type = lib.types.listOf port;
+      default = [ ];
+      description = "The TCP ports ${what}.";
+    };
+    udp = lib.mkOption {
+      type = lib.types.listOf port;
+      default = [ ];
+      description = "The UDP ports ${what}.";
+    };
+  };
 
   names = {
     vlan = oneOf "VLAN name" (lib.attrNames site.lan.vlans);

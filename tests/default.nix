@@ -55,8 +55,8 @@ let
     };
     widens-a-pinhole = given {
       lan.vlans.guest.reaches.hosts.printer.tcp = [
+        22
         515
-        516
         631
         9100
       ];
@@ -81,7 +81,8 @@ let
       '';
 
   # The home site's router as NixOS, with the services whose state the firewall depends on.
-  router =
+  routerWith =
+    module:
     (pkgs.nixos [
       ../nixos
       {
@@ -90,7 +91,9 @@ let
         system.stateVersion = lib.trivial.release;
       }
       services
+      module
     ]).config;
+  router = routerWith { };
 
   # What the router module renders for the home site, a file each; regenerate.sh rewrites sites/home/router from it.
   rendered =
@@ -122,9 +125,10 @@ let
         done
       '';
 
-  firewall = lib.findSingle (
-    check: check.name == "demarc-firewall-janus"
-  ) null null router.system.checks;
+  firewallOf =
+    router:
+    lib.findSingle (check: check.name == "demarc-firewall-janus") null null router.system.checks;
+  firewall = firewallOf router;
 
   source = lib.fileset.toSource {
     root = ../.;
@@ -184,6 +188,15 @@ import ./routeros.nix { inherit pkgs demarc sites; }
       '';
 
   firewall-home = firewall;
+
+  # Rules of the machine's own load beside the site's, and the site's promises still hold.
+  firewall-extra-rules = firewallOf (routerWith {
+    demarc.router.extraInputRules = ''iifname "wg0" udp dport 53 accept'';
+    demarc.router.extraForwardRules = ''
+      iifname "wg0" oifname "vlan10" accept
+      iifname "vlan10" oifname "wg0" accept
+    '';
+  });
 
   # The same check, made to catch a firewall that breaks a promise.
   firewall-mutations = firewall.override { mutations = ./firewall-mutations.json; };

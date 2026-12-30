@@ -9,7 +9,10 @@
         id = 10;
         cidr = "10.10.0.0/24";
         admin = true;
-        reaches.everythingBut = [ ];
+        reaches = {
+          everythingBut = [ ];
+          router.tcp = [ 8291 ];
+        };
       };
 
       things = {
@@ -23,7 +26,10 @@
         cidr = "10.30.0.0/24";
         reaches = {
           wan = true;
-          hosts.printer.tcp = [ 631 ];
+          hosts.printer = {
+            tcp = [ 631 ];
+            udp = [ 161 ];
+          };
         };
       };
     };
@@ -37,6 +43,11 @@
   router = {
     appliance = "gate";
     uplinks.isp.port = "ether1";
+    open.udp = [ 13231 ];
+    forwards.wiki = {
+      host = "nas";
+      tcp = [ 443 ];
+    };
   };
 
   machines.nas.lan = {

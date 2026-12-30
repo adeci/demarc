@@ -409,22 +409,35 @@ let
         )
       );
 
+  # "nas tcp 80 443 udp 53", or nothing when the set names no port.
+  portsOn =
+    what: allowed:
+    let
+      named =
+        protocol:
+        lib.optional (allowed.${protocol} != [ ])
+          "${protocol} ${lib.concatMapStringsSep " " toString allowed.${protocol}}";
+      ports = named "tcp" ++ named "udp";
+    in
+    lib.optional (ports != [ ]) "${what} ${lib.concatStringsSep " " ports}";
+
   reach =
     vlan:
     let
       allBut = vlan.reaches.everythingBut;
       reached =
-        lib.optional vlan.reaches.wan "the internet"
-        ++ lib.mapAttrsToList (
-          host: reached: "${host} tcp ${lib.concatMapStringsSep " " toString reached.tcp}"
-        ) vlan.reaches.hosts;
+        lib.optional (allBut != null)
+          "everything${lib.optionalString (allBut != [ ]) " but ${lib.concatStringsSep ", " allBut}"}"
+        ++ lib.optional (allBut == null && vlan.reaches.wan) "the internet"
+        ++ lib.concatLists (lib.mapAttrsToList portsOn vlan.reaches.hosts)
+        ++ portsOn "the router" vlan.reaches.router;
     in
-    if allBut != null then
-      "everything${lib.optionalString (allBut != [ ]) " but ${lib.concatStringsSep ", " allBut}"}"
-    else if reached != [ ] then
-      lib.concatStringsSep ", " reached
-    else
-      "only the router";
+    if reached != [ ] then lib.concatStringsSep ", " reached else "only the router";
+
+  fromInternet = lib.concatStringsSep ", " (
+    portsOn "the router" site.router.open
+    ++ lib.concatLists (lib.mapAttrsToList (_: passed: portsOn passed.host passed) site.router.forwards)
+  );
 
   vlanTable = table (
     map (name: [
@@ -433,6 +446,12 @@ let
       (plain vlans.${name}.cidr)
       (plain (reach vlans.${name}))
     ]) ordered
+    ++ lib.optional (fromInternet != "") [
+      (plain "")
+      (plain "")
+      (muted "the internet")
+      (plain fromInternet)
+    ]
   );
 
   wifiTable = table (

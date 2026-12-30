@@ -1,7 +1,12 @@
 { lib, config, ... }:
 let
   inherit (lib) mkOption types;
-  inherit (import ./types.nix { inherit lib site; }) ipv4 cidr names;
+  inherit (import ./types.nix { inherit lib site; })
+    ipv4
+    cidr
+    ports
+    names
+    ;
   net = import ../lib/net.nix { inherit lib; };
   site = config;
 
@@ -76,17 +81,11 @@ let
             description = "Whether its clients reach the internet.";
           };
           hosts = mkOption {
-            type = types.attrsOf (
-              types.submodule {
-                options.tcp = mkOption {
-                  type = types.nonEmptyListOf (types.ints.between 1 65535);
-                  description = "The TCP ports its clients reach on the host.";
-                };
-              }
-            );
+            type = types.attrsOf (types.submodule { options = ports "its clients reach on the host"; });
             default = { };
             description = "The LAN hosts on other VLANs its clients reach, by host name.";
           };
+          router = ports "its clients reach on the router itself, beside its DNS and DHCP";
         };
         interface = mkOption {
           type = types.str;

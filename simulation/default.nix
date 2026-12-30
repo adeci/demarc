@@ -89,6 +89,15 @@ let
   }) (site.models.${appliance.model}.ports ++ map (radio: radio.interface) radios);
   mac = port: (lib.findFirst (nic: nic.name == port) null nics).mac;
   routeros = import ../routeros { inherit lib; } { site = standIn.site site; };
+
+  # What the internet and the clients probe with.
+  probing = [
+    pkgs.dnsutils
+    pkgs.socat
+    (pkgs.writers.writePython3Bin "arrives" { flakeIgnore = [ "E501" ]; } (
+      builtins.readFile ./arrives.py
+    ))
+  ];
 in
 assert lib.assertMsg (
   appliance == null || chr != null
@@ -151,10 +160,7 @@ pkgs.testers.runNixOSTest {
         wantedBy = [ "multi-user.target" ];
         serviceConfig.ExecStart = "${lib.getExe pkgs.socat} TCP-LISTEN:7,fork,reuseaddr SYSTEM:'echo $$SOCAT_PEERADDR'";
       };
-      environment.systemPackages = [
-        pkgs.dnsutils
-        pkgs.socat
-      ];
+      environment.systemPackages = probing;
     };
 
     # Every host on the LAN and the tailnet, a network namespace each.
@@ -167,10 +173,7 @@ pkgs.testers.runNixOSTest {
           tailnet.vlan = tailnetWire;
         };
       networking.useDHCP = false;
-      environment.systemPackages = [
-        pkgs.dnsutils
-        pkgs.socat
-      ];
+      environment.systemPackages = probing;
     };
   }
   // lib.optionalAttrs (appliance == null) {
@@ -262,7 +265,14 @@ pkgs.testers.runNixOSTest {
               # Only what the driver reads: a site may hold fields of its own that are not data.
               site = {
                 inherit (site) lan machines tailnet;
-                router = { inherit (site.router) machine name; };
+                router = {
+                  inherit (site.router)
+                    machine
+                    name
+                    open
+                    forwards
+                    ;
+                };
               };
               udhcpc = "${lib.getExe' pkgs.busybox "udhcpc"} -i eth0 -n -q -t 5 -T 1 -s ${lease}";
             }

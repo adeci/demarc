@@ -47,6 +47,10 @@
         "reaches": {
           "everythingBut": null,
           "hosts": {},
+          "router": {
+            "tcp": [],
+            "udp": []
+          },
           "wan": true
         },
         "tailnet": false
@@ -223,8 +227,13 @@
   },
   "router": {
     "appliance": null,
+    "forwards": {},
     "machine": "gate",
     "name": "gate",
+    "open": {
+      "tcp": [],
+      "udp": []
+    },
     "ports": {
       "lan": {
         "carries": {

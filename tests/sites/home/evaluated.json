@@ -920,8 +920,15 @@
                 515,
                 631,
                 9100
+              ],
+              "udp": [
+                161
               ]
             }
+          },
+          "router": {
+            "tcp": [],
+            "udp": []
           },
           "wan": true
         },
@@ -943,6 +950,10 @@
         "reaches": {
           "everythingBut": null,
           "hosts": {},
+          "router": {
+            "tcp": [],
+            "udp": []
+          },
           "wan": true
         },
         "tailnet": false
@@ -963,6 +974,10 @@
         "reaches": {
           "everythingBut": null,
           "hosts": {},
+          "router": {
+            "tcp": [],
+            "udp": []
+          },
           "wan": false
         },
         "tailnet": false
@@ -983,6 +998,10 @@
         "reaches": {
           "everythingBut": null,
           "hosts": {},
+          "router": {
+            "tcp": [],
+            "udp": []
+          },
           "wan": true
         },
         "tailnet": false
@@ -1005,6 +1024,12 @@
             "mgmt"
           ],
           "hosts": {},
+          "router": {
+            "tcp": [
+              9100
+            ],
+            "udp": []
+          },
           "wan": false
         },
         "tailnet": true
@@ -1025,6 +1050,10 @@
         "reaches": {
           "everythingBut": null,
           "hosts": {},
+          "router": {
+            "tcp": [],
+            "udp": []
+          },
           "wan": true
         },
         "tailnet": false
@@ -1362,8 +1391,25 @@
   },
   "router": {
     "appliance": null,
+    "forwards": {
+      "game": {
+        "host": "sequoia",
+        "tcp": [
+          25565
+        ],
+        "udp": [
+          25565
+        ]
+      }
+    },
     "machine": "janus",
     "name": "janus",
+    "open": {
+      "tcp": [],
+      "udp": [
+        51820
+      ]
+    },
     "ports": {
       "eth1": {
         "carries": {

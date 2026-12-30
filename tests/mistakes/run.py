@@ -47,9 +47,9 @@ def written_at(message: str, location: str, work: Path) -> str:
         return "wrong"
     text = file.read_text().splitlines()[line - 1]
     names = location.split(".")
-    if re.search(r"(?<![A-Za-z0-9-])" + re.escape(names[-1]) + r" =", text):
+    if re.search(r"(?<![A-Za-z0-9-])" + re.escape(names[-1]) + r'"? =', text):
         return "exact"
-    if any(re.search(r"(?<![A-Za-z0-9-])" + re.escape(name) + r" =", text) for name in names[:-1]):
+    if any(re.search(r"(?<![A-Za-z0-9-])" + re.escape(name) + r'"? =', text) for name in names[:-1]):
         return "enclosing"
     return "wrong"
 
