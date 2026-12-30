@@ -16,12 +16,14 @@ Status: new. It reproduces one real home network's router configuration and pass
 
     vlans = {
       home = {
-        id = 10; # 10.10.0.0/24, the router at .1, DHCP from .100 to .250
+        id = 10;
+        cidr = "10.10.0.0/24"; # the router at .1, DHCP from .100 to .250
         admin = true; # its clients may ssh into the router
         reaches.everythingBut = [ ]; # the internet and every other VLAN
       };
       guest = {
         id = 30;
+        cidr = "10.30.0.0/24";
         reaches = {
           wan = true;
           hosts.printer.tcp = [ 631 ];
@@ -59,12 +61,12 @@ Status: new. It reproduces one real home network's router configuration and pass
 }
 ```
 
-Every field is in [docs/site.md](docs/site.md). A site is checked as a whole when it is read, and a mistake is reported where it was written:
+Every field is in [docs/site.md](docs/site.md). The site is a set of ordinary module options, so a field of the wrong type or a field that does not exist is reported the way NixOS reports one. What no single field can say is checked across the whole site, and reported where it was written:
 
 ```
 error: the site has 2 problems:
-  lan.vlans.guest.reaches.hosts.pritner (network.nix:15): pritner is not a LAN host; did you mean printer?
-  machines.nas.lan.ip (network.nix:36): 10.30.0.10 is outside home's 10.10.0.0/24
+  lan.vlans.guest.reaches.hosts.pritner (network.nix:17): pritner is not a LAN host
+  machines.nas.lan.ip (network.nix:38): 10.30.0.10 is outside home's 10.10.0.0/24
 ```
 
 ## Using it
@@ -169,12 +171,16 @@ packages.x86_64-linux.network = pkgs.writeText "network.svg" (demarc.lib.diagram
 A site is evaluated by the module system, so a fleet adds what it records beside the network as one more module:
 
 ```nix
-{ lib, demarc, ... }:
+{ lib, ... }:
 {
   options.machines = lib.mkOption {
     type = lib.types.attrsOf (
       lib.types.submodule {
-        options.tags = demarc.fieldOr [ ] (demarc.types.listOf demarc.types.text) "Its tags in the fleet.";
+        options.tags = lib.mkOption {
+          type = lib.types.listOf lib.types.str;
+          default = [ ];
+          description = "Its tags in the fleet.";
+        };
       }
     );
   };

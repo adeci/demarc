@@ -7,17 +7,20 @@
     vlans = {
       home = {
         id = 10;
+        cidr = "10.10.0.0/24";
         admin = true;
         reaches.everythingBut = [ ];
       };
 
       things = {
         id = 20;
+        cidr = "10.20.0.0/24";
         reaches.wan = true;
       };
 
       guest = {
         id = 30;
+        cidr = "10.30.0.0/24";
         reaches = {
           wan = true;
           hosts.printer.tcp = [ 631 ];

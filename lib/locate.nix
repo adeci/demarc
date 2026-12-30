@@ -1,96 +1,63 @@
-# Where a path of the site is written, as file:line.
+# Where a path of the site is written, as file:line; the file alone when the line is not known, null when nothing writes it.
 { lib }:
-{
-  options,
-  roots,
-  schema,
-}:
+options: path:
 let
+  # mkIf, mkDefault and the like wrap what they hold.
   unwrap =
     value:
     if builtins.isAttrs value && value ? _type && value ? content then unwrap value.content else value;
 
-  # The deepest part of `path` that `value` writes.
-  walk =
-    value: path: found:
+  # The option the path leads into, and the rest of the path, which lies inside that option's value.
+  into =
+    node: rest:
+    if lib.isOption node then
+      {
+        option = node;
+        inherit rest;
+      }
+    else if rest != [ ] && node ? ${lib.head rest} then
+      into node.${lib.head rest} (lib.tail rest)
+    else
+      null;
+
+  # How far along `rest` one definition's value goes, and where its last step is written.
+  follow =
+    value: rest: reached:
     let
       attrs = unwrap value;
-      name = lib.head path;
+      name = lib.head rest;
       position = builtins.unsafeGetAttrPos name attrs;
     in
-    if path == [ ] || !builtins.isAttrs attrs || !(attrs ? ${name}) then
-      found
+    if rest == [ ] || !builtins.isAttrs attrs || !(attrs ? ${name}) then
+      reached
     else
-      walk attrs.${name} (lib.tail path) (
-        if position == null then
-          found
-        else
-          {
-            depth = found.depth + 1;
-            inherit (position) file line;
-          }
-      );
+      follow attrs.${name} (lib.tail rest) {
+        depth = reached.depth + 1;
+        file = position.file or reached.file;
+        line = position.line or null;
+      };
 
-  # What the definitions of the deepest option on `path` write of the rest.
-  fromOptions =
-    node: path: depth:
-    if lib.isOption node then
-      map (
-        definition:
-        walk definition.value path {
-          inherit depth;
-          inherit (definition) file;
-          line = null;
-        }
-      ) node.definitionsWithLocations
-    else if path != [ ] && node ? ${lib.head path} then
-      fromOptions node.${lib.head path} (lib.tail path) (depth + 1)
-    else
-      [ ];
+  target = into options path;
+  written = map (
+    definition:
+    follow definition.value target.rest {
+      depth = 0;
+      inherit (definition) file;
+      line = null;
+    }
+  ) target.option.definitionsWithLocations;
+  deepest = lib.foldl' (a: b: if b.depth > a.depth then b else a) (lib.head written) written;
 
-  fromRoots =
-    path:
-    map (
-      root:
-      walk root path {
-        depth = 0;
-        file = null;
-        line = null;
-      }
-    ) roots;
-
-  short =
+  # A file in the store is shown as it is called in its repository.
+  relative =
     file:
     let
       inStore = builtins.match "/nix/store/[^/]+/(.*)" file;
     in
     if inStore == null then file else lib.head inStore;
 in
-# `file` is the file of the definition meant, when one is; null otherwise.
-file: path:
-let
-  inRoots = fromRoots path;
-  ofTheSite =
-    hit:
-    hit.file != null
-    && !lib.hasPrefix "<" (toString hit.file)
-    && !lib.hasPrefix schema (toString hit.file);
-  meant = hit: file == null || toString hit.file == toString file;
-  # The options are not consulted for what a root writes in full: a field no option declares has none to consult.
-  everywhere = lib.filter ofTheSite (
-    if lib.any (hit: hit.depth == lib.length path && meant hit) inRoots then
-      inRoots
-    else
-      inRoots ++ fromOptions options path 0
-  );
-  found = if lib.any meant everywhere then lib.filter meant everywhere else everywhere;
-  best = lib.foldl' (
-    a: b: if b.depth > a.depth || (b.depth == a.depth && a.line == null) then b else a
-  ) (lib.head found) found;
-in
-if found == [ ] then
+if target == null || written == [ ] then
   null
-else if best.line == null then
-  short (toString best.file)
 else
-  "${short (toString best.file)}:${toString best.line}"
+  relative (toString deepest.file)
+  + lib.optionalString (deepest.line != null) ":${toString deepest.line}"

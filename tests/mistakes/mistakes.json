@@ -388,7 +388,7 @@
     ]
   },
   {
-    "id": "type-cable-end-name",
+    "id": "rule-cable-to-unknown-host",
     "description": "Misspelt the host a cable leads to.",
     "path": "appliances.nexus.ports.ether6.cable",
     "op": "set",
@@ -396,7 +396,7 @@
     "expectLocation": "appliances.nexus.ports.ether6.cable",
     "expectWords": [
       "sequia",
-      "sequoia"
+      "host"
     ]
   },
   {
@@ -507,13 +507,13 @@
   },
   {
     "id": "missing-required-mac",
-    "description": "Left the MAC out of a device's reservation.",
-    "path": "devices.aero.lan.mac",
+    "description": "Left the MAC out of a machine's reservation.",
+    "path": "machines.sequoia.lan.mac",
     "op": "remove",
     "value": null,
-    "expectLocation": "devices.aero.lan.mac",
+    "expectLocation": "machines.sequoia.lan.mac",
     "expectWords": [
-      "aero",
+      "sequoia",
       "mac"
     ]
   },
@@ -560,7 +560,7 @@
     "expectLocation": "lan.vlans.guest.reaches.hosts.printr",
     "expectWords": [
       "printr",
-      "printer"
+      "LAN host"
     ]
   },
   {
@@ -692,6 +692,149 @@
       "ether2",
       "things",
       "id"
+    ]
+  },
+  {
+    "id": "rule-router-machine-and-appliance",
+    "description": "Named an appliance as the router beside the machine that already is.",
+    "path": "router.appliance",
+    "op": "set",
+    "value": "nexus",
+    "expectLocation": "router.appliance",
+    "expectWords": [
+      "machine",
+      "appliance",
+      "not both"
+    ]
+  },
+  {
+    "id": "rule-second-uplink-on-machine",
+    "description": "Gave the NixOS router a second uplink.",
+    "path": "router.uplinks.backup",
+    "op": "set",
+    "value": {
+      "port": "eth3",
+      "priority": 2
+    },
+    "expectLocation": "router.uplinks",
+    "expectWords": [
+      "one uplink"
+    ]
+  },
+  {
+    "id": "rule-gateway-outside-vlan",
+    "description": "Wrote a gateway for iot that is not in its subnet.",
+    "path": "lan.vlans.iot.gateway",
+    "op": "set",
+    "value": "10.21.0.1",
+    "expectLocation": "lan.vlans.iot.gateway",
+    "expectWords": [
+      "10.21.0.1",
+      "10.20.0.0/24"
+    ]
+  },
+  {
+    "id": "rule-pool-outside-vlan",
+    "description": "Started iot's DHCP pool outside its subnet.",
+    "path": "lan.vlans.iot.dhcpPool.start",
+    "op": "set",
+    "value": "10.21.0.100",
+    "expectLocation": "lan.vlans.iot.dhcpPool",
+    "expectWords": [
+      "10.21.0.100",
+      "10.20.0.0/24"
+    ]
+  },
+  {
+    "id": "rule-interface-name-too-long",
+    "description": "Named iot's interface with more characters than Linux allows.",
+    "path": "lan.vlans.iot.interface",
+    "op": "set",
+    "value": "vlan-for-the-things",
+    "expectLocation": "lan.vlans.iot.interface",
+    "expectWords": [
+      "vlan-for-the-things",
+      "15"
+    ]
+  },
+  {
+    "id": "rule-vlan-on-no-router-port",
+    "description": "Took vault's id away, so the router's trunk no longer carries it.",
+    "path": "lan.vlans.vault",
+    "op": "set",
+    "value": {
+      "cidr": "10.40.0.0/24",
+      "interface": "vault0",
+      "reaches": {
+        "wan": true
+      }
+    },
+    "expectLocation": "lan.vlans.vault",
+    "expectWords": [
+      "vault",
+      "janus",
+      "no router port"
+    ]
+  },
+  {
+    "id": "rule-vlan-tagged-on-two-router-ports",
+    "description": "Tagged guest on a second router port.",
+    "path": "router.ports.eth1.tagged",
+    "op": "set",
+    "value": [
+      "guest"
+    ],
+    "expectLocation": "router.ports.eth1",
+    "expectWords": [
+      "guest",
+      "more than one"
+    ]
+  },
+  {
+    "id": "rule-vlan-subnets-overlap",
+    "description": "Copied trusted's subnet onto tenant.",
+    "path": "lan.vlans.tenant.cidr",
+    "op": "set",
+    "value": "10.10.0.0/24",
+    "expectLocation": "lan.vlans.tenant.cidr",
+    "expectWords": [
+      "10.10.0.0/24",
+      "overlap"
+    ]
+  },
+  {
+    "id": "rule-host-on-the-gateway",
+    "description": "Reserved trusted's gateway address for aero.",
+    "path": "devices.aero.lan.ip",
+    "op": "set",
+    "value": "10.10.0.1",
+    "expectLocation": "devices.aero.lan.ip",
+    "expectWords": [
+      "10.10.0.1",
+      "gateway"
+    ]
+  },
+  {
+    "id": "rule-tailnet-address-outside-range",
+    "description": "Gave bramble a LAN address as its tailnet address.",
+    "path": "machines.bramble.tailnet",
+    "op": "set",
+    "value": "10.10.0.99",
+    "expectLocation": "machines.bramble.tailnet",
+    "expectWords": [
+      "10.10.0.99",
+      "100.64.0.0/10"
+    ]
+  },
+  {
+    "id": "type-port-list-empty",
+    "description": "Opened a pinhole to the printer and listed no ports.",
+    "path": "lan.vlans.guest.reaches.hosts.printer.tcp",
+    "op": "set",
+    "value": [],
+    "expectLocation": "lan.vlans.guest.reaches.hosts.printer.tcp",
+    "expectWords": [
+      "non-empty"
     ]
   }
 ]

@@ -8,22 +8,17 @@ let
   # A field that holds other fields has only its description to show.
   holds = field: lib.hasInfix "submodule" field.type;
 
-  # A field's type and, when that is one fixed value, what it is when not written.
+  # A field's type and what it is when not written.
   kind =
     field:
-    let
-      default = builtins.tryEval (field.default.text or null);
-    in
     if field.readOnly then
       "worked out, not written"
-    else if
-      !default.success || default.value == null || lib.hasInfix "_demarcMissing" default.value
-    then
-      field.type
-    else if default.value == "required" then
+    else if !(field ? default) then
       "${field.type}; required"
+    else if field.default._type == "literalMD" then
+      "${field.type}; unless written, ${field.default.text}"
     else
-      "${field.type}; `${default.value}` unless written";
+      "${field.type}; `${field.default.text}` unless written";
 
   escape = lib.replaceStrings [ "<" ] [ "\\<" ];
 

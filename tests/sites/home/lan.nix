@@ -5,16 +5,19 @@
     vlans = {
       trusted = {
         id = 10;
+        cidr = "10.10.0.0/24";
         tailnet = true;
         admin = true;
         reaches.everythingBut = [ "mgmt" ];
       };
       iot = {
         id = 20;
+        cidr = "10.20.0.0/24";
         reaches.wan = true;
       };
       guest = {
         id = 30;
+        cidr = "10.30.0.0/24";
         ownDevices = false;
         reaches = {
           wan = true;
@@ -27,15 +30,18 @@
       };
       vault = {
         id = 40;
+        cidr = "10.40.0.0/24";
         reaches.wan = true;
       };
       tenant = {
         id = 50;
+        cidr = "10.50.0.0/24";
         ownDevices = false;
         reaches.wan = true;
       };
       mgmt = {
         id = 99;
+        cidr = "10.99.0.0/24";
         admin = true;
       };
     };
